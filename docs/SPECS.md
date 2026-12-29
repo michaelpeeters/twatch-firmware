@@ -85,9 +85,9 @@ Battery current is expected to be a little higher, since the battery voltage is 
 | Bluetooth off (one reading) | 1.8 mA | |
 
 On battery, previous version, 1 h 55 min connected with about 3 min of screen: 18.9 mAh, 9.9 mA average.
-v3.2 on battery, 61 min with 16 min of screen: 13.5 mAh, 13.1 mA average; 11.1 mA with the screen off
-(previous version 10.1 mA). The saving measured on USB is **not confirmed on battery**. Expect 29 h with this
-much screen, up to about 38 h with little; a run of 3 h or more is still needed.
+v3.3 on battery, 4 h 53 min worn normally with 36 min of screen: 51.7 mAh, 10.6 mA average, 9.7 mA with the
+screen off, 100 to 87 %. That is about 36 h on 380 mAh (calculated, not run until empty). The previous version
+used 10.1 mA with the screen off: most of the saving measured on USB does not show on battery.
 
 Why Bluetooth dominates: the ESP32 can only light-sleep with Bluetooth on if it has a separate
 32 kHz crystal. This board uses those pins for other things, so the main crystal keeps running.
