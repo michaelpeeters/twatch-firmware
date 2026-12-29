@@ -2,6 +2,12 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.3 — 2026-12-29
+
+- TV off is back in the apps list: sends the power code of most TV brands, one after the other.
+- Remote: Samsung and Sony are shown from the start, next to Philips and the solar lamp
+  (only on a watch where the remotes were never edited).
+
 ## 0.33.1-v3.2 — 2026-12-29
 
 - Raise to wake rewritten (`main/wrist_tilt.h`): a clear change of position that ends with the

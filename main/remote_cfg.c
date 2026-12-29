@@ -288,8 +288,9 @@ typedef struct { uint8_t ver, valid; uint16_t addr[8]; uint8_t cmd[8]; } old_key
 static void defaults(rc_set_t *set)
 {
     memset(set, 0, sizeof *set);
-    rc_add_preset(set, 0);                                  /* lampe solaire */
-    rc_add_preset(set, 1);                                  /* TV Philips */
+    /* shown on a watch without saved remotes: Samsung, Sony, Philips, solar lamp */
+    static const int8_t SHOWN[] = { 2, 4, 1, 0 };
+    for (size_t i = 0; i < sizeof SHOWN; i++) rc_add_preset(set, SHOWN[i]);
     nvs_handle_t h;
     old_keys_t o;
     size_t n = sizeof o;
@@ -299,7 +300,8 @@ static void defaults(rc_set_t *set)
     if (!ok) return;
     /* ordre de l'ancienne app : ON OFF 3H 5H 8H 25 % 50 % 100 % ; ici une case vide après ON */
     static const int8_t MAP[8] = { 0, 2, 3, 4, 5, 6, 7, 8 };
-    rc_remote_t *r = &set->r[0];
+    if (set->n != sizeof SHOWN) return;                     /* out of memory: no lamp to fill in */
+    rc_remote_t *r = &set->r[set->n - 1];                   /* the solar lamp */
     uint16_t a = 0;
     for (int k = 0; k < 8; k++) if (o.valid & (1 << k)) a = o.addr[k];
     if (a != r->addr) {                                     /* autre lampe : codes du modèle inconnus */

@@ -159,6 +159,9 @@ const tr_nl_t I18N_NL[] = {
     { "Minuteur indisponible", "Timer niet beschikbaar" },
     { "Démarrage…", "Starten…" },
     { "Interrompu", "Gestopt" },
+    { "TV off", "Tv uit" },
+    { "Viser la télé, puis appuyer", "Richt op de tv en druk" },
+    { "Terminé : tous les codes envoyés", "Klaar: alle codes verstuurd" },
     { "Erreur infrarouge", "Infraroodfout" },
     { "Tous", "Alle" },
 

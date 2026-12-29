@@ -24,7 +24,7 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. |
 | **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub. |
 | **Languages** | English, French, Dutch. |
-| **Apps** | Stopwatch, Timer, Steps, Torch, Wi-Fi analyzer, TV remote (infrared). |
+| **Apps** | Stopwatch, Timer, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
 
 ![Large text in the apps list and settings](docs/img/apps-large.png)
 

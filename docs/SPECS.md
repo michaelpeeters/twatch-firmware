@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.2`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.3`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 

@@ -35,6 +35,9 @@ const app_t *const g_apps[] = {
     &app_lamp,
     &app_wifi,
     &app_remote,
+#ifndef TW_NO_TVOFF
+    &app_tvoff,
+#endif
 };
 #else
 const app_t *const g_apps[] = {

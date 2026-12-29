@@ -39,8 +39,9 @@ of 20/21.
 
 ## Finding a code
 
-The watch has no infrared receiver: it finds a code by sending it. Aim the device with the
-watch edge on the button side, where the LED is.
+The watch has no infrared receiver: it finds a code by sending it. Aim the watch at the
+device. On the V3 the LED is just below the screen (on the V1: the edge on the button side); keep
+your hand clear of it.
 
 - **Likely codes**: a halving search directly over the protocol's usual codes (Philips,
   Samsung, Sony, Chinese NEC remote…), minus those already used by other keys. Expect 4 to
