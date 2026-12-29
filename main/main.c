@@ -35,6 +35,9 @@
 #include "ancs.h"
 #include "notif_store.h"
 #include "motion.h"
+#if CONFIG_TW_PHONE_ANDROID
+#include "gadgetbridge.h"
+#endif
 
 #ifndef TW_DIAG_BARE
 #define TW_DIAG_BARE 0
@@ -259,6 +262,9 @@ static void app_task(void *arg)
             if (r == 1) wake_to_pending_or_home();
         }
 
+#if CONFIG_TW_PHONE_ANDROID
+        gb_steps_tick();
+#endif
         int64_t now = esp_timer_get_time();
         if (now - last_batt >= (display_is_on() ? BATT_PERIOD_ON_US : BATT_PERIOD_OFF_US)) {
             last_batt = now;

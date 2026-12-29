@@ -22,3 +22,4 @@ gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_i
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -DRC_NO_NVS -I../main -o test_remote test_remote.c ../main/remote_cfg.c ../main/ir_proto.c $CJSON && ./test_remote
 gcc -std=gnu17 -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,undefined -g \
     -Istubs -I../main -o test_gb test_gb.c ../main/gb_parse.c ../main/gb_notif.c ../main/notif_store.c && ./test_gb
+gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_words test_words.c ../main/words_time.c && ./test_words

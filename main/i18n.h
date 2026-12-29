@@ -1,5 +1,5 @@
 /*
- * i18n.h — traduction de l'interface (français / anglais).
+ * i18n.h — traduction de l'interface (français / anglais / néerlandais).
  *
  * Mécanisme à la gettext : la chaîne française sert de clé (_("Réglages")),
  * la table anglaise vit dans i18n.c. Une chaîne absente de la table reste en
@@ -9,7 +9,7 @@
  */
 #pragma once
 
-enum { LANG_FR = 0, LANG_EN = 1, LANG_COUNT };
+enum { LANG_FR = 0, LANG_EN = 1, LANG_NL = 2, LANG_COUNT };
 
 void        i18n_set(int lang);
 int         i18n_get(void);

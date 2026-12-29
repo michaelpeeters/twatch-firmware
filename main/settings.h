@@ -11,7 +11,7 @@ typedef struct {
     uint8_t watchface;        /* 0 = classique, 1 = numérique, 2 = pub (carré) */
     bool    tap_wake;         /* double tap sur l'écran éteint = réveil */
     bool    notif_wake;       /* false = notif : vibre seulement, bouton pour voir */
-    uint8_t lang;             /* 0 = français, 1 = anglais (i18n.h) */
+    uint8_t lang;             /* 0 = français, 1 = anglais, 2 = néerlandais (i18n.h) */
     bool    sound;            /* false = the speaker is never powered */
     bool    dnd;              /* ne pas déranger : ni vibration ni allumage (sauf appels) */
     bool    step_count;       /* compteur de pas (BMA423) */

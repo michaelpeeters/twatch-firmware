@@ -12,11 +12,13 @@
 #include "ancs.h"
 #include "ble.h"
 #include "media.h"
+#include "motion.h"
 #include "power.h"
 #include "wclock.h"
 #include "app_events.h"
 #include "gb_parse.h"
 #include "gb_notif.h"
+#include "gb_steps.h"
 #include "esp_app_desc.h"
 #include "esp_attr.h"
 #include "esp_log.h"
@@ -105,9 +107,51 @@ static void co_hello_cb(struct ble_npl_event *ev)
     j[n] = 0;
     send_line(j);
     send_status();
+    ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &s_ev_action);     /* steps left over */
 }
 
 void gb_battery_changed(void) { send_status(); }
+
+/* ---- steps ---- Gadgetbridge adds up the "act" samples of a day, so each one
+ * carries the steps since the previous one. App task: gb_steps_tick(). */
+#define STEPS_PERIOD_US (10 * 60 * 1000000LL)
+#define STEP_Q          (MOTION_HIST_DAYS + 1)
+static struct { time_t at; uint32_t n; } s_steps_q[STEP_Q];
+static int s_steps_n;
+static volatile bool s_steps_now;       /* the phone asked for a sync */
+
+static void step_push(time_t at, uint32_t n)
+{
+    if (!n) return;
+    portENTER_CRITICAL(&s_amux);
+    if (s_steps_n < STEP_Q) { s_steps_q[s_steps_n].at = at; s_steps_q[s_steps_n++].n = n; }
+    portEXIT_CRITICAL(&s_amux);
+}
+
+void gb_steps_tick(void)
+{
+    static gb_steps_t st = GB_STEPS_INIT;
+    static int64_t last;
+    if (!motion_steps_on() || !wclock_time_valid()) { st = (gb_steps_t)GB_STEPS_INIT; return; }
+    int64_t now_us = esp_timer_get_time();
+    if (st.day >= 0) {
+        if (!s_ready || (!s_steps_now && last && now_us - last < STEPS_PERIOD_US)) return;
+        portENTER_CRITICAL(&s_amux);
+        bool busy = s_steps_n > 0;
+        portEXIT_CRITICAL(&s_amux);
+        if (busy) return;
+        last = now_us;
+        s_steps_now = false;
+    }
+    uint32_t hist[MOTION_HIST_DAYS], out[MOTION_HIST_DAYS + 1];
+    time_t now = time(NULL), local = now + wclock_tz_offset_min() * 60;
+    uint32_t today = motion_steps_today();
+    motion_history(hist);
+    int n = gb_steps_delta(&st, (int32_t)(local / 86400), today, hist, MOTION_HIST_DAYS, out);
+    time_t midnight = now - local % 86400;
+    for (int d = n - 1; d >= 0; d--) step_push(d ? midnight - (d - 1) * 86400 - 60 : now, out[d]);
+    if (n) ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &s_ev_action);
+}
 
 static void ev_action_cb(struct ble_npl_event *ev)
 {
@@ -121,16 +165,26 @@ static void ev_action_cb(struct ble_npl_event *ev)
         uint32_t uid = 0;
         uint8_t act = 0, cmd = 0;
         bool a = false, m = false;
+        time_t at = 0;
+        uint32_t steps = 0;
         portENTER_CRITICAL(&s_amux);
         if (s_acts_n) {
             uid = s_acts[0].uid; act = s_acts[0].action; a = true;
             memmove(s_acts, s_acts + 1, --s_acts_n * sizeof(s_acts[0]));
+        } else if (s_steps_n && s_ready && !s_mcmd_n) {
+            at = s_steps_q[0].at; steps = s_steps_q[0].n;
+            memmove(s_steps_q, s_steps_q + 1, --s_steps_n * sizeof(s_steps_q[0]));
         } else if (s_mcmd_n) {
             cmd = s_mcmd[0]; m = true;
             memmove(s_mcmd, s_mcmd + 1, --s_mcmd_n);
         }
         portEXIT_CRITICAL(&s_amux);
-        if (!a && !m) return;
+        if (!a && !m && !at) return;
+        if (at) {
+            snprintf(j, sizeof(j), "{\"t\":\"act\",\"ts\":%lld000,\"stp\":%lu}", (long long)at, (unsigned long)steps);
+            send_line(j);
+            continue;
+        }
         if (m) {
             if (cmd >= sizeof(CMD) / sizeof(CMD[0])) continue;
             snprintf(j, sizeof(j), "{\"t\":\"music\",\"n\":\"%s\"}", CMD[cmd]);
@@ -211,6 +265,11 @@ static void handle_line(void)
     }
     case GB_LINE_MSG: {
         const char *t = gb_get_str(&s_msg, "t", "");
+        if (strcmp(t, "actfetch") == 0) {    /* sync button */
+            s_steps_now = true;
+            app_post_simple(EV_MEDIA, 0);    /* just wakes the app task */
+            return;
+        }
         if (strncmp(t, "music", 5) == 0 || strcmp(t, "audio") == 0) { on_music(t); return; }
         switch (gb_to_notif(&s_msg, &s_notif)) {
         case GB_ACT_ADD: {
@@ -375,7 +434,7 @@ void ancs_on_disconnect(void)
     s_conn = BLE_HS_CONN_HANDLE_NONE;
     s_sub = s_enc = s_ready = false;
     portENTER_CRITICAL(&s_amux);
-    s_acts_n = s_mcmd_n = 0;
+    s_acts_n = s_mcmd_n = 0;             /* steps stay queued for the next connection */
     portEXIT_CRITICAL(&s_amux);
     media_set_available(false);
 }

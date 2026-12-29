@@ -1,5 +1,6 @@
 /* Gadgetbridge lines as BangleJSDeviceSupport.java writes them */
 #include <assert.h>
+#include "gb_steps.h"
 #include <stdio.h>
 #include <string.h>
 #include "gb_notif.h"
@@ -70,6 +71,16 @@ int main(void)
         while (l < 60) { r = r * 1103515245u + 12345u; junk[l++] = A[(r >> 16) % (sizeof(A) - 1)]; }
         if (gb_parse_line(junk, l, &m) == GB_LINE_MSG) gb_to_notif(&m, &n);
     }
+    gb_steps_t st = GB_STEPS_INIT;
+    uint32_t hist[7] = { 0 }, out[8];
+    assert(gb_steps_delta(&st, 100, 500, hist, 7, out) == 0);                     /* before the first call: not sent */
+    assert(gb_steps_delta(&st, 100, 620, hist, 7, out) == 1 && out[0] == 120);
+    assert(gb_steps_delta(&st, 100, 620, hist, 7, out) == 1 && out[0] == 0);
+    hist[0] = 900;                                                                /* midnight */
+    assert(gb_steps_delta(&st, 101, 30, hist, 7, out) == 2 && out[0] == 30 && out[1] == 280);
+    hist[0] = 2000; hist[1] = 1000; hist[2] = 230;                                /* 3 days away */
+    assert(gb_steps_delta(&st, 104, 5, hist, 7, out) == 4 && out[0] == 5 && out[1] == 2000 && out[2] == 1000 && out[3] == 200);
+    assert(gb_steps_delta(&st, 120, 7, hist, 7, out) == 8 && out[7] == 0);        /* longer than the history */
     puts("Gadgetbridge : OK");
     return 0;
 }

@@ -15,3 +15,4 @@ extern const struct ble_gatt_chr_def gb_chrs[];
 
 void gb_on_subscribe(uint16_t conn, uint16_t attr, bool notify);
 void gb_battery_changed(void);               /* host task */
+void gb_steps_tick(void);                    /* app task, every loop: cheap */

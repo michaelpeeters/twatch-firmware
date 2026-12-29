@@ -5,6 +5,7 @@
  */
 #include <string.h>
 #include "i18n.h"
+#include "i18n_nl.h"
 
 typedef struct { const char *fr, *en; } tr_t;
 
@@ -37,6 +38,7 @@ static const tr_t EN[] = {
     { "À propos", "About" },
     { "Mise à jour", "Update" },
     { "Rétro", "Retro" }, { "Pub", "Pub" }, { "Digital", "Digital" },
+    { "Terre", "Earth" }, { "Mots", "Words" },
     { "CADRAN", "WATCH FACE" },
     { "LUMINOSITÉ", "BRIGHTNESS" },
     { "EXTINCTION DE L'ÉCRAN", "SCREEN TIMEOUT" },
@@ -487,6 +489,9 @@ int  i18n_get(void) { return s_lang; }
 const char *i18n_tr(const char *fr)
 {
     if (s_lang == LANG_FR || !fr || !fr[0]) return fr;
+    if (s_lang == LANG_NL)                     /* missing in Dutch: English */
+        for (size_t i = 0; i < I18N_NL_COUNT; i++)
+            if (I18N_NL[i].fr[0] == fr[0] && strcmp(I18N_NL[i].fr, fr) == 0) return I18N_NL[i].nl;
     for (size_t i = 0; i < sizeof(EN) / sizeof(EN[0]); i++)
         if (EN[i].fr[0] == fr[0] && strcmp(EN[i].fr, fr) == 0) return EN[i].en;
     return fr;

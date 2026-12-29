@@ -60,7 +60,7 @@ static void refresh(void)
     if (ndays) fmt_steps(avg, sizeof avg, sum / ndays);
     if (ndays) snprintf(b, sizeof b, _("%.1f km · moy. %s/j"), km, avg);
     else snprintf(b, sizeof b, _("%.1f km aujourd'hui"), km);
-    if (i18n_get() == LANG_FR) for (char *p = b; *p; p++) if (*p == '.' && p[1] >= '0' && p[1] <= '9') *p = ',';
+    if (i18n_get() != LANG_EN) for (char *p = b; *p; p++) if (*p == '.' && p[1] >= '0' && p[1] <= '9') *p = ',';
     lv_label_set_text(v_sub, b);
 
     static const char *const INI[] = { N_("D"), N_("L"), N_("Ma"), N_("Me"), N_("J"), N_("V"), N_("S") };

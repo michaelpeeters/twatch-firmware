@@ -19,8 +19,17 @@ for fr, en in re.findall(r'\{\s*' + SEQ + r'\s*,\s*' + SEQ + r'\s*\}', src):
     table[join(fr)] = join(en)
 
 used, errors = set(), []
+# Dutch: optional entries (English otherwise), but no typo in a key or a format
+nl = {}
+for fr, t in re.findall(r'\{\s*' + SEQ + r'\s*,\s*' + SEQ + r'\s*\}', open(os.path.join(ROOT, "i18n_nl.c"), encoding="utf-8").read()):
+    nl[join(fr)] = join(t)
+for k, v in nl.items():
+    if k not in table:
+        errors.append(f"i18n_nl.c : clé inconnue « {k} »")
+    elif specs(k) != specs(v):
+        errors.append(f"i18n_nl.c : formats différents pour « {k} »")
 for path in sorted(glob.glob(os.path.join(ROOT, "*.c"))):
-    if path.endswith("i18n.c"):
+    if path.endswith(("i18n.c", "i18n_nl.c")):
         continue
     code = open(path, encoding="utf-8").read()
     for m in re.finditer(r'\bN?_\(' + SEQ + r'\s*\)', code):
@@ -42,5 +51,5 @@ for e in errors:
     print("ERREUR", e)
 if unused:
     print(f"(info) {len(unused)} entrée(s) inutilisée(s) : " + ", ".join(f"« {u} »" for u in unused))
-print(f"I18N : {len(used)} chaînes, {len(table)} traductions" + (" — ÉCHEC" if errors else " — OK"))
+print(f"I18N : {len(used)} chaînes, {len(table)} traductions, {len(nl)} en néerlandais" + (" — ÉCHEC" if errors else " — OK"))
 sys.exit(1 if errors else 0)

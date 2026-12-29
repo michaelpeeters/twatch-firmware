@@ -7,6 +7,8 @@
 #include "fonts/fonts.h"
 #include "face_classic.h"
 #include "face_pub.h"
+#include "face_earth.h"
+#include "face_words.h"
 #include "board.h"
 #include "power.h"
 #include "ble.h"
@@ -49,8 +51,8 @@ static const app_t *s_app_cur;           /* app hébergée sur SCR_APP */
 static lv_obj_t *q_info, *q_bri;
 
 /* cadran */
-static lv_obj_t *w_digital, *w_classic, *w_pub, *w_scr, *w_dnd;
-enum { FACE_CLASSIC = 0, FACE_DIGITAL = 1, FACE_PUB = 2 };
+static lv_obj_t *w_digital, *w_classic, *w_pub, *w_earth, *w_words, *w_scr, *w_dnd;
+enum { FACE_CLASSIC = 0, FACE_DIGITAL = 1, FACE_PUB = 2, FACE_EARTH = 3, FACE_WORDS = 4 };
 static lv_obj_t *w_time, *w_date, *w_ble, *w_batt, *w_notif, *w_steps;
 /* liste */
 static lv_obj_t *l_list;
@@ -398,6 +400,8 @@ static void watch_update_time(bool force)
     }
     if (w_classic) face_classic_set_time(&tm, force);
     if (w_pub) face_pub_set_time(&tm, force);
+    if (w_earth) face_earth_set_time(&tm, time(NULL), force);
+    if (w_words) face_words_set_time(&tm, force);
 }
 
 /* Un seul cadran analogique existe à la fois (mémoire LVGL) : créé à la
@@ -407,16 +411,22 @@ static void apply_face(void)
     uint8_t f = settings_get()->watchface;
     if (f != FACE_CLASSIC && w_classic) { lv_obj_delete(w_classic); w_classic = NULL; }
     if (f != FACE_PUB && w_pub)         { lv_obj_delete(w_pub); w_pub = NULL; }
+    if (f != FACE_EARTH && w_earth)     { lv_obj_delete(w_earth); w_earth = NULL; }
+    if (f != FACE_WORDS && w_words)     { lv_obj_delete(w_words); w_words = NULL; }
     if (f == FACE_CLASSIC && !w_classic) w_classic = face_classic_create(w_scr);
     if (f == FACE_PUB && !w_pub)         w_pub = face_pub_create(w_scr);
+    if (f == FACE_EARTH && !w_earth)     w_earth = face_earth_create(w_scr);
+    if (f == FACE_WORDS && !w_words)     w_words = face_words_create(w_scr);
     if (f == FACE_DIGITAL) lv_obj_remove_flag(w_digital, LV_OBJ_FLAG_HIDDEN);
     else lv_obj_add_flag(w_digital, LV_OBJ_FLAG_HIDDEN);
     /* lune « ne pas déranger » des cadrans analogiques, sous le guichet date */
     if (!w_dnd) {
         w_dnd = mk_label(w_scr, &font_text_16, C_DIM, SYM_MOON);
-        lv_obj_set_pos(w_dnd, 170, 136);
     }
-    lv_obj_set_style_text_color(w_dnd, lv_color_hex(f == FACE_PUB ? 0xC9A24A : 0x23407E), 0);
+    if (f == FACE_EARTH) lv_obj_set_pos(w_dnd, 30, 30);
+    else if (f == FACE_WORDS) lv_obj_set_pos(w_dnd, 72, 214);
+    else lv_obj_set_pos(w_dnd, 170, 136);
+    lv_obj_set_style_text_color(w_dnd, lv_color_hex(f == FACE_PUB ? 0xC9A24A : f >= FACE_EARTH ? 0xA9BBD6 : 0x23407E), 0);
     lv_obj_move_foreground(w_dnd);
     if (f != FACE_DIGITAL && settings_get()->dnd) lv_obj_remove_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
     else lv_obj_add_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
@@ -429,7 +439,7 @@ static void watch_update_steps(void)
 {
     if (!w_steps) return;
     uint8_t f = settings_get()->watchface;
-    if (!motion_steps_on()) { lv_obj_add_flag(w_steps, LV_OBJ_FLAG_HIDDEN); return; }
+    if (!motion_steps_on() || f == FACE_WORDS) { lv_obj_add_flag(w_steps, LV_OBJ_FLAG_HIDDEN); return; }
     uint32_t v = motion_steps_today();
     if (v >= 1000) lv_label_set_text_fmt(w_steps, SYM_WALK " %lu %03lu", (unsigned long)(v / 1000), (unsigned long)(v % 1000));
     else lv_label_set_text_fmt(w_steps, SYM_WALK " %lu", (unsigned long)v);
@@ -438,6 +448,9 @@ static void watch_update_steps(void)
     if (f == FACE_DIGITAL) {
         lv_obj_set_style_text_color(w_steps, C_DIM, 0);
         lv_obj_align(w_steps, LV_ALIGN_CENTER, 0, 80);
+    } else if (f == FACE_EARTH) {
+        lv_obj_set_style_text_color(w_steps, lv_color_hex(0xE8EEF8), 0);
+        lv_obj_align(w_steps, LV_ALIGN_BOTTOM_LEFT, 8, -8);
     } else if (f == FACE_PUB) {
         lv_obj_set_style_text_color(w_steps, lv_color_hex(0xC9A24A), 0);
         lv_obj_align(w_steps, LV_ALIGN_CENTER, -62, 26);
@@ -486,6 +499,8 @@ static void watch_refresh_status(void)
                    bi.state == BLE_ST_ADVERTISING ? PUB_LINK_ADV : PUB_LINK_OFF;
         face_pub_set_status(p, power_charging(), link, n);
     }
+    if (w_earth) face_earth_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
+    if (w_words) face_words_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
     watch_update_steps();
 }
 
@@ -860,8 +875,9 @@ static void menu_bt_cb(lv_event_t *ev)
 }
 
 /* Faces dans l'ordre du sélecteur → valeur settings.watchface */
-static const uint8_t FACE_ORDER[3] = { FACE_CLASSIC, FACE_PUB, FACE_DIGITAL };
-static const char *const FACE_NAMES[3] = { N_("Rétro"), N_("Pub"), N_("Digital") };
+#define FACE_N 5
+static const uint8_t FACE_ORDER[FACE_N] = { FACE_CLASSIC, FACE_PUB, FACE_DIGITAL, FACE_EARTH, FACE_WORDS };
+static const char *const FACE_NAMES[FACE_N] = { N_("Rétro"), N_("Pub"), N_("Digital"), N_("Terre"), N_("Mots") };
 
 static void menu_tmo_cb(lv_event_t *ev)
 {
@@ -875,7 +891,7 @@ static void menu_tmo_cb(lv_event_t *ev)
 static void menu_face_cb(lv_event_t *ev)
 {
     uint32_t i = lv_buttonmatrix_get_selected_button(m_bm_face);
-    if (i >= 3) return;
+    if (i >= FACE_N) return;
     settings_get()->watchface = FACE_ORDER[i];
     settings_save();
     apply_face();
@@ -912,7 +928,7 @@ static void relang_async(void *arg)
     for (size_t i = 0; i < sizeof(perm) / sizeof(perm[0]); i++) {
         if (s_scr[perm[i]]) { scr_delete(s_scr[perm[i]]); s_scr[perm[i]] = NULL; }
     }
-    w_classic = w_pub = w_dnd = NULL;
+    w_classic = w_pub = w_earth = w_words = w_dnd = NULL;
     l_dirty = true;
 
     build_watch();
@@ -929,7 +945,7 @@ static void relang_async(void *arg)
 static void menu_lang_cb(lv_event_t *ev)
 {
     uint32_t i = lv_buttonmatrix_get_selected_button(m_bm_lang);
-    if (i > 1 || i == settings_get()->lang) return;
+    if (i >= LANG_COUNT || i == settings_get()->lang) return;
     settings_get()->lang = (uint8_t)i;
     settings_save();
     i18n_set((int)i);
@@ -1148,7 +1164,7 @@ static void menu_refresh_summaries(void)
     settings_t *st = settings_get();
     char b[64];
     const char *face = FACE_NAMES[0];
-    for (int i = 0; i < 3; i++) if (FACE_ORDER[i] == st->watchface) face = FACE_NAMES[i];
+    for (int i = 0; i < FACE_N; i++) if (FACE_ORDER[i] == st->watchface) face = FACE_NAMES[i];
     snprintf(b, sizeof(b), _("Cadran %s · veille %u s"), _(face), st->screen_timeout_s);
     lv_label_set_text(m_sum[0], b);
 
@@ -1350,10 +1366,12 @@ static void build_menu(void)
     /* ---- affichage ---- */
     col = mk_page(SCR_SET_DISP, _("Affichage"));
     mk_section(col, _("CADRAN"));
-    static const char *face_map[4];
-    for (int i = 0; i < 3; i++) face_map[i] = _(FACE_NAMES[i]);
-    face_map[3] = "";
+    static const char *face_map[FACE_N + 2];                 /* three, then two */
+    for (int i = 0; i < FACE_N; i++) face_map[i + (i >= 3)] = _(FACE_NAMES[i]);
+    face_map[3] = "\n";
+    face_map[FACE_N + 1] = "";
     m_bm_face = mk_segmented(col, face_map, menu_face_cb);
+    lv_obj_set_height(m_bm_face, 76);
     mk_section(col, _("LUMINOSITÉ"));
     m_slider = lv_slider_create(col);
     lv_obj_set_width(m_slider, lv_pct(90));
@@ -1369,7 +1387,7 @@ static void build_menu(void)
     static const char *tmo_map[] = { "5 s", "8 s", "10 s", "15 s", "30 s", "" };
     m_bm_tmo = mk_segmented(col, tmo_map, menu_tmo_cb);
     mk_section(col, _("LANGUE"));
-    static const char *lang_map[] = { "Français", "English", "" };
+    static const char *lang_map[] = { "FR", "EN", "NL", "" };
     m_bm_lang = mk_segmented(col, lang_map, menu_lang_cb);
 
     /* ---- alertes et réveil ---- */
@@ -1687,10 +1705,10 @@ static void menu_sync_from_settings(void)
             lv_buttonmatrix_set_button_ctrl(m_bm_gdur, i, LV_BUTTONMATRIX_CTRL_CHECKED); break;
         }
     lv_obj_set_state(m_sw_bt, LV_STATE_CHECKED, st->ble_enabled);
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < FACE_N; i++) {
         if (FACE_ORDER[i] == st->watchface) lv_buttonmatrix_set_button_ctrl(m_bm_face, i, LV_BUTTONMATRIX_CTRL_CHECKED);
     }
-    lv_buttonmatrix_set_button_ctrl(m_bm_lang, st->lang ? 1 : 0, LV_BUTTONMATRIX_CTRL_CHECKED);
+    lv_buttonmatrix_set_button_ctrl(m_bm_lang, st->lang < LANG_COUNT ? st->lang : LANG_EN, LV_BUTTONMATRIX_CTRL_CHECKED);
     for (size_t i = 0; i < sizeof(TMO_VALUES); i++) {
         if (TMO_VALUES[i] >= st->screen_timeout_s) {
             lv_buttonmatrix_set_button_ctrl(m_bm_tmo, i, LV_BUTTONMATRIX_CTRL_CHECKED);

@@ -17,6 +17,7 @@ endif()
 idf_component_register(
     SRCS ${app_sources}
     INCLUDE_DIRS "."
+    EMBED_FILES earth.bin
 )
 if(DEFINED ENV{TW_NO_TVOFF})
     target_compile_definitions(${COMPONENT_LIB} PRIVATE TW_NO_TVOFF=1)
@@ -36,6 +37,10 @@ set_source_files_properties(
     ${CMAKE_CURRENT_SOURCE_DIR}/ancs_parse.c
     ${CMAKE_CURRENT_SOURCE_DIR}/face_classic.c
     ${CMAKE_CURRENT_SOURCE_DIR}/face_pub.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/face_earth.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/face_words.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/words_time.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/i18n_nl.c
     ${CMAKE_CURRENT_SOURCE_DIR}/apps.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app_chrono.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app_timer.c
