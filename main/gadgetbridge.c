@@ -156,14 +156,13 @@ static void media_notify_app(void)
     }
 }
 
-static void media_reset(bool available)
+/* Gadgetbridge only sends the title and state when they change, never again
+ * after a reconnection: keep the last known ones. */
+static void media_set_available(bool available)
 {
     portENTER_CRITICAL(&s_mmux);
-    uint32_t seq = s_media.seq;
-    memset(&s_media, 0, sizeof(s_media));
-    s_media.volume = -1;
     s_media.available = available;
-    s_media.seq = seq + 1;
+    s_media.seq++;
     portEXIT_CRITICAL(&s_mmux);
     media_notify_app();
 }
@@ -194,6 +193,7 @@ static void on_music(const char *t)
     portENTER_CRITICAL(&s_mmux);
     s_media = m;
     portEXIT_CRITICAL(&s_mmux);
+    ESP_LOGI(TAG, "< %s: « %s » %s", t, m.title, m.state == MEDIA_PLAYING ? "playing" : "paused");
     media_notify_app();
 }
 
@@ -284,7 +284,7 @@ static void check_ready(void)
 {
     if (s_ready || !s_sub || !s_enc) return;
     s_ready = true;
-    media_reset(true);
+    media_set_available(true);
     ble_internal_ancs_ready(s_conn);
     ble_diag("Gadgetbridge OK");
     ble_npl_callout_reset(&s_co_hello, ble_npl_time_ms_to_ticks32(HELLO_DELAY_MS));
@@ -377,7 +377,7 @@ void ancs_on_disconnect(void)
     portENTER_CRITICAL(&s_amux);
     s_acts_n = s_mcmd_n = 0;
     portEXIT_CRITICAL(&s_amux);
-    media_reset(false);
+    media_set_available(false);
 }
 
 void ancs_on_notify_rx(uint16_t conn, uint16_t attr, struct os_mbuf *om) { }   /* client side: unused */
