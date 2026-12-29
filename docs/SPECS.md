@@ -44,7 +44,7 @@ Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_A
 | Notification lights the screen | on | |
 | Step counter | on | |
 | Raise to wake | on, medium sensitivity | also needs the watch facing up (within about 50 degrees) and nearly still |
-| Glance | 25 % for 4 s | applies to raise to wake |
+| Glance | 4 s | raise to wake; same brightness as the normal screen |
 | Double tap to wake | off | lets the touch chip hibernate |
 | Screen timeout | 8 s | |
 | Face | Trek | |

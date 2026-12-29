@@ -19,7 +19,6 @@ static settings_t s_set = {
     .lang = 1,                /* English */
     .wrist_sens = PROFILE_WRIST_SENS,
     .glance = PROFILE_GLANCE,
-    .glance_pct = PROFILE_GLANCE_PCT,
     .glance_s = PROFILE_GLANCE_S,
 };
 
@@ -39,7 +38,6 @@ static void profile_apply(void)
         s_set.wrist_wake = PROFILE_WRIST_WAKE;
         s_set.wrist_sens = PROFILE_WRIST_SENS;
         s_set.glance = PROFILE_GLANCE;
-        s_set.glance_pct = PROFILE_GLANCE_PCT;
         s_set.glance_s = PROFILE_GLANCE_S;
         s_set.screen_timeout_s = PROFILE_SCREEN_TMO_S;
         s_set.tap_wake = PROFILE_TAP_WAKE;
@@ -71,7 +69,6 @@ void settings_load(void)
     if (nvs_get_u8(h, "wrist", &u8) == ESP_OK) s_set.wrist_wake = u8;
     if (nvs_get_u8(h, "wsens", &u8) == ESP_OK && u8 <= 2) s_set.wrist_sens = u8;
     if (nvs_get_u8(h, "glance", &u8) == ESP_OK) s_set.glance = u8;
-    if (nvs_get_u8(h, "gpct", &u8) == ESP_OK && u8 >= 5 && u8 <= 100) s_set.glance_pct = u8;
     if (nvs_get_u8(h, "gdur", &u8) == ESP_OK && u8 >= 2 && u8 <= 15) s_set.glance_s = u8;
     nvs_close(h);
     profile_apply();
@@ -98,7 +95,6 @@ void settings_save(void)
     nvs_set_u8(h, "wrist", s_set.wrist_wake);
     nvs_set_u8(h, "wsens", s_set.wrist_sens);
     nvs_set_u8(h, "glance", s_set.glance);
-    nvs_set_u8(h, "gpct", s_set.glance_pct);
     nvs_set_u8(h, "gdur", s_set.glance_s);
     nvs_commit(h);
     nvs_close(h);

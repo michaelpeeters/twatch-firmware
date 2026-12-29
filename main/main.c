@@ -151,9 +151,7 @@ static void wrist_wake(void)
     crashlog_mark('I', 1, 0);
     wclock_resync();
     ui_on_wake();
-    int lvl = st->glance_pct * 255 / 100;
-    if (lvl > st->brightness) lvl = st->brightness;      /* never brighter than the normal screen */
-    display_set_glance((uint8_t)(lvl < 6 ? 6 : lvl));
+    display_set_glance(st->brightness);
 }
 
 static void handle_event(const app_event_t *ev)

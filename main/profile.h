@@ -21,8 +21,7 @@
 #define PROFILE_STEP_COUNT     true
 #define PROFILE_WRIST_WAKE     true    /* raise to wake */
 #define PROFILE_WRIST_SENS     1       /* 0 low, 1 medium, 2 high: 1 also asks for a watch held still, facing up */
-#define PROFILE_GLANCE         true    /* raise to wake lights dimmed and briefly; a touch wakes fully */
-#define PROFILE_GLANCE_PCT     25
+#define PROFILE_GLANCE         true    /* raise to wake lights briefly; a touch keeps it on */
 #define PROFILE_GLANCE_S       4
 #define PROFILE_SCREEN_TMO_S   8
 #define PROFILE_TAP_WAKE       false   /* double tap: off, so the touch chip hibernates with the screen */

@@ -21,7 +21,7 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Music and podcasts** | Play/pause, previous/next, volume (tested with AntennaPod: play/pause). |
 | **Time** | Set by the phone, summer time included; kept by the watch's own clock chip. |
 | **Steps** | Counted by the motion sensor, sent to Gadgetbridge every 10 minutes. |
-| **Raise to wake** | Lift your wrist: the screen lights dimly for 4 seconds. Touch it for full brightness. |
+| **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. |
 | **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub. |
 | **Languages** | English, French, Dutch. |
 | **Apps** | Stopwatch, Timer, Steps, Torch, Wi-Fi analyzer, TV remote (infrared). |
