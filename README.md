@@ -21,10 +21,12 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Music and podcasts** | Play/pause, previous/next, volume (tested with AntennaPod: play/pause). |
 | **Time** | Set by the phone, summer time included; kept by the watch's own clock chip. |
 | **Steps** | Counted by the motion sensor, sent to Gadgetbridge every 10 minutes. |
+| **Alarm** | Wakes you by vibration. Set one on the watch, or up to ten in Gadgetbridge (alarm icon on the watch's card). |
+| **Quiet mode** | Swipe down, tap the moon: no alerts, no light when you move, Bluetooth off to save battery. Alarms still ring. Tap the *Quiet* badge on the face to end it; *I'm up* on an alarm ends it too. |
 | **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. |
 | **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub. |
 | **Languages** | English, French, Dutch. |
-| **Apps** | Stopwatch, Timer, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
+| **Apps** | Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
 
 ![Large text in the apps list and settings](docs/img/apps-large.png)
 
@@ -102,7 +104,7 @@ The watch calls itself "Bangle.js" because that is a watch Gadgetbridge knows ho
 | Where | Do this | Result |
 |---|---|---|
 | Watch face | swipe up | Notifications |
-| Watch face | swipe down | Quick controls: Bluetooth, do not disturb, torch, brightness |
+| Watch face | swipe down | Quick controls: Bluetooth, quiet mode, torch, brightness |
 | Watch face | swipe left | Apps, music, settings |
 | Watch face | hold | Choose a watch face |
 | Anywhere else | swipe right | Back |

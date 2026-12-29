@@ -260,13 +260,13 @@ uint32_t motion_wrist_count(void) { return s_raised; }
 
 uint32_t motion_wrist_period_ms(void)
 {
-    return s_wrist ? wtilt_period_ms(&s_tilt, (uint32_t)(esp_timer_get_time() / 1000)) : 0;
+    return s_wrist && !settings_get()->dnd ? wtilt_period_ms(&s_tilt, (uint32_t)(esp_timer_get_time() / 1000)) : 0;
 }
 
 bool motion_wrist_poll(int sens)
 {
     int16_t x, y, z;
-    if (!s_wrist || !motion_accel_read(&x, &y, &z)) return false;
+    if (!s_wrist || settings_get()->dnd || !motion_accel_read(&x, &y, &z)) return false;
     bool up = wtilt_step(&s_tilt, sens, x, y, z, (uint32_t)(esp_timer_get_time() / 1000));
     if (up) { s_raised++; ESP_LOGI(TAG, "wrist raised (x %d y %d z %d)", x, y, z); }
     return up;

@@ -9,6 +9,7 @@
 
 extern const app_t app_chrono;
 extern const app_t app_timer;
+extern const app_t app_alarm;
 extern const app_t app_lamp;
 extern const app_t app_steps;
 extern const app_t app_puca;
@@ -31,6 +32,7 @@ extern const app_t app_tvoff;          /* codes TV-B-Gone, CC BY-SA 4.0 */
 const app_t *const g_apps[] = {
     &app_chrono,
     &app_timer,
+    &app_alarm,
     &app_steps,
     &app_lamp,
     &app_wifi,
@@ -43,6 +45,7 @@ const app_t *const g_apps[] = {
 const app_t *const g_apps[] = {
     &app_chrono,
     &app_timer,
+    &app_alarm,
     &app_steps,
     &app_puca,
     &app_demo,

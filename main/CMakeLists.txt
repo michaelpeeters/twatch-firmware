@@ -45,6 +45,8 @@ set_source_files_properties(
     ${CMAKE_CURRENT_SOURCE_DIR}/apps.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app_chrono.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app_timer.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/app_alarm.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/alarm.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app_lamp.c
     ${CMAKE_CURRENT_SOURCE_DIR}/i18n.c
     ${CMAKE_CURRENT_SOURCE_DIR}/app_tvoff.c

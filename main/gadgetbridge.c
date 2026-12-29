@@ -19,6 +19,7 @@
 #include "gb_parse.h"
 #include "gb_notif.h"
 #include "gb_steps.h"
+#include "alarm.h"
 #include "esp_app_desc.h"
 #include "esp_attr.h"
 #include "esp_log.h"
@@ -253,6 +254,7 @@ static void on_music(const char *t)
 
 static void handle_line(void)
 {
+    if (alarm_phone_line(s_line, s_len)) { app_post_simple(EV_MEDIA, 0); return; }   /* the event just wakes the app task */
     switch (gb_parse_line(s_line, s_len, &s_msg)) {
     case GB_LINE_SETTIME: {
         if (s_msg.time < 1700000000) return;

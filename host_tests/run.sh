@@ -25,3 +25,4 @@ gcc -std=gnu17 -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_words test_words.c ../main/words_time.c && ./test_words
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_wrist test_wrist.c -lm && ./test_wrist
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_daylight test_daylight.c -lm && ./test_daylight
+gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_alarm test_alarm.c && ./test_alarm

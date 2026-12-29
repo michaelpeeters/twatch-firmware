@@ -31,3 +31,4 @@ host_tests/test_gb
 host_tests/test_words
 host_tests/test_wrist
 host_tests/test_daylight
+host_tests/test_alarm

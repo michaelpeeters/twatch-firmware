@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.3`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.4`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -61,7 +61,7 @@ service refuses unpaired phones. One phone at a time.
 
 Phone to watch, one line each: `setTime(...)` and `GB({...})`. Gadgetbridge sends Espruino code, not strict JSON;
 `main/gb_parse.c` reads it. Used: `notify`, `notify-`, `call`, `find`, `musicinfo`, `musicstate`, `audio`,
-`actfetch`. Everything else is ignored.
+`actfetch`, `alarm`. Everything else is ignored.
 
 Watch to phone, JSON lines: `ver`, `status` (battery), `act` (steps since the last report),
 `music`, `call`, `notify` (dismiss).
@@ -92,6 +92,13 @@ used 10.1 mA with the screen off: most of the saving measured on USB does not sh
 Why Bluetooth dominates: the ESP32 can only light-sleep with Bluetooth on if it has a separate
 32 kHz crystal. This board uses those pins for other things, so the main crystal keeps running.
 No setting changes that; only switching Bluetooth off does.
+
+Tried on 2026-12-29, 5 rounds of 7 s each, mean on USB with a noise of about 0.3 mA: raise to wake off 8.4 mA,
+5 per second 8.4, 10 per second 8.0; signal +3 dBm instead of +9: 8.6; link interval 450 ms instead of 225 (3 rounds):
+8.8. None of them saves anything measurable, so they stay as they were. (All a little higher than the table above
+because this test read the sensor bus more often.)
+
+Quiet mode (Bluetooth and raise to wake off): 2.5 mA in the same kind of test, about a third of connected.
 
 To repeat the measurement: AXP202 register 0x33 bit 7 = 0 (charger off), 0x82 = 0xCC (USB current ADC on),
 read 0x5C/0x5D at 0.375 mA per step. Use the median or a trimmed mean, since radio peaks hide small changes.

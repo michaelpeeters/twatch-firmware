@@ -35,6 +35,7 @@
 #include "ancs.h"
 #include "notif_store.h"
 #include "motion.h"
+#include "alarm.h"
 #if CONFIG_TW_PHONE_ANDROID
 #include "gadgetbridge.h"
 #endif
@@ -233,6 +234,9 @@ static void app_task(void *arg)
             wait_ms = s_tapping ? display_tap_sample_ms() : wrist_ms ? wrist_ms : IDLE_WAIT_OFF_MS;
         }
 
+        uint32_t alarm_ms = alarm_tick();
+        if (alarm_ms < wait_ms) wait_ms = alarm_ms;
+
         app_event_t ev;
         if (xQueueReceive(s_app_q, &ev, pdMS_TO_TICKS(wait_ms)) == pdTRUE) {
             do {
@@ -329,6 +333,7 @@ void app_main(void)
     if (wclock_init() != ESP_OK) ESP_LOGE(TAG, "RTC indisponible");
 #endif
     crashlog_init();
+    alarm_init();
     ancs_module_init();
 #if !TW_DIAG_BLE_ONLY
     ESP_ERROR_CHECK(display_init());
@@ -346,10 +351,10 @@ void app_main(void)
         app_open(&app_sdr);
     } else
 #endif
-    if (settings_get()->ble_enabled) {
+    if (settings_get()->ble_enabled && !settings_get()->dnd) {      /* quiet mode survives a restart */
         ble_start();
     } else {
-        ESP_LOGW(TAG, "mode avion : BLE non démarré");
+        ESP_LOGW(TAG, "mode avion ou calme : BLE non démarré");
     }
     int reopen = sdr_mode_boot_app();   /* retour dans l'app après ses réglages */
     if (reopen >= 0 && reopen < g_app_count) app_open(g_apps[reopen]);

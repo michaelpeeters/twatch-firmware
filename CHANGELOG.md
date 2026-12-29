@@ -2,6 +2,15 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.4 — 2026-12-29
+
+- Alarm app: one alarm set on the watch (once, Monday to Friday, daily), plus those set in
+  Gadgetbridge. Vibrates for 90 s; 10 more minutes or "I'm up". Leaving the screen snoozes.
+- Quiet mode replaces *Do not disturb*: no alerts, no raise to wake and Bluetooth off. By hand only.
+  A badge on the face shows it; a tap on the badge ends it, and so does stopping an alarm.
+- Summer time changes by itself in central Europe when the phone is not connected.
+- Measured, no gain, so not changed: slower wrist check, weaker signal, longer link interval.
+
 ## 0.33.1-v3.3 — 2026-12-29
 
 - TV off is back in the apps list: sends the power code of most TV brands, one after the other.

@@ -21,6 +21,7 @@
 #include "wclock.h"
 #include "settings.h"
 #include "motion.h"
+#include "alarm.h"
 #include "display.h"
 #include "sound.h"
 #include "crashlog.h"
@@ -415,6 +416,13 @@ static void watch_update_time(bool force)
 
 /* Un seul cadran analogique existe à la fois (mémoire LVGL) : créé à la
  * demande, l'autre est détruit. Le numérique, léger, reste en place. */
+static void quiet_badge_cb(lv_event_t *ev) { ui_set_quiet(false); }
+static void quiet_badge_update(void)
+{
+    if (settings_get()->dnd) lv_obj_remove_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
+    else lv_obj_add_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
+}
+
 static void apply_face(void)
 {
     uint8_t f = settings_get()->watchface;
@@ -431,18 +439,20 @@ static void apply_face(void)
     if (f == FACE_DIGITAL) lv_obj_remove_flag(w_digital, LV_OBJ_FLAG_HIDDEN);
     else lv_obj_add_flag(w_digital, LV_OBJ_FLAG_HIDDEN);
     /* lune « ne pas déranger » des cadrans analogiques, sous le guichet date */
-    if (!w_dnd) {
-        w_dnd = mk_label(w_scr, &font_text_16, C_DIM, SYM_MOON);
+    if (!w_dnd) {                                /* badge "moon + Quiet"; a tap ends quiet mode */
+        w_dnd = mk_button(w_scr, "", lv_color_hex(0x3B4A6B), quiet_badge_cb, NULL);
+        lv_obj_set_size(w_dnd, LV_SIZE_CONTENT, 28);
+        lv_obj_set_style_pad_hor(w_dnd, 9, 0);
+        lv_obj_set_style_radius(w_dnd, 14, 0);
+        lv_obj_set_ext_click_area(w_dnd, 14);
+        lv_label_set_text(lv_obj_get_child(w_dnd, 0), with_sym(SYM_MOON, _("Calme")));
     }
-    if (f == FACE_EARTH) lv_obj_set_pos(w_dnd, 30, 30);
-    else if (f == FACE_WORDS) lv_obj_set_pos(w_dnd, 72, 214);
-    else if (f == FACE_LCARS) lv_obj_set_pos(w_dnd, 72, 28);
-    else lv_obj_set_pos(w_dnd, 170, 136);
-    lv_obj_set_style_text_color(w_dnd, lv_color_hex(f == FACE_PUB ? 0xC9A24A : f >= FACE_EARTH ? 0xA9BBD6 : 0x23407E), 0);
-    lv_obj_move_foreground(w_dnd);
-    if (f != FACE_DIGITAL && settings_get()->dnd) lv_obj_remove_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
-    else lv_obj_add_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
+    if (f == FACE_LCARS) lv_obj_align(w_dnd, LV_ALIGN_TOP_LEFT, 64, 163);     /* over the star date */
+    else if (f == FACE_EARTH) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -8, -8);
+    else lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_MID, 0, -6);
     watch_update_steps();
+    lv_obj_move_foreground(w_dnd);
+    quiet_badge_update();
 }
 
 /* pas du jour sur le cadran (compteur activé) : sous la date en numérique,
@@ -497,13 +507,9 @@ static void watch_refresh_status(void)
     lv_obj_set_style_text_color(w_batt, (p <= 15 && !power_vbus()) ? C_BAD : C_FG, 0);
 
     int n = ns_count();
-    const char *dnd = settings_get()->dnd ? SYM_MOON " " : "";
-    if (w_dnd) {
-        if (settings_get()->dnd && settings_get()->watchface != FACE_DIGITAL) lv_obj_remove_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
-        else lv_obj_add_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
-    }
-    if (n > 0) lv_label_set_text_fmt(w_notif, "%s" LV_SYMBOL_BELL " %d", dnd, n);
-    else lv_label_set_text(w_notif, settings_get()->dnd ? SYM_MOON : "");
+    if (w_dnd) quiet_badge_update();
+    if (n > 0) lv_label_set_text_fmt(w_notif, LV_SYMBOL_BELL " %d", n);
+    else lv_label_set_text(w_notif, "");
 
     if (w_classic) face_classic_set_status(p, power_charging(), bi.state == BLE_ST_READY, bi.state != BLE_ST_OFF, n);
     if (w_pub) {
@@ -2253,6 +2259,28 @@ static void quick_refresh(void)
     lv_bar_set_value(q_bri, settings_get()->brightness, LV_ANIM_OFF);
 }
 
+/* Quiet mode, by hand only. Bluetooth is what drains the battery, so it goes off
+ * too; alarms still vibrate, and stopping one ends quiet mode (app_alarm.c). */
+void ui_set_quiet(bool on)
+{
+    settings_t *st = settings_get();
+    if (st->dnd == on) return;
+    st->dnd = on;
+    settings_save();
+    if (on) {
+        ble_stop();
+        char a[24], b[64];
+        alarm_text(a, sizeof a);
+        snprintf(b, sizeof b, a[0] ? "%s\n" LV_SYMBOL_BELL " %s" : "%s\n%s", _("Mode calme"), a[0] ? a : _("Aucune alarme"));
+        toast(b);
+    } else {
+        if (st->ble_enabled && ble_start() != ESP_OK) ble_diag("quiet: Bluetooth did not start");
+        toast(_("Mode calme terminé"));
+    }
+    watch_refresh_status();
+    if (s_cur == SCR_QUICK) quick_refresh();
+}
+
 static void quick_tile_cb(lv_event_t *ev)
 {
     int i = (int)(uintptr_t)lv_event_get_user_data(ev);
@@ -2265,10 +2293,7 @@ static void quick_tile_cb(lv_event_t *ev)
         else { ble_stop(); toast(_("Mode avion")); }
         break;
     case Q_DND:
-        st->dnd = !st->dnd;
-        settings_save();
-        toast(st->dnd ? _("Ne pas déranger") : _("Notifications actives"));
-        watch_refresh_status();
+        ui_set_quiet(!st->dnd);
         break;
     case Q_LAMP: {
         const app_t *a = find_app("Lampe");
@@ -2323,7 +2348,7 @@ static void build_quick(void)
     lv_obj_align(q_info, LV_ALIGN_TOP_MID, 0, 8);
 
     q_mk_tile(s, Q_BT, LV_SYMBOL_BLUETOOTH, _("Bluetooth"), 12, 36);
-    q_mk_tile(s, Q_DND, SYM_MOON, _("Ne pas déranger"), 124, 36);
+    q_mk_tile(s, Q_DND, SYM_MOON, _("Mode calme"), 124, 36);
     q_mk_tile(s, Q_LAMP, SYM_BULB, _("Lampe"), 12, 106);
     q_mk_tile(s, Q_MEDIA, LV_SYMBOL_AUDIO, _("Lecture"), 124, 106);
 

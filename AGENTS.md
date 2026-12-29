@@ -85,6 +85,8 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Apps | `main/app_*.c`, `main/apps.c`; see `docs/en/apps-and-i18n.md` |
 | Menus and screens | `main/ui.c`; building blocks in `ui_kit.h` |
 | Power rails, sleep, backlight | `main/axp202.c`, `power.c`, `display.c` |
+| Alarms, summer time | `main/alarm_calc.h` (arithmetic), `alarm.c` (ringing), `app_alarm.c` (screens) |
+| Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd` |
 | Raise to wake, steps | `main/wrist_tilt.h` (detection and sensitivity), `motion.c` |
 | Automatic brightness | `main/daylight.h`, `display_level()` in `display.c` |
 | Pins | `main/board.h` |

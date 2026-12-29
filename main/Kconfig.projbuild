@@ -23,7 +23,7 @@ config TW_APPS_ESSENTIAL
     bool "Essential apps only"
     default n
     help
-        Keeps Stopwatch, Timer, Steps, Torch, Wi-Fi, Remote and TV off. Leaves out
+        Keeps Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi, Remote and TV off. Leaves out
         Puca, Demo, Soar, Mouse, SDR, Radio, WebRX, Tone and Carrier.
 
 endmenu
