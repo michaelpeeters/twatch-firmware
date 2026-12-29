@@ -20,3 +20,5 @@ python3 check_i18n.py
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_puca test_puca.c ../main/puca_model.c -lm && ./test_puca
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_ir test_ir.c ../main/ir_proto.c && ./test_ir
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -DRC_NO_NVS -I../main -o test_remote test_remote.c ../main/remote_cfg.c ../main/ir_proto.c $CJSON && ./test_remote
+gcc -std=gnu17 -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,undefined -g \
+    -Istubs -I../main -o test_gb test_gb.c ../main/gb_parse.c ../main/gb_notif.c ../main/notif_store.c && ./test_gb

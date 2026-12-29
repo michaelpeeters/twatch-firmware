@@ -20,12 +20,19 @@
 #include "services/gap/ble_svc_gap.h"
 #include "services/gatt/ble_svc_gatt.h"
 #include "ble_hid.h"
+#if CONFIG_TW_PHONE_ANDROID
+#include "gadgetbridge.h"
+#endif
 
 static const char *TAG = "ble";
 
 void ble_store_config_init(void);   /* fourni par NimBLE (store NVS), non exporté en .h */
 
+#if CONFIG_TW_PHONE_ANDROID
+#define DEVICE_NAME GB_DEVICE_NAME
+#else
 #define DEVICE_NAME "T-Watch"
+#endif
 
 /* 1 = passkey affiché sur la montre (SC + MITM), comme l'ancien firmware.
  * 0 = « Just Works ». Les deux fonctionnent avec le contrôleur d'IDF 5.5.6 ;
@@ -79,7 +86,11 @@ static bool    s_cut_noenc;        /* coupure « pas chiffré » : pause avant r
 /* Chiffrement attendu peu après la connexion (< 1 s d'habitude). Constaté :
  * parfois l'iPhone ne répond pas à la Security Request et SMP n'abandonne
  * qu'au bout de 30 s. On coupe plus tôt : l'iPhone se reconnecte aussitôt. */
+#if CONFIG_TW_PHONE_ANDROID
+#define ENC_WATCHDOG_MS 30000    /* Android first asks the user to accept the pairing */
+#else
 #define ENC_WATCHDOG_MS 8000
+#endif
 static struct ble_npl_event s_ev_batt, s_ev_forget, s_ev_pair;
 
 static int gap_event(struct ble_gap_event *event, void *arg);
@@ -116,6 +127,13 @@ static const struct ble_gatt_svc_def s_svcs[] = {
             { 0 },
         },
     },
+#if CONFIG_TW_PHONE_ANDROID
+    {
+        .type = BLE_GATT_SVC_TYPE_PRIMARY,
+        .uuid = &gb_uuid_svc.u,
+        .characteristics = gb_chrs,
+    },
+#endif
     { 0 },
 };
 
@@ -159,9 +177,18 @@ static void adv_set_data(void)
     struct ble_hs_adv_fields f = { 0 };
     f.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
     static const ble_uuid16_t hid = BLE_UUID16_INIT(0x1812);
-    f.uuids16 = &hid;
-    f.num_uuids16 = 1;
-    f.uuids16_is_complete = 1;
+#if CONFIG_TW_PHONE_ANDROID
+    if (!s_hid) {
+        f.uuids128 = &gb_uuid_svc;
+        f.num_uuids128 = 1;
+        f.uuids128_is_complete = 1;
+    } else
+#endif
+    {
+        f.uuids16 = &hid;
+        f.num_uuids16 = 1;
+        f.uuids16_is_complete = 1;
+    }
     f.appearance = s_hid ? HID_APPEARANCE : BLE_APPEARANCE;
     f.appearance_is_present = 1;
     int rc = ble_gap_adv_set_fields(&f);
@@ -374,6 +401,9 @@ void ble_internal_ancs_ready(uint16_t conn)
 static void ev_batt_cb(struct ble_npl_event *ev)
 {
     if (s_batt_handle) ble_gatts_chr_updated(s_batt_handle);
+#if CONFIG_TW_PHONE_ANDROID
+    if (!s_hid) gb_battery_changed();
+#endif
 }
 
 static void ev_forget_cb(struct ble_npl_event *ev)
@@ -604,6 +634,12 @@ static int gap_event(struct ble_gap_event *event, void *arg)
             ble_store_util_delete_peer(&desc.peer_id_addr);
         }
         return BLE_GAP_REPEAT_PAIRING_RETRY;
+
+#if CONFIG_TW_PHONE_ANDROID
+    case BLE_GAP_EVENT_SUBSCRIBE:
+        gb_on_subscribe(event->subscribe.conn_handle, event->subscribe.attr_handle, event->subscribe.cur_notify);
+        return 0;
+#endif
 
     case BLE_GAP_EVENT_NOTIFY_RX:
         ancs_on_notify_rx(event->notify_rx.conn_handle, event->notify_rx.attr_handle,

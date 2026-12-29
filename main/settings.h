@@ -12,6 +12,7 @@ typedef struct {
     bool    tap_wake;         /* double tap sur l'écran éteint = réveil */
     bool    notif_wake;       /* false = notif : vibre seulement, bouton pour voir */
     uint8_t lang;             /* 0 = français, 1 = anglais (i18n.h) */
+    bool    sound;            /* false = the speaker is never powered */
     bool    dnd;              /* ne pas déranger : ni vibration ni allumage (sauf appels) */
     bool    step_count;       /* compteur de pas (BMA423) */
     bool    wrist_wake;       /* lever le poignet = allumer l'écran (BMA423) */

@@ -11,6 +11,7 @@
 #include "freertos/task.h"
 #include "esp_log.h"
 #include "axp202.h"
+#include "settings.h"
 
 #define TAG "sound"
 #define RATE 16000
@@ -56,6 +57,7 @@ static void write_tone(i2s_chan_handle_t ch, int freq, int ms)
  * batterie usée) : la montre s'éteint. */
 static void amp_on(void)
 {
+    if (!settings_get()->sound) return;          /* muted: the amplifier stays off */
     axp_amp_set(AXP_AMP_START);
     axp_set_outputs(AXP_OUT_AMP, true);
     vTaskDelay(pdMS_TO_TICKS(5));
@@ -159,7 +161,7 @@ void sound_stream_write(const int16_t *mono, int n, int gain_q12)
     while (n > 0) {
         int k = n < 128 ? n : 128;
         for (int i = 0; i < k; i++) {
-            int32_t v = mono ? ((int32_t)mono[i] * gain_q12) >> 12 : 0;
+            int32_t v = mono && settings_get()->sound ? ((int32_t)mono[i] * gain_q12) >> 12 : 0;
             if (v > 32767) v = 32767;
             if (v < -32768) v = -32768;
             buf[2 * i] = buf[2 * i + 1] = (int16_t)v;
@@ -184,7 +186,7 @@ int  sound_last_error(void) { return s_last_err; }
 
 void sound_beeps(int n, int freq_hz, int on_ms, int off_ms)
 {
-    if (s_busy || n <= 0) return;
+    if (s_busy || n <= 0 || !settings_get()->sound) return;
     s_busy = true;
     s_req = (beeps_t){ n, freq_hz, on_ms, off_ms };
     if (xTaskCreate(sound_task, "sound", 3072, NULL, 3, NULL) != pdPASS) s_busy = false;

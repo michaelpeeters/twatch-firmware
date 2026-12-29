@@ -22,6 +22,7 @@ tiers suivants, chacun sous sa propre licence.*
 | [Montserrat](https://github.com/JulietaUla/Montserrat) (Medium), converted to bitmaps in `main/fonts/` | embedded | Julieta Ulanovsky and contributors | SIL Open Font License 1.1 |
 | [Font Awesome Free](https://fontawesome.com) 5 icons, converted to bitmaps in `main/fonts/` | embedded | Fonticons, Inc. | Icons: CC BY 4.0 — font files: SIL OFL 1.1 |
 | BMA423 Sensor API and feature-engine configuration file, in [`components/bma423/`](components/bma423/) (see its `NOTICE.md`), from [wasp-os/BMA423-Sensor-API](https://github.com/wasp-os/BMA423-Sensor-API) | linked (step counter, raise to wake) | Bosch Sensortec GmbH | BSD-3-Clause |
+| Gadgetbridge line parser, `main/gb_parse.c` and `main/gb_parse.h` (modified), from [esp32-s3-smartwatch](https://github.com/bartek666666/esp32-s3-smartwatch) | linked (Android builds) | bartek666666 | MIT (text below) |
 | Helix MP3 decoder, in [`components/helix_mp3/`](components/helix_mp3/) (see its `NOTICE.md`), from [ESP8266Audio](https://github.com/earlephilhower/ESP8266Audio) | linked (Radio app) | RealNetworks, Inc.; ESP adaptation Earle F. Philhower III | **RPSL 1.0** or RCSL 1.0 |
 | Helix AAC / HE-AAC decoder, in [`components/helix_aac/`](components/helix_aac/) (see its `NOTICE.md`), from ESP8266Audio | linked (Radio app) | RealNetworks, Inc.; ESP adaptation Earle F. Philhower III | **RPSL 1.0** or RCSL 1.0 |
 | TV-B-Gone® WORLDcodes power-code database and RMT transmitter, adapted in [`components/tvbgone/`](components/tvbgone/) (see its `NOTICE.md`) | embedded unless built with `TW_NO_TVOFF=1` | Mitch Altman, Limor Fried; Arduino port Ken Shirriff; ESP-IDF component Pedro Minatel | **CC BY-SA 4.0** |
@@ -34,6 +35,32 @@ References consulted, no code copied: [TTGO_TWatch_Library](https://github.com/X
 (MIT; pinout and schematics), [My-TTGO-Watch](https://github.com/sharandac/My-TTGO-Watch)
 (GPL-3.0; design ideas only), Apple's public ANCS / AMS specifications and Accessory Design
 Guidelines.
+
+## MIT License: Gadgetbridge line parser
+
+```
+MIT License
+
+Copyright (c) 2026 bartek666666
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Redistributing binaries / Redistribuer les binaires
 

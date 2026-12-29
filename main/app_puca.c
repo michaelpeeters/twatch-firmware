@@ -1024,7 +1024,7 @@ static void create(lv_obj_t *scr)
     lv_obj_align(nb, LV_ALIGN_BOTTOM_MID, 0, -14);
     lv_obj_add_flag(v_gone, LV_OBJ_FLAG_HIDDEN);
 
-    v_noclock = ui_label(v_canvas, &font_text_16, C_FG, _("Heure inconnue : connecte l'iPhone"));
+    v_noclock = ui_label(v_canvas, &font_text_16, C_FG, _("Heure inconnue : connecte le téléphone"));
     lv_obj_set_style_text_color(v_noclock, lv_color_white(), 0);
     lv_obj_center(v_noclock);
     lv_obj_add_flag(v_noclock, LV_OBJ_FLAG_HIDDEN);

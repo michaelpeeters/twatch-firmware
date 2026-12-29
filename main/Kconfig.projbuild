@@ -12,4 +12,11 @@ choice TW_BOARD
             Backlight on GPIO15, touch reset on GPIO14, audio amplifier on LDO4.
 endchoice
 
+config TW_PHONE_ANDROID
+    bool "Android phone (Gadgetbridge) instead of an iPhone"
+    default n
+    help
+        The watch poses as a Bangle.js for the Gadgetbridge app: time,
+        notifications, calls and media control. Replaces ANCS/AMS/CTS.
+
 endmenu

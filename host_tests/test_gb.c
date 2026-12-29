@@ -1,0 +1,75 @@
+/* Gadgetbridge lines as BangleJSDeviceSupport.java writes them */
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include "gb_notif.h"
+#include "notif_store.h"
+
+int64_t g_fake_time_us;          /* clock of stubs/esp_timer.h */
+static gb_msg_t m;
+static ancs_notif_t n;
+static gb_line_kind_t P(const char *s) { return gb_parse_line(s, strlen(s), &m); }
+
+#define SETTIME(z) "\x10setTime(1798531200);E.setTimeZone(" z ");(s=>s&&(s.timezone=" z \
+    ",require('Storage').write('setting.json',s)))(require('Storage').readJSON('setting.json',1))"
+
+int main(void)
+{
+    assert(P(SETTIME("1.0")) == GB_LINE_SETTIME && m.time == 1798531200 && m.tz_min == 60);
+    assert(P(SETTIME("2.0")) == GB_LINE_SETTIME && m.tz_min == 120);
+    assert(P(SETTIME("-3.5")) == GB_LINE_SETTIME && m.tz_min == -210);
+    assert(P(SETTIME("5.75")) == GB_LINE_SETTIME && m.tz_min == 345);
+    assert(P("\x10setTime(1798531200);") == GB_LINE_SETTIME && m.tz_min == INT32_MIN);
+
+    /* accents raw or \x.., euro sign \u20ac, emoji pair, negative id */
+    assert(P("\x10GB({\"t\":\"notify\",\"id\":-1234567890,\"src\":\"WhatsApp\",\"title\":\"Ma\\xebl\",\"subject\":\"\","
+             "\"body\":\"caf\\xe9 5 \\u20ac \\ud83d\\ude00\\nok\",\"sender\":\"Ma\\xebl\",\"reply\":true,"
+             "\"actions\":[{\"title\":\"Mark \\\"read\\\"\"}]})") == GB_LINE_MSG);
+    assert(gb_to_notif(&m, &n) == GB_ACT_ADD);
+    assert((int32_t)n.uid == -1234567890 && n.category == ANCS_CAT_SOCIAL);
+    assert(!strcmp(n.app_name, "WhatsApp") && !strcmp(n.title, "Maël"));
+    assert(!strcmp(n.message, "café 5 € \nok"));
+    assert(n.flags == ANCS_FLAG_NEGATIVE);
+
+    /* mail: subject and body; base64 form */
+    assert(P("\x10GB({\"t\":\"notify\",\"id\":7,\"src\":\"Gmail\",\"title\":\"Jan\",\"subject\":\"Hello\",\"body\":atob(\"6en/\"),\"sender\":\"\"})") == GB_LINE_MSG);
+    assert(gb_to_notif(&m, &n) == GB_ACT_ADD && n.category == ANCS_CAT_EMAIL && !strcmp(n.message, "Hello\néé\xc3\xbf"));
+    /* empty: nothing to show */
+    assert(P("\x10GB({\"t\":\"notify\",\"id\":8,\"src\":\"X\",\"title\":\"\",\"subject\":\"\",\"body\":\"\",\"sender\":\"\"})") == GB_LINE_MSG);
+    assert(gb_to_notif(&m, &n) == GB_ACT_NONE);
+    assert(P("\x10GB({\"t\":\"notify-\",\"id\":-5})") == GB_LINE_MSG && gb_to_notif(&m, &n) == GB_ACT_REMOVE && (int32_t)n.uid == -5);
+
+    assert(P("\x10GB({\"t\":\"call\",\"cmd\":\"incoming\",\"name\":\"Mama\",\"number\":\"+32470\"})") == GB_LINE_MSG);
+    assert(gb_to_notif(&m, &n) == GB_ACT_ADD && n.uid == GB_CALL_UID && n.category == ANCS_CAT_INCOMING_CALL && !strcmp(n.title, "Mama"));
+    assert(P("\x10GB({\"t\":\"call\",\"cmd\":\"end\",\"name\":\"\"})") == GB_LINE_MSG && gb_to_notif(&m, &n) == GB_ACT_REMOVE && n.uid == GB_CALL_UID);
+
+    assert(P("\x10GB({\"t\":\"musicinfo\",\"artist\":\"NPO\",\"album\":\"A\",\"track\":\"Afl. 1: \\\"x\\\"\",\"dur\":3600,\"c\":-1,\"n\":-1})") == GB_LINE_MSG);
+    assert(gb_get_int(&m, "dur", 0) == 3600 && !strcmp(gb_get(&m, "track"), "Afl. 1: \"x\"") && gb_to_notif(&m, &n) == GB_ACT_NONE);
+    assert(P("\x10GB({\"t\":\"audio\",\"v\":53.333})") == GB_LINE_MSG && gb_get_int(&m, "v", -1) == 53);
+    assert(P("\x10GB({\"t\":\"find\",\"n\":true})") == GB_LINE_MSG && gb_to_notif(&m, &n) == GB_ACT_ADD);
+
+    /* longest body, all 3-byte characters: must not overflow */
+    static char big[4096];
+    strcpy(big, "\x10GB({\"t\":\"notify\",\"id\":9,\"src\":\"X\",\"title\":\"T\",\"body\":\"");
+    for (int i = 0; i < 400; i++) strcat(big, "\\u20ac");
+    strcat(big, "\",\"sender\":\"S\"})");
+    assert(P(big) == GB_LINE_MSG && gb_to_notif(&m, &n) == GB_ACT_ADD && !strcmp(gb_get(&m, "sender"), "S"));
+    bool alert;
+    notif_entry_t *e = ns_add(&n, &alert);
+    assert(alert && strlen(e->n.message) <= ANCS_MSG_MAX && strlen(e->n.message) % 3 == 0);
+    assert(ns_remove_uid(9));
+
+    /* malformed or truncated at every length: no crash */
+    for (size_t k = 0; k < strlen(big); k++) gb_parse_line(big, k, &m);
+    unsigned r = 1;
+    char junk[200];
+    for (int i = 0; i < 200000; i++) {
+        int l = 0;
+        memcpy(junk, "\x10GB({", 5); l = 5;
+        static const char A[] = "{}[]()\"'\\,:atob0123456789uxGBt \xe9";
+        while (l < 60) { r = r * 1103515245u + 12345u; junk[l++] = A[(r >> 16) % (sizeof(A) - 1)]; }
+        if (gb_parse_line(junk, l, &m) == GB_LINE_MSG) gb_to_notif(&m, &n);
+    }
+    puts("Gadgetbridge : OK");
+    return 0;
+}

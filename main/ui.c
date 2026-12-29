@@ -73,7 +73,7 @@ static lv_obj_t *b_card, *b_icon, *b_app, *b_title, *b_msg;
 static lv_timer_t *b_timer;
 static uint32_t b_hash;
 static void banner_hide(bool anim);
-static lv_obj_t *m_sw_nwake, *m_sw_tap, *m_sw_steps, *m_sw_wrist;
+static lv_obj_t *m_sw_sound, *m_sw_nwake, *m_sw_tap, *m_sw_steps, *m_sw_wrist;
 static lv_obj_t *m_bm_wsens, *m_sw_glance, *m_bm_gpct, *m_bm_gdur;
 static const uint8_t GPCT_VALUES[] = { 10, 25, 50 };
 static const uint8_t GDUR_VALUES[] = { 3, 4, 6 };
@@ -777,6 +777,12 @@ static void menu_nwake_cb(lv_event_t *ev)
     settings_save();
 }
 
+static void menu_sound_cb(lv_event_t *ev)
+{
+    settings_get()->sound = lv_obj_has_state(m_sw_sound, LV_STATE_CHECKED);
+    settings_save();
+}
+
 static void sound_test_done(lv_timer_t *t)
 {
     int e = sound_last_error();
@@ -789,6 +795,7 @@ static void sound_test_done(lv_timer_t *t)
 
 static void sound_test_cb(lv_event_t *ev)
 {
+    if (!settings_get()->sound) { toast(_("Sons coupés")); return; }
     sound_beeps(3, 2700, 120, 80);
     lv_timer_t *t = lv_timer_create(sound_test_done, 900, NULL);
     lv_timer_set_repeat_count(t, 1);
@@ -943,7 +950,11 @@ static void menu_nav_cb(lv_event_t *ev)
         if (!ble_running()) { toast(_("Activez d'abord le Bluetooth")); return; }
         lv_label_set_text(pa_code, "------");
         lv_obj_set_style_text_color(pa_code, C_DIM, 0);
+#if CONFIG_TW_PHONE_ANDROID
+        lv_label_set_text(pa_hint, _("Gadgetbridge : + puis\nBangle.js T-Watch"));
+#else
         lv_label_set_text(pa_hint, _("iPhone : Réglages > Bluetooth\n> T-Watch, puis « Jumeler »"));
+#endif
         ble_pairing_mode();
     }
     nav_open(id, LV_SCR_LOAD_ANIM_MOVE_LEFT);
@@ -1120,8 +1131,8 @@ static void menu_bt_refresh(void)
     ble_get_info(&bi);
     const char *st;
     if (!settings_get()->ble_enabled || bi.state == BLE_ST_OFF) st = _("Coupé (mode avion)");
-    else if (bi.state == BLE_ST_READY) st = _("Connecté à l'iPhone");
-    else if (bi.state == BLE_ST_ADVERTISING) st = _("En attente de l'iPhone");
+    else if (bi.state == BLE_ST_READY) st = _("Connecté au téléphone");
+    else if (bi.state == BLE_ST_ADVERTISING) st = _("En attente du téléphone");
     else st = _("Connexion en cours…");
     char n[48], b[96];
     if (bi.bonds == 0) snprintf(n, sizeof(n), "%s", _("Aucun appareil appairé"));
@@ -1149,7 +1160,7 @@ static void menu_refresh_summaries(void)
     ble_get_info(&bi);
     lv_label_set_text(m_sum[2], !st->ble_enabled ? _("Mode avion") :
                       bi.state == BLE_ST_READY ? _("Connecté") :
-                      bi.state == BLE_ST_ADVERTISING ? _("En attente de l'iPhone") : _("Connexion…"));
+                      bi.state == BLE_ST_ADVERTISING ? _("En attente du téléphone") : _("Connexion…"));
 
     power_telemetry_t t;
     power_get_telemetry(&t);
@@ -1366,6 +1377,7 @@ static void build_menu(void)
     m_sw_vib = mk_switch_row(col, _("Vibration"), _("Notifications et appels"), menu_vib_cb);
     m_sw_nwake = mk_switch_row(col, _("Allumer l'écran"), _("Sinon : vibreur seul"), menu_nwake_cb);
     m_sw_tap = mk_switch_row(col, _("Double tap"), _("2 tapes sur l'écran éteint"), menu_tap_cb);
+    m_sw_sound = mk_switch_row(col, _("Sons"), _("Minuteur, jeux, radio"), menu_sound_cb);
     lv_obj_t *ts = mk_button(col, with_sym(LV_SYMBOL_VOLUME_MAX, _("Tester le haut-parleur")), C_CARD,
                              sound_test_cb, NULL);
     lv_obj_set_size(ts, lv_pct(100), 44);
@@ -1399,7 +1411,7 @@ static void build_menu(void)
     m_sw_bt = mk_switch_row(col, _("Bluetooth"), _("Coupé = mode avion"), menu_bt_cb);
     m_bt_info = mk_label(col, &font_small_11, C_DIM, "");
     lv_obj_set_style_pad_bottom(m_bt_info, 4, 0);
-    lv_obj_t *pb = mk_button(col, with_sym(LV_SYMBOL_BLUETOOTH, _("Appairer un iPhone")), C_CARD, menu_nav_cb,
+    lv_obj_t *pb = mk_button(col, with_sym(LV_SYMBOL_BLUETOOTH, _("Appairer un téléphone")), C_CARD, menu_nav_cb,
                              (void *)(uintptr_t)SCR_PAIR);
     lv_obj_set_size(pb, lv_pct(100), 44);
     lv_obj_t *sp = mk_container(col);                 /* écart : action destructive à part */
@@ -1426,7 +1438,7 @@ static void build_menu(void)
     lv_obj_t *q = mk_label(card, &font_text_16, C_FG, _("Oublier tous les\nappareils appairés ?"));
     lv_obj_set_style_text_align(q, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(q, LV_ALIGN_TOP_MID, 0, 2);
-    lv_obj_t *q2 = mk_label(card, &font_small_11, C_DIM, _("Il faudra réappairer l'iPhone."));
+    lv_obj_t *q2 = mk_label(card, &font_small_11, C_DIM, _("Il faudra réappairer le téléphone."));
     lv_obj_align(q2, LV_ALIGN_TOP_MID, 0, 46);
     lv_obj_t *no = mk_button(card, _("Annuler"), C_OFF, confirm_cb, (void *)0);
     lv_obj_set_size(no, 88, 40);
@@ -1661,6 +1673,7 @@ static void menu_sync_from_settings(void)
     lv_obj_set_state(m_sw_vib, LV_STATE_CHECKED, st->vibrate);
     lv_obj_set_state(m_sw_tap, LV_STATE_CHECKED, st->tap_wake);
     lv_obj_set_state(m_sw_nwake, LV_STATE_CHECKED, st->notif_wake);
+    lv_obj_set_state(m_sw_sound, LV_STATE_CHECKED, st->sound);
     lv_obj_set_state(m_sw_steps, LV_STATE_CHECKED, st->step_count);
     lv_obj_set_state(m_sw_wrist, LV_STATE_CHECKED, st->wrist_wake);
     lv_buttonmatrix_set_button_ctrl(m_bm_wsens, st->wrist_sens <= 2 ? st->wrist_sens : 1, LV_BUTTONMATRIX_CTRL_CHECKED);
@@ -1929,12 +1942,16 @@ static void media_refresh(bool full)
 {
     media_info_t m;
     media_get(&m);
+#if CONFIG_TW_PHONE_ANDROID
+    bool has = m.available;            /* always show the buttons: resumes a paused podcast */
+#else
     bool has = m.available && (m.title[0] || m.player[0]);
+#endif
     if (!has) {
         lv_obj_add_flag(mu_box, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(mu_empty, LV_OBJ_FLAG_HIDDEN);
         lv_label_set_text_fmt(mu_empty, LV_SYMBOL_AUDIO "\n\n%s",
-                              m.available ? _("Aucune lecture en cours") : _("iPhone non connecté"));
+                              m.available ? _("Aucune lecture en cours") : _("Téléphone non connecté"));
         mu_seq = UINT32_MAX;
         return;
     }
@@ -2192,9 +2209,9 @@ static void quick_refresh(void)
     if (!s_scr[SCR_QUICK]) return;
     ble_info_t bi;
     ble_get_info(&bi);
-    const char *lk = bi.state == BLE_ST_READY ? _("iPhone connecté") :
+    const char *lk = bi.state == BLE_ST_READY ? _("Téléphone connecté") :
                      (bi.state == BLE_ST_CONNECTED || bi.state == BLE_ST_SECURED) ? _("Connexion…") :
-                     bi.state == BLE_ST_OFF ? _("Bluetooth coupé") : _("iPhone absent");
+                     bi.state == BLE_ST_OFF ? _("Bluetooth coupé") : _("Téléphone absent");
     lv_label_set_text_fmt(q_info, "%s%d%%  ·  %s", power_charging() ? LV_SYMBOL_CHARGE " " : "",
                           power_percent(), lk);
     q_set_tile(Q_BT, ble_running());
@@ -2461,7 +2478,7 @@ static void release_menu(void)
         if (s_scr[grp[i]]) { scr_delete(s_scr[grp[i]]); s_scr[grp[i]] = NULL; }
     }
     /* plus aucun pointeur vers des objets détruits */
-    m_slider = m_sw_vib = m_sw_bt = m_sw_tap = m_sw_nwake = m_bm_tmo = m_bm_face = m_bm_lang = NULL;
+    m_sw_sound = m_slider = m_sw_vib = m_sw_bt = m_sw_tap = m_sw_nwake = m_bm_tmo = m_bm_face = m_bm_lang = NULL;
     m_sw_steps = m_sw_wrist = NULL;
     m_bm_wsens = m_sw_glance = m_bm_gpct = m_bm_gdur = NULL;
     m_bt_info = m_confirm = NULL;
@@ -2648,7 +2665,9 @@ void ui_on_ble_state(int st)
     if (s_cur == SCR_SET_BT) menu_bt_refresh();
     else if (s_cur == SCR_MENU) menu_refresh_summaries();
     if (st != BLE_ST_READY && st != BLE_ST_SECURED && st != BLE_ST_CONNECTED) {
+#if !CONFIG_TW_PHONE_ANDROID           /* Gadgetbridge ids stay valid after a reconnection */
         ns_invalidate_uids();
+#endif
         c_uid_valid = false;
         if (s_cur == SCR_CALL) show(c_return, LV_SCR_LOAD_ANIM_NONE);
     }
@@ -2670,7 +2689,7 @@ void ui_show_passkey(uint32_t pk)
 {
     lv_label_set_text_fmt(pa_code, "%06lu", (unsigned long)pk);
     lv_obj_set_style_text_color(pa_code, C_FG, 0);
-    lv_label_set_text(pa_hint, _("Saisir ce code sur l'iPhone"));
+    lv_label_set_text(pa_hint, _("Saisir ce code sur le téléphone"));
     lv_timer_pause(pa_timer);
     if (s_cur != SCR_PAIR) s_origin[SCR_PAIR] = s_cur;
     show(SCR_PAIR, LV_SCR_LOAD_ANIM_NONE);

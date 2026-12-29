@@ -6,6 +6,14 @@ if(DEFINED ENV{TW_NO_TVOFF})
     list(REMOVE_ITEM app_sources ${CMAKE_CURRENT_SOURCE_DIR}/app_tvoff.c)
 endif()
 
+# Phone link: ancs.c (iPhone) or gadgetbridge.c (Android), same interface
+if(CONFIG_TW_PHONE_ANDROID)
+    list(REMOVE_ITEM app_sources ${CMAKE_CURRENT_SOURCE_DIR}/ancs.c)
+else()
+    list(REMOVE_ITEM app_sources ${CMAKE_CURRENT_SOURCE_DIR}/gadgetbridge.c ${CMAKE_CURRENT_SOURCE_DIR}/gb_parse.c
+         ${CMAKE_CURRENT_SOURCE_DIR}/gb_notif.c)
+endif()
+
 idf_component_register(
     SRCS ${app_sources}
     INCLUDE_DIRS "."
@@ -18,6 +26,9 @@ endif()
 set_source_files_properties(
     ${CMAKE_CURRENT_SOURCE_DIR}/main.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ancs.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/gadgetbridge.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/gb_parse.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/gb_notif.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ble.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ui.c
     ${CMAKE_CURRENT_SOURCE_DIR}/power.c
