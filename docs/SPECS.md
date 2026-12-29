@@ -43,7 +43,7 @@ Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_A
 | Vibration | on | |
 | Notification lights the screen | on | |
 | Step counter | on | |
-| Raise to wake | on, medium sensitivity | change of position of 28 degrees or more, then still with the screen facing up (within 53 degrees). Checked 10 times a second, 5 at rest; power cost not measured |
+| Raise to wake | on, medium sensitivity | change of position of 28 degrees or more, then still with the screen facing up (within 53 degrees). Checked 10 times a second, 5 at rest, not in quiet mode; no measurable power cost |
 | Glance | 4 s | raise to wake; same brightness as the normal screen |
 | Double tap to wake | off | lets the touch chip hibernate |
 | Screen timeout | 8 s | |
@@ -109,5 +109,5 @@ Set 0x33 bit 7 back to 1 afterwards.
 
 ## Not verified yet
 
-Raise to wake and step accuracy on a wrist (the V3 sensor axes come from the LilyGo library), TV remote
-range, next/previous and volume, real incoming calls (simulated ones work).
+Raise to wake and step accuracy over a longer time on a wrist, a whole night with quiet mode and an alarm, alarms set in
+Gadgetbridge, a battery run of v3.5, switching Bluetooth on to end quiet mode, TV remote range (TV off worked on one TV), next/previous and volume, real incoming calls (simulated ones work).

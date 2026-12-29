@@ -24,6 +24,12 @@ The watch's own fixed settings are in [`main/profile.h`](../main/profile.h).
 | Calendar | Calendar sync | Off | not shown by the watch |
 | Location | Use phone GPS | Off | not used, costs phone battery |
 
+## Alarms
+
+The alarm icon on the watch's card opens the list: up to ten alarms, with the days they repeat. They are stored on the
+watch and ring by vibration, also without the phone and in quiet mode. Changes only arrive while the watch is
+connected. The watch's own *Alarm* app has one more alarm, which Gadgetbridge does not show.
+
 ## Android
 
 - Battery optimisation for Gadgetbridge: unrestricted.
@@ -31,5 +37,5 @@ The watch's own fixed settings are in [`main/profile.h`](../main/profile.h).
 
 ## Not supported by the watch
 
-Alarms, calendar, weather, replies, finding the phone from the watch, heart rate, sleep, GPS. Their buttons may exist in
+Calendar, weather, replies, finding the phone from the watch, heart rate, sleep, GPS. Their buttons may exist in
 Gadgetbridge but do nothing. *Find lost device* does work: it alerts on the watch.

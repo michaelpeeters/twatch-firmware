@@ -21,10 +21,10 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Music and podcasts** | Play/pause, previous/next, volume (tested with AntennaPod: play/pause). |
 | **Time** | Set by the phone, summer time included; kept by the watch's own clock chip. |
 | **Steps** | Counted by the motion sensor, sent to Gadgetbridge every 10 minutes. |
-| **Alarm** | Wakes you by vibration. Set one on the watch, or up to ten in Gadgetbridge (alarm icon on the watch's card). |
-| **Quiet mode** | Swipe down, tap the moon: no alerts, no light when you move, Bluetooth off to save battery. Alarms still ring. Tap the *Quiet* badge on the face to end it; *I'm up* on an alarm ends it too. |
-| **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. |
-| **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. |
+| **Alarm** | Wakes you by vibration, also in quiet mode. See [Alarm](#alarm). |
+| **Quiet mode** | For the night or a meeting: no alerts, and it saves battery. Only by hand, never by itself. See [Quiet mode](#quiet-mode). |
+| **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. Off in quiet mode. |
+| **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
 | **Languages** | English, French, Dutch. |
 | **Apps** | Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
 
@@ -104,19 +104,37 @@ The watch calls itself "Bangle.js" because that is a watch Gadgetbridge knows ho
 | Where | Do this | Result |
 |---|---|---|
 | Watch face | swipe up | Notifications |
-| Watch face | swipe down | Quick controls: Bluetooth, quiet mode, torch, brightness |
-| Watch face | swipe left | Apps, music, settings |
+| Watch face | swipe down | Quick settings: Bluetooth, quiet mode (moon), torch, now playing, brightness. Swipe up to close |
+| Watch face | swipe left | All apps, and Settings |
 | Watch face | hold | Choose a watch face |
 | Anywhere else | swipe right | Back |
 | Button | short press | Screen on, back to the face, or screen off |
 | Button | hold 4 s | Power off |
 
+### Quiet mode
+
+- **On:** on the watch face swipe down, then tap the moon tile.
+- **What it does:** no notifications or calls, the screen stays dark when you move, Bluetooth is off. The button
+  still lights the screen, and alarms still ring. The face shows a badge with a moon and *Quiet*.
+- **Off:** tap that badge. Pressing *I'm up* on an alarm, or switching Bluetooth on, ends it too. The phone
+  reconnects by itself; tap the watch's card in Gadgetbridge if you do not want to wait.
+
+### Alarm
+
+- **On the watch:** swipe left, open *Alarm*. **+** and **-** set the hour and the minutes (steps of 5), the large
+  button is on/off, and below you choose once, Monday to Friday or every day. The bottom line shows the next alarm.
+- **In Gadgetbridge:** the alarm icon on the watch's card, up to ten alarms. The watch keeps them, so they also ring
+  without the phone. It only receives changes while connected: set them before you start quiet mode.
+- **When it rings:** it vibrates, without sound. *10 more min* repeats it later, and so does the button on the side.
+  *I'm up* stops it. Without an answer it stops after 90 seconds and tries twice more, 10 minutes apart.
+- It cannot ring when the watch is powered off or the battery is empty. Try it once in the daytime first.
+
 ## Battery
 
-Expect **a day and a half to two days**. That is an estimate from measured current, a new 380 mAh
-battery and light use; an older battery lasts less. About three quarters of the standby current is Bluetooth, a
-limit of this chip on this board. Biggest savers, in order: fewer notifications that light the
-screen, lower brightness, Bluetooth off at night. Figures: [docs/SPECS.md](docs/SPECS.md#power).
+Expect **about a day and a half**. That is calculated from five hours of normal wear on one watch (100 to 87 %), not
+from a full run; an older battery lasts less. Most of the standby current is Bluetooth, a
+limit of this chip on this board. What helps: quiet mode at night (about a third of the normal standby
+current), fewer notifications that light the screen, lower brightness. The choice of face makes no real difference. Figures: [docs/SPECS.md](docs/SPECS.md#power).
 
 ## If something is wrong
 
@@ -124,6 +142,7 @@ screen, lower brightness, Bluetooth off at night. Figures: [docs/SPECS.md](docs/
 |---|---|
 | "Waiting for reconnect" | Tap the watch's card in Gadgetbridge. After a watch restart it can take 2 minutes by itself. |
 | No notifications | The app must be allowed in Gadgetbridge. While the phone's screen is on, "…also when screen is on" must be enabled too. |
+| No notifications, and a moon badge on the face | Quiet mode is on: tap the badge. |
 | Music controls do nothing | Turn on "Media notifications ignore app list" in Gadgetbridge. |
 | No song title | It appears at the next track: Gadgetbridge only sends changes. |
 | Steps stay at 0 in Gadgetbridge | Check Settings › Motion › Step counter, then press Synchronise. |

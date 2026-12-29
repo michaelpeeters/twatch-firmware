@@ -23,6 +23,9 @@ iPhone). They still explain the structure well, but where they differ, this vers
   2. Make the backup from the README and check that the file is exactly 16,777,216 bytes.
   3. Tell them a first install erases the watch, and wait for their yes.
 - **Update a watch that already runs this firmware:** write only the app (below). Pairing and settings stay.
+- **Ask how the watch works:** answer from *Use*, *Quiet mode*, *Alarm* and *If something is wrong* in `README.md`, and
+  `docs/gadgetbridge.md` for the phone. Name the gesture as well as the screen: "swipe down on the watch face, then
+  tap the moon", not just "quick settings". Use the words on the screen: Quiet mode, Torch, Now playing, 10 more min, I'm up.
 - **Change something:** set up the build, change, test, update.
 
 The ready-made firmware is not among the source files. It is on the Releases page of the repository
@@ -62,9 +65,10 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 
 1. On a watch in use, never erase the flash and never write 0x9000 to 0xEFFF: pairing keys and settings are there.
 2. No unexpected sound, ever. Vibration only.
-3. Battery first. No animation on a face, except the two small ones the owner asked for (`beat_cb` in `face_retro.c`:
-   at most 10,000 pixels a second, screen on only). No new periodic work with the screen off. The one exception is
-   the raise to wake check (`wrist_tilt.h`, 5 to 10 times a second). Measure, do not guess; the method is in SPECS.
+3. Battery first. Measure, do not guess; the method is in SPECS, and so is what was tried without gain.
+   - Screen off: no new periodic work. The only frequent one is the raise to wake check (`wrist_tilt.h`, 5 to 10 times a second).
+   - Screen on: no animation on a face, except the two small ones the owner asked for (`beat_cb` in `face_retro.c`,
+     3 ms a second).
 4. Never switch off DCDC3 on the power chip: it feeds the processor.
 5. LVGL and the sensors belong to the app task. Other tasks and interrupts post an event (`app_events.h`).
 6. Text on screen: at least 14 px, 20 px for names; muted colours. The owner asked for both.
@@ -87,7 +91,7 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Menus and screens | `main/ui.c`; building blocks in `ui_kit.h` |
 | Power rails, sleep, backlight | `main/axp202.c`, `power.c`, `display.c` |
 | Alarms, summer time | `main/alarm_calc.h` (arithmetic), `alarm.c` (ringing), `app_alarm.c` (screens) |
-| Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd` |
+| Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd`. By hand only, never automatic (owner's choice). Quiet always means Bluetooth off: whatever switches Bluetooth on by hand must end it |
 | Raise to wake, steps | `main/wrist_tilt.h` (detection and sensitivity), `motion.c` |
 | Automatic brightness | `main/daylight.h`, `display_level()` in `display.c` |
 | Pins | `main/board.h` |
@@ -100,7 +104,9 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
    `FACE_ORDER`, `FACE_NAMES`, and the pointer reset in `relang_async`. The picker shows rows of three:
    keep `FACE_N` a multiple of three. A simple face can also be one more kind in `face_retro.c`.
 3. `main/settings.c`: raise the upper limit for `"face"`, or the choice is lost at restart.
-4. `main/CMakeLists.txt`: add it to the list with strict warnings, then `idf.py reconfigure build`.
+4. Look at the extremes in all three languages: 0:00, 6:05, 20:08, day 31, `MER 20 AOÛT`, 99999 steps, 100 % while charging,
+   100 messages, and the *Quiet* badge on top.
+5. `main/CMakeLists.txt`: add it to the list with strict warnings, then `idf.py reconfigure build`.
 
 ## If something fails
 
@@ -109,6 +115,7 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Black screen but it vibrates | Probably a V1, or `CONFIG_TW_BOARD_V3` is missing: old `sdkconfig`, delete it |
 | Pairing never completes | Not ESP-IDF 5.5.6; the boot log must show controller `[919c7f4]` |
 | No connection after a flash | Tap the watch's card in Gadgetbridge; by itself it takes up to 2 minutes |
+| Nothing arrives and the face shows a moon badge | Quiet mode, not a fault: tap the badge |
 | Notification missing | Look in the phone's log (`adb logcat`, `NotificationListener`): Gadgetbridge says why it holds one back |
 | Watch keeps restarting | Read the log; a crash dump is kept in flash (`idf.py coredump-info`) |
 
