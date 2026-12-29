@@ -24,7 +24,7 @@ const tr_nl_t I18N_NL[] = {
 
     { "Réglages", "Instellingen" },
     { "Affichage", "Scherm" },
-    { "Alertes et réveil", "Meldingen & wekken" },
+    { "Alertes et réveil", "Meldingen" },
     { "Alertes", "Meldingen" },
     { "Bluetooth", "Bluetooth" },
     { "Énergie", "Batterij" },
@@ -71,7 +71,7 @@ const tr_nl_t I18N_NL[] = {
     { " · double tap", " · dubbeltik" },
     { "Connecté", "Verbonden" },
     { "Connexion…", "Verbinden…" },
-    { "%d %% · moyenne %.1f mA", "%d %% · gemiddeld %.1f mA" },
+    { "%d %% · moyenne %.1f mA", "%d %% · gem. %.1f mA" },
     { " · en charge", " · laadt op" },
     { "Firmware %s", "Firmware %s" },
     { "Par Wi-Fi, sans câble", "Via wifi, zonder kabel" },

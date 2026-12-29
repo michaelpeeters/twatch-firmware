@@ -93,7 +93,7 @@ static void create(lv_obj_t *scr)
     int y = ui_header(scr, _("Pas"));
     v_num = ui_label(scr, &font_num_44, C_FG, "0");
     lv_obj_align(v_num, LV_ALIGN_TOP_MID, 0, y - 4);
-    v_sub = ui_label(scr, &font_small_11, C_DIM, "");
+    v_sub = ui_label(scr, &font_small_14, C_DIM, "");
     lv_obj_align(v_sub, LV_ALIGN_TOP_MID, 0, y + 44);
 
     v_chart = ui_container(scr);
@@ -109,7 +109,7 @@ static void create(lv_obj_t *scr)
         lv_obj_set_width(v_bar[i], BAR_W);
         lv_obj_align(v_bar[i], LV_ALIGN_BOTTOM_LEFT, x, -18);
         ui_bubble(v_bar[i]);
-        v_day[i] = ui_label(v_chart, &font_small_11, C_DIM, "");
+        v_day[i] = ui_label(v_chart, &font_small_14, C_DIM, "");
         lv_obj_align(v_day[i], LV_ALIGN_BOTTOM_LEFT, x, 0);
         lv_obj_set_width(v_day[i], BAR_W);
         lv_obj_set_style_text_align(v_day[i], LV_TEXT_ALIGN_CENTER, 0);
@@ -119,7 +119,7 @@ static void create(lv_obj_t *scr)
     lv_obj_set_size(v_off, 220, 110);
     lv_obj_align(v_off, LV_ALIGN_BOTTOM_MID, 0, -6);
     ui_bubble(v_off);
-    lv_obj_t *m = ui_label(v_off, &font_small_11, C_DIM,
+    lv_obj_t *m = ui_label(v_off, &font_small_14, C_DIM,
                            _("Compteur désactivé. Le capteur compte seul, l'ESP32 ne fait rien : quelques µA en plus."));
     lv_label_set_long_mode(m, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(m, 210);

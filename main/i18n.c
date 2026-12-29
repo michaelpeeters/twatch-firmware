@@ -79,7 +79,7 @@ static const tr_t EN[] = {
     { " · double tap", " · double tap" },
     { "Connecté", "Connected" },
     { "Connexion…", "Connecting…" },
-    { "%d %% · moyenne %.1f mA", "%d %% · average %.1f mA" },
+    { "%d %% · moyenne %.1f mA", "%d %% · avg %.1f mA" },
     { " · en charge", " · charging" },
     { "Firmware %s", "Firmware %s" },
     { "Par Wi-Fi, sans câble", "Over Wi-Fi, no cable" },

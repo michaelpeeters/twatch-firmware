@@ -173,6 +173,14 @@ static lv_obj_t *mk_label(lv_obj_t *p, const lv_font_t *f, lv_color_t col, const
     return l;
 }
 
+/* the big font if the text fits in w pixels, otherwise the small one */
+static const lv_font_t *fit_font(const char *txt, int w, const lv_font_t *big, const lv_font_t *small)
+{
+    lv_point_t sz;
+    lv_text_get_size(&sz, txt, big, 0, 0, LV_COORD_MAX, LV_TEXT_FLAG_NONE);
+    return sz.x <= w ? big : small;
+}
+
 static lv_obj_t *mk_container(lv_obj_t *p)
 {
     lv_obj_t *c = lv_obj_create(p);
@@ -1066,7 +1074,7 @@ static lv_obj_t *mk_entry(lv_obj_t *col, const char *icon, const char *title, sc
                           lv_obj_t **sum_out)
 {
     lv_obj_t *b = lv_button_create(col);
-    lv_obj_set_size(b, lv_pct(100), 50);
+    lv_obj_set_size(b, lv_pct(100), 56);
     lv_obj_set_style_bg_color(b, C_CARD, 0);
     lv_obj_set_style_bg_color(b, C_OFF, LV_STATE_PRESSED);
     lv_obj_set_style_radius(b, 10, 0);
@@ -1078,10 +1086,10 @@ static lv_obj_t *mk_entry(lv_obj_t *col, const char *icon, const char *title, sc
     lv_obj_align(ic, LV_ALIGN_LEFT_MID, 12, 0);
     lv_obj_t *t = mk_label(b, &font_text_16, C_FG, title);
     lv_obj_align(t, LV_ALIGN_TOP_LEFT, 44, 7);
-    lv_obj_t *sm = mk_label(b, &font_small_11, C_DIM, "");
+    lv_obj_t *sm = mk_label(b, &font_small_14, C_DIM, "");
     lv_label_set_long_mode(sm, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(sm, 140);
-    lv_obj_align(sm, LV_ALIGN_TOP_LEFT, 44, 28);
+    lv_obj_set_size(sm, 150, lv_font_get_line_height(&font_small_14));
+    lv_obj_align(sm, LV_ALIGN_TOP_LEFT, 44, 31);
     lv_obj_t *ch = mk_label(b, &font_text_16, C_OFF, LV_SYMBOL_RIGHT);
     lv_obj_align(ch, LV_ALIGN_RIGHT_MID, -10, 0);
     if (sum_out) *sum_out = sm;
@@ -1092,11 +1100,14 @@ static lv_obj_t *mk_entry(lv_obj_t *col, const char *icon, const char *title, sc
 static lv_obj_t *mk_switch_row(lv_obj_t *col, const char *title, const char *desc, lv_event_cb_t cb)
 {
     lv_obj_t *r = mk_container(col);
-    lv_obj_set_size(r, lv_pct(100), 46);
+    lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_pad_bottom(r, 4, 0);
     lv_obj_remove_flag(r, LV_OBJ_FLAG_SCROLLABLE);
     lv_obj_t *t = mk_label(r, &font_text_16, C_FG, title);
     lv_obj_align(t, LV_ALIGN_TOP_LEFT, 0, 4);
-    lv_obj_t *d = mk_label(r, &font_small_11, C_DIM, desc);
+    lv_obj_t *d = mk_label(r, &font_small_14, C_DIM, desc);
+    lv_label_set_long_mode(d, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(d, 156);
     lv_obj_align(d, LV_ALIGN_TOP_LEFT, 0, 26);
     lv_obj_t *sw = lv_switch_create(r);
     style_switch(sw);
@@ -1109,7 +1120,7 @@ static lv_obj_t *mk_switch_row(lv_obj_t *col, const char *title, const char *des
 
 static lv_obj_t *mk_section(lv_obj_t *col, const char *txt)
 {
-    lv_obj_t *l = mk_label(col, &font_small_11, C_DIM, txt);
+    lv_obj_t *l = mk_label(col, &font_small_14, C_DIM, txt);
     lv_obj_set_style_pad_top(l, 6, 0);
     return l;
 }
@@ -1325,11 +1336,11 @@ static void build_banner(void)
     lv_obj_align(b_icon, LV_ALIGN_LEFT_MID, 10, 0);
 
     b_app = lv_label_create(b_card);
-    lv_obj_set_style_text_font(b_app, &font_small_11, 0);
+    lv_obj_set_style_text_font(b_app, &font_small_14, 0);
     lv_obj_set_style_text_color(b_app, C_DIM, 0);
     lv_label_set_long_mode(b_app, LV_LABEL_LONG_DOT);
     lv_obj_set_width(b_app, 166);
-    lv_obj_set_pos(b_app, 56, 7);
+    lv_obj_set_pos(b_app, 56, 4);
 
     b_title = lv_label_create(b_card);
     lv_obj_set_style_text_font(b_title, &font_text_16, 0);
@@ -1339,7 +1350,7 @@ static void build_banner(void)
     lv_obj_set_pos(b_title, 56, 22);
 
     b_msg = lv_label_create(b_card);
-    lv_obj_set_style_text_font(b_msg, &font_small_11, 0);
+    lv_obj_set_style_text_font(b_msg, &font_small_14, 0);
     lv_obj_set_style_text_color(b_msg, lv_color_hex(0xC4C8D0), 0);
     lv_label_set_long_mode(b_msg, LV_LABEL_LONG_DOT);
     lv_obj_set_width(b_msg, 166);
@@ -1414,12 +1425,12 @@ static void build_menu(void)
     mk_section(col, _("DURÉE DU COUP D'ŒIL"));
     static const char *gdur_map[] = { "3 s", "4 s", "6 s", "" };
     m_bm_gdur = mk_segmented(col, gdur_map, menu_gdur_cb);
-    lv_obj_t *gn = mk_label(col, &font_small_11, C_DIM,
+    lv_obj_t *gn = mk_label(col, &font_small_14, C_DIM,
                             _("Pendant un coup d'œil, toucher l'écran ou appuyer sur le bouton l'allume normalement."));
     lv_label_set_long_mode(gn, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(gn, lv_pct(100));
     m_sw_steps = mk_switch_row(col, _("Compteur de pas"), _("Cadran et app Pas"), menu_motion_cb);
-    lv_obj_t *mn = mk_label(col, &font_small_11, C_DIM,
+    lv_obj_t *mn = mk_label(col, &font_small_14, C_DIM,
                             _("Les deux tournent dans le capteur : quelques µA. Tout coupé, il dort."));
     lv_label_set_long_mode(mn, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(mn, lv_pct(100));
@@ -1427,7 +1438,7 @@ static void build_menu(void)
     /* ---- bluetooth ---- */
     col = mk_page(SCR_SET_BT, _("Bluetooth"));
     m_sw_bt = mk_switch_row(col, _("Bluetooth"), _("Coupé = mode avion"), menu_bt_cb);
-    m_bt_info = mk_label(col, &font_small_11, C_DIM, "");
+    m_bt_info = mk_label(col, &font_small_14, C_DIM, "");
     lv_obj_set_style_pad_bottom(m_bt_info, 4, 0);
     lv_obj_t *pb = mk_button(col, with_sym(LV_SYMBOL_BLUETOOTH, _("Appairer un téléphone")), C_CARD, menu_nav_cb,
                              (void *)(uintptr_t)SCR_PAIR);
@@ -1456,8 +1467,11 @@ static void build_menu(void)
     lv_obj_t *q = mk_label(card, &font_text_16, C_FG, _("Oublier tous les\nappareils appairés ?"));
     lv_obj_set_style_text_align(q, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(q, LV_ALIGN_TOP_MID, 0, 2);
-    lv_obj_t *q2 = mk_label(card, &font_small_11, C_DIM, _("Il faudra réappairer le téléphone."));
-    lv_obj_align(q2, LV_ALIGN_TOP_MID, 0, 46);
+    lv_obj_t *q2 = mk_label(card, &font_small_14, C_DIM, _("Il faudra réappairer le téléphone."));
+    lv_label_set_long_mode(q2, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(q2, 186);
+    lv_obj_set_style_text_align(q2, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(q2, LV_ALIGN_TOP_MID, 0, 42);
     lv_obj_t *no = mk_button(card, _("Annuler"), C_OFF, confirm_cb, (void *)0);
     lv_obj_set_size(no, 88, 40);
     lv_obj_align(no, LV_ALIGN_BOTTOM_LEFT, 0, 0);
@@ -1579,7 +1593,7 @@ static lv_obj_t *mk_modal(lv_obj_t *parent, const char *q, const char *sub, cons
     lv_obj_set_width(l, 190);
     lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(l, LV_ALIGN_TOP_MID, 0, 2);
-    lv_obj_t *l2 = mk_label(card, &font_small_11, C_DIM, sub);
+    lv_obj_t *l2 = mk_label(card, &font_small_14, C_DIM, sub);
     lv_obj_set_width(l2, 190);
     lv_obj_set_style_text_align(l2, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(l2, LV_ALIGN_TOP_MID, 0, 48);
@@ -2064,13 +2078,13 @@ static void build_media(void)
     lv_label_set_long_mode(mu_artist, LV_LABEL_LONG_DOT);
     lv_obj_set_width(mu_artist, 216);
     lv_obj_set_style_text_align(mu_artist, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_align(mu_artist, LV_ALIGN_TOP_MID, 0, 80);
+    lv_obj_align(mu_artist, LV_ALIGN_TOP_MID, 0, 78);
 
-    mu_album = mk_label(mu_box, &font_small_11, C_DIM, "");
+    mu_album = mk_label(mu_box, &font_small_14, C_DIM, "");
     lv_label_set_long_mode(mu_album, LV_LABEL_LONG_DOT);
     lv_obj_set_width(mu_album, 216);
     lv_obj_set_style_text_align(mu_album, LV_TEXT_ALIGN_CENTER, 0);
-    lv_obj_align(mu_album, LV_ALIGN_TOP_MID, 0, 101);
+    lv_obj_align(mu_album, LV_ALIGN_TOP_MID, 0, 98);
 
     mu_bar = lv_bar_create(mu_box);
     lv_obj_set_size(mu_bar, 200, 5);
@@ -2079,9 +2093,9 @@ static void build_media(void)
     lv_obj_set_style_bg_color(mu_bar, C_OFF, LV_PART_MAIN);
     lv_obj_set_style_bg_color(mu_bar, C_FG, LV_PART_INDICATOR);
     bubble(mu_bar);
-    mu_pos = mk_label(mu_box, &font_small_11, C_DIM, "");
+    mu_pos = mk_label(mu_box, &font_small_14, C_DIM, "");
     lv_obj_align(mu_pos, LV_ALIGN_TOP_LEFT, 20, 130);
-    mu_dur = mk_label(mu_box, &font_small_11, C_DIM, "");
+    mu_dur = mk_label(mu_box, &font_small_14, C_DIM, "");
     lv_obj_align(mu_dur, LV_ALIGN_TOP_RIGHT, -20, 130);
 
     mu_btn[1] = media_button(mu_box, LV_SYMBOL_PLAY, 62, C_ACC, MEDIA_CMD_TOGGLE, &font_title_20, &mu_play_lbl);
@@ -2091,7 +2105,7 @@ static void build_media(void)
     mu_btn[2] = media_button(mu_box, LV_SYMBOL_NEXT, 48, C_CARD, MEDIA_CMD_NEXT, &font_text_16, NULL);
     lv_obj_align(mu_btn[2], LV_ALIGN_TOP_MID, 70, 155);
 
-    mu_btn[3] = media_button(mu_box, LV_SYMBOL_VOLUME_MID, 30, C_CARD, MEDIA_CMD_VOL_DOWN, &font_small_11, NULL);
+    mu_btn[3] = media_button(mu_box, LV_SYMBOL_VOLUME_MID, 30, C_CARD, MEDIA_CMD_VOL_DOWN, &font_small_14, NULL);
     lv_obj_align(mu_btn[3], LV_ALIGN_BOTTOM_LEFT, 22, -4);
     lv_obj_t *l3 = lv_obj_get_child(mu_btn[3], 0);
     lv_obj_set_style_text_font(l3, &font_text_16, 0);
@@ -2158,30 +2172,31 @@ static void build_launcher(void)
     lv_obj_t *t = mk_label(s, &font_text_16, C_DIM, _("Apps"));
     lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 6);
 
-    lv_obj_t *grid = mk_container(s);
-    lv_obj_set_size(grid, BOARD_LCD_W, BOARD_LCD_H - 30);
-    lv_obj_align(grid, LV_ALIGN_TOP_MID, 0, 30);
-    lv_obj_set_flex_flow(grid, LV_FLEX_FLOW_ROW_WRAP);
-    lv_obj_set_flex_align(grid, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-    lv_obj_set_style_pad_hor(grid, 4, 0);
-    lv_obj_set_style_pad_row(grid, 4, 0);
-    lv_obj_set_style_pad_column(grid, 4, 0);
-    lv_obj_set_scroll_dir(grid, LV_DIR_VER);
-    lv_obj_set_scrollbar_mode(grid, LV_SCROLLBAR_MODE_OFF);
+    /* one big row per app: readable without glasses */
+    lv_obj_t *list = mk_container(s);
+    lv_obj_set_size(list, BOARD_LCD_W, BOARD_LCD_H - 30);
+    lv_obj_align(list, LV_ALIGN_TOP_MID, 0, 30);
+    lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_hor(list, 6, 0);
+    lv_obj_set_style_pad_bottom(list, 10, 0);
+    lv_obj_set_style_pad_row(list, 6, 0);
+    lv_obj_set_scroll_dir(list, LV_DIR_VER);
+    lv_obj_set_scrollbar_mode(list, LV_SCROLLBAR_MODE_ACTIVE);
 
     for (int i = 0; i < s_launch_n; i++) {
-        lv_obj_t *cell = mk_container(grid);
-        lv_obj_set_size(cell, 74, 98);
-        lv_obj_remove_flag(cell, LV_OBJ_FLAG_SCROLLABLE);
-        lv_obj_add_flag(cell, LV_OBJ_FLAG_CLICKABLE);
-        lv_obj_set_style_bg_opa(cell, LV_OPA_20, LV_STATE_PRESSED);
-        lv_obj_set_style_bg_color(cell, C_FG, LV_STATE_PRESSED);
-        lv_obj_set_style_radius(cell, 14, 0);
-        lv_obj_add_event_cb(cell, launch_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)i);
+        lv_obj_t *row = mk_container(list);
+        lv_obj_set_size(row, lv_pct(100), 62);
+        lv_obj_remove_flag(row, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_set_style_bg_color(row, C_CARD, 0);
+        lv_obj_set_style_bg_opa(row, LV_OPA_COVER, 0);
+        lv_obj_set_style_bg_color(row, C_OFF, LV_STATE_PRESSED);
+        lv_obj_set_style_radius(row, 16, 0);
+        lv_obj_add_event_cb(row, launch_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)i);
 
-        lv_obj_t *disc = lv_obj_create(cell);
-        lv_obj_set_size(disc, 58, 58);
-        lv_obj_align(disc, LV_ALIGN_TOP_MID, 0, 6);
+        lv_obj_t *disc = lv_obj_create(row);
+        lv_obj_set_size(disc, 46, 46);
+        lv_obj_align(disc, LV_ALIGN_LEFT_MID, 8, 0);
         lv_obj_set_style_radius(disc, LV_RADIUS_CIRCLE, 0);
         lv_obj_set_style_border_width(disc, 0, 0);
         lv_obj_set_style_bg_color(disc, lv_color_hex(s_launch[i].color), 0);
@@ -2191,8 +2206,9 @@ static void build_launcher(void)
         lv_obj_t *ic = mk_label(disc, &font_title_20, lv_color_hex(0x000000), s_launch[i].icon);
         lv_obj_center(ic);
 
-        lv_obj_t *nm = mk_label(cell, &font_small_11, C_FG, _(s_launch[i].name));
-        lv_obj_align(nm, LV_ALIGN_BOTTOM_MID, 0, -6);
+        const char *name = _(s_launch[i].name);
+        lv_obj_t *nm = mk_label(row, fit_font(name, 160, &font_title_20, &font_text_16), C_FG, name);
+        lv_obj_align(nm, LV_ALIGN_LEFT_MID, 64, 0);
     }
 }
 
@@ -2294,8 +2310,8 @@ static lv_obj_t *q_mk_tile(lv_obj_t *p, int i, const char *icon, const char *txt
     lv_obj_add_event_cb(t, quick_tile_cb, LV_EVENT_CLICKED, (void *)(uintptr_t)i);
     lv_obj_t *ic = mk_label(t, &font_title_20, C_FG, icon);
     lv_obj_align(ic, LV_ALIGN_TOP_MID, 0, 8);
-    lv_obj_t *l = mk_label(t, &font_small_11, C_FG, txt);
-    lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -7);
+    lv_obj_t *l = mk_label(t, fit_font(txt, 98, &font_text_16, fit_font(txt, 98, &font_small_14, &font_small_11)), C_FG, txt);
+    lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -6);
     q_tile[i] = t;
     return t;
 }
@@ -2327,8 +2343,8 @@ static void build_quick(void)
     lv_obj_set_style_bg_color(q_bri, C_OFF, LV_PART_MAIN);
     lv_obj_set_style_bg_color(q_bri, C_FG, LV_PART_INDICATOR);
     bubble(q_bri);
-    lv_obj_t *sun = mk_label(s, &font_small_11, C_DIM, _("Luminosité"));
-    lv_obj_align(sun, LV_ALIGN_TOP_MID, 0, 178);
+    lv_obj_t *sun = mk_label(s, &font_small_14, C_DIM, _("Luminosité"));
+    lv_obj_align(sun, LV_ALIGN_TOP_MID, 0, 176);
 }
 
 static void release_quick(void)

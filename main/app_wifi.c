@@ -394,10 +394,10 @@ static void row_make(int i)
     lv_obj_set_size(r->ssid, 156, 20);
     lv_obj_set_pos(r->ssid, 14, 5);
 
-    r->sub = ui_label(r->row, &font_small_11, C_DIM, "");
+    r->sub = ui_label(r->row, &font_small_14, C_DIM, "");
     lv_label_set_long_mode(r->sub, LV_LABEL_LONG_DOT);
-    lv_obj_set_size(r->sub, 184, 14);
-    lv_obj_set_pos(r->sub, 14, 28);
+    lv_obj_set_size(r->sub, 184, 18);
+    lv_obj_set_pos(r->sub, 14, 26);
 
     r->rssi = ui_label(r->row, &font_title_20, C_FG, "");
     lv_obj_align(r->rssi, LV_ALIGN_TOP_RIGHT, -10, 3);
@@ -777,7 +777,7 @@ static lv_obj_t *kv_row(lv_obj_t *col, const char *key)
     lv_obj_set_style_border_side(r, LV_BORDER_SIDE_BOTTOM, 0);
     lv_obj_set_style_border_width(r, 1, 0);
     lv_obj_set_style_border_color(r, lv_color_hex(0x22252C), 0);
-    ui_label(r, &font_small_11, C_DIM, key);
+    ui_label(r, &font_small_14, C_DIM, key);
     lv_obj_t *v = ui_label(r, &font_text_16, C_FG, "");
     lv_label_set_long_mode(v, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(v, lv_pct(100));
