@@ -36,8 +36,12 @@ backlight is wired differently.
 
 ## Install
 
-You need the watch, its USB cable, a computer with Python, and `twatch-v3-full.bin`
-(in the shared zip, or build it: see [AGENTS.md](AGENTS.md)).
+You need the watch, its USB cable and a computer with [Python](https://www.python.org/downloads/)
+(on Windows, tick *Add Python to PATH* while installing).
+
+**0. Download** `twatch-v3-full.bin` from the
+[latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest) (log in to GitHub first), or use
+the one in the shared zip. Open a terminal in the folder where you saved it, and connect the watch by USB.
 
 **1. Get the tool**
 
@@ -58,14 +62,21 @@ esptool --chip esp32 --baud 921600 read-flash 0x0 0x1000000 my-watch-backup.bin
 esptool --chip esp32 --baud 921600 write-flash 0x0 twatch-v3-full.bin
 ```
 
+The watch restarts by itself and shows the Trek face. Next: [pair it with the phone](#pair-with-the-phone).
+
 To go back: the same command with `my-watch-backup.bin`.
 
 - The port is not found: add `--port COM5` (Windows), `--port /dev/ttyACM0` (Linux) or
   `--port /dev/cu.usbmodem...` (Mac).
 - Linux says *permission denied*: add yourself to the `dialout` group (`uucp` on Arch/Manjaro)
   and log in again.
-- Updating a watch that already runs this firmware: write only the app, which keeps the pairing and
-  settings: `esptool ... write-flash 0x20000 twatch-v3-app.bin`.
+- `esptool` is not found: use `python -m esptool` instead.
+
+**Update later** (keeps pairing and settings): download `twatch-v3-app.bin` and run
+
+```bash
+esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch-v3-app.bin
+```
 
 ### Or let an AI assistant help
 

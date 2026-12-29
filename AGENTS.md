@@ -25,7 +25,8 @@ iPhone). They still explain the structure well, but where they differ, this vers
 - **Update a watch that already runs this firmware:** write only the app (below). Pairing and settings stay.
 - **Change something:** set up the build, change, test, update.
 
-There is no ready-made firmware in the git repository. It is in the shared zip or release, or you build it.
+The ready-made firmware is not among the source files. It is on the Releases page of the repository
+(`gh release download -R michaelpeeters/twatch-firmware`, or the browser), in the shared zip, or you build it.
 
 ## Set up the build (once)
 
@@ -109,3 +110,9 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Watch keeps restarting | Read the log; a crash dump is kept in flash (`idf.py coredump-info`) |
 
 Comments: older ones are French, new ones English. If there is a git remote `upstream` (armSeb), it is for reading only.
+
+## Make a release (owner)
+
+Raise `PROJECT_VER`, add to `CHANGELOG.md`, build, test, commit, push, run `tools/make-share.sh`, then
+`gh release create t-watch-<version>` with the zip, both `.bin` files and `SHA256SUMS`. Do not start the tag with `v`:
+that would start the original project's V1 release job.
