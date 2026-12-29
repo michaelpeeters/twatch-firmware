@@ -267,6 +267,14 @@ esp_err_t display_init(void)
     lv_display_set_flush_cb(s_disp, flush_cb);
     lv_display_set_color_format(s_disp, LV_COLOR_FORMAT_RGB565);
 
+#ifdef BOARD_TOUCH_RST
+    gpio_config_t tr = { .pin_bit_mask = 1ULL << BOARD_TOUCH_RST, .mode = GPIO_MODE_OUTPUT };
+    gpio_config(&tr);
+    gpio_set_level(BOARD_TOUCH_RST, 0);
+    vTaskDelay(pdMS_TO_TICKS(20));               /* Trst min 5 ms (tick = 10 ms) */
+    gpio_set_level(BOARD_TOUCH_RST, 1);
+    vTaskDelay(pdMS_TO_TICKS(200));              /* the FT6336 answers on I2C after its boot */
+#endif
     /* tactile */
     if (i2c_bus_add(I2C_BUS_TOUCH, BOARD_FT6336_ADDR, &s_touch) == ESP_OK) {
         uint8_t vid = 0;

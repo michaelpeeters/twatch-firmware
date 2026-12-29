@@ -5,6 +5,7 @@
  */
 #pragma once
 
+#include "sdkconfig.h"
 #include "driver/gpio.h"
 
 /* ---------- Écran ST7789 240x240 (SPI) ---------- */
@@ -14,7 +15,12 @@
 #define BOARD_LCD_CS            GPIO_NUM_5
 #define BOARD_LCD_DC            GPIO_NUM_27
 #define BOARD_LCD_RST           GPIO_NUM_NC
+#if CONFIG_TW_BOARD_V3
+#define BOARD_LCD_BL            GPIO_NUM_15
+#define BOARD_TOUCH_RST         GPIO_NUM_14   /* active low, V3 only */
+#else
 #define BOARD_LCD_BL            GPIO_NUM_12
+#endif
 #define BOARD_LCD_W             240
 #define BOARD_LCD_H             240
 /* MOSI=19 passe par la matrice GPIO (pas l'IOMUX VSPI) : 40 MHz en écriture

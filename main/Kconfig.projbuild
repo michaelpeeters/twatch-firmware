@@ -1,0 +1,15 @@
+menu "T-Watch board"
+
+choice TW_BOARD
+    prompt "T-Watch 2020 revision"
+    default TW_BOARD_V1
+
+    config TW_BOARD_V1
+        bool "V1"
+    config TW_BOARD_V3
+        bool "V3"
+        help
+            Backlight on GPIO15, touch reset on GPIO14, audio amplifier on LDO4.
+endchoice
+
+endmenu

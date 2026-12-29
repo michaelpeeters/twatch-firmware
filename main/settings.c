@@ -12,6 +12,7 @@ static settings_t s_set = {
     .watchface = 0,
     .notif_wake = true,
     .tap_wake = true,
+    .lang = 1,                /* English */
     .wrist_sens = 1,
     .glance = true,
     .glance_pct = 25,

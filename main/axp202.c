@@ -9,7 +9,9 @@ static i2c_master_dev_handle_t s_dev;
 #define REG_PWR_STATUS      0x00
 #define REG_CHG_STATUS      0x01
 #define REG_OUT_CTL         0x12
+#define REG_DCDC3_VOL       0x27
 #define REG_LDO24_VOL       0x28
+#define REG_IPS_SET         0x30
 #define REG_VOFF            0x31   /* bits 2:0 : tension de coupure 2,6 V + n × 0,1 V */
 #define REG_OFF_CTL         0x32
 #define REG_CHARGE1         0x33
@@ -61,9 +63,21 @@ esp_err_t axp_init(void)
      * LDO3 : coupé ; sound.c l'allume (montée progressive vers 3,3 V) le temps
      * d'un son (ses broches I2S restent à 0 au repos : pas d'alimentation
      * parasite de l'ampli). */
+#if CONFIG_TW_BOARD_V3
+    /* V3: LDO4 feeds the audio amplifier only, LDO3 is unused. The AXP keeps
+     * its registers across firmwares: another firmware may have left DCDC3 at
+     * 3.0 V (power save) or the charge target at 4.36 V, so set both. */
+    i2c_reg_write8(s_dev, REG_DCDC3_VOL, 0x68);            /* 0.7 V + 104 x 25 mV = 3.3 V */
+    i2c_reg_update8(s_dev, REG_CHARGE1, 0x60, 0x40);       /* charge target 4.2 V */
+    i2c_reg_update8(s_dev, REG_IPS_SET, 0x03, 0x03);       /* no VBUS current limit (LilyGo V3 setup) */
+    axp_set_outputs(AXP_OUT_DCDC3 | AXP_OUT_LDO2, true);
+    axp_set_outputs(AXP_OUT_LDO3 | AXP_OUT_LDO4 | AXP_OUT_DCDC2 | AXP_OUT_EXTEN, false);
+    axp_amp_set(AXP_AMP_START);
+#else
     axp_set_outputs(AXP_OUT_DCDC3 | AXP_OUT_LDO2 | AXP_OUT_LDO4, true);
     i2c_reg_write8(s_dev, 0x29, 0x18);           /* 1,3 V : sound.c monte en douceur */
     axp_set_outputs(AXP_OUT_LDO3 | AXP_OUT_DCDC2, false);
+#endif
 
     /* ADC : uniquement tension + courant batterie (0x82 bits 7,6) ; 25 Hz */
     i2c_reg_write8(s_dev, REG_ADC_EN1, 0xC0);
@@ -144,16 +158,13 @@ float axp_batt_mv(void)          { return read_12(REG_BAT_V_H8) * 1.1f; }
 
 /* LDO3 : registre 0x29, bit 7 = mode (0 = régulé), bits 6:0 = 0,7 V + 25 mV·n.
  * N'alimente que l'ampli audio (schéma V1, 2,5 V mini). */
-uint8_t axp_ldo3_get(void)
+void axp_amp_set(uint8_t raw)
 {
-    uint8_t v = 0;
-    i2c_reg_read8(s_dev, 0x29, &v);
-    return v;
-}
-
-void axp_ldo3_set(uint8_t raw)
-{
+#if CONFIG_TW_BOARD_V3
+    i2c_reg_update8(s_dev, REG_LDO24_VOL, 0x0F, raw);   /* low nibble: LDO4 voltage step */
+#else
     i2c_reg_write8(s_dev, 0x29, raw);
+#endif
 }
 
 uint8_t axp_reg(uint8_t reg)

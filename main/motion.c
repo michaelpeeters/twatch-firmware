@@ -199,9 +199,14 @@ static bool load_microcode(void)
         ble_diag("BMA %s e%d id%02x st%02x", step, r, s_dev.chip_id, st);
         return false;
     }
+#if CONFIG_TW_BOARD_V3
+    struct bma423_axes_remap m = { .x_axis = 1, .x_axis_sign = 1, .y_axis = 0, .y_axis_sign = 1,
+                                   .z_axis = 2, .z_axis_sign = 1 };
+#else
     /* T-Watch 2020 V1 : orientation du capteur sur la carte */
     struct bma423_axes_remap m = { .x_axis = 0, .x_axis_sign = 1, .y_axis = 1, .y_axis_sign = 0,
                                    .z_axis = 2, .z_axis_sign = 1 };
+#endif
     bma423_set_remap_axes(&m, &s_dev);
     struct bma4_accel_config c = { .odr = BMA4_OUTPUT_DATA_RATE_50HZ, .range = BMA4_ACCEL_RANGE_2G,
                                    .bandwidth = BMA4_ACCEL_NORMAL_AVG4, .perf_mode = BMA4_CIC_AVG_MODE };

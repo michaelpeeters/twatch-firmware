@@ -18,7 +18,6 @@
 #define PIN_BCK 26
 #define PIN_WS  25
 #define PIN_DO  33
-#define LDO3_START 0x18          /* 1,3 V : valeur d'usine, sans danger */
 
 typedef struct { int n, freq, on_ms, off_ms; } beeps_t;
 static volatile int s_last_err;          /* 0 = joué, sinon code esp_err_t */
@@ -49,7 +48,7 @@ static void write_tone(i2s_chan_handle_t ch, int freq, int ms)
     }
 }
 
-/* L'ampli MAX98357 est seul sur LDO3 (schéma V1), coupé au repos :
+/* L'ampli MAX98357 est seul sur LDO3 (V1) ou LDO4 (V3), coupé au repos :
  * allumé à 3,3 V le temps du son.
  * Démarrage en douceur : allumer à 1,3 V puis monter par pas de 0,1 V.
  * Allumé d'un coup à 3,3 V, l'appel de courant des condensateurs de
@@ -57,14 +56,14 @@ static void write_tone(i2s_chan_handle_t ch, int freq, int ms)
  * batterie usée) : la montre s'éteint. */
 static void amp_on(void)
 {
-    axp_ldo3_set(LDO3_START);
-    axp_set_outputs(AXP_OUT_LDO3, true);
+    axp_amp_set(AXP_AMP_START);
+    axp_set_outputs(AXP_OUT_AMP, true);
     vTaskDelay(pdMS_TO_TICKS(5));
-    for (int v = LDO3_START + 4; v < AXP_LDO3_3V3; v += 4) {
-        axp_ldo3_set((uint8_t)v);
+    for (int v = AXP_AMP_START + AXP_AMP_STEP; v < AXP_AMP_3V3; v += AXP_AMP_STEP) {
+        axp_amp_set((uint8_t)v);
         vTaskDelay(pdMS_TO_TICKS(2));
     }
-    axp_ldo3_set(AXP_LDO3_3V3);
+    axp_amp_set(AXP_AMP_3V3);
     vTaskDelay(pdMS_TO_TICKS(20));               /* démarrage de l'ampli */
 }
 
@@ -106,8 +105,8 @@ static void amp_off(i2s_chan_handle_t tx)
     gpio_set_level(PIN_BCK, 0);
     gpio_set_level(PIN_WS, 0);
     gpio_set_level(PIN_DO, 0);
-    axp_set_outputs(AXP_OUT_LDO3, false);        /* broches déjà à 0 : coupure propre */
-    axp_ldo3_set(LDO3_START);
+    axp_set_outputs(AXP_OUT_AMP, false);        /* broches déjà à 0 : coupure propre */
+    axp_amp_set(AXP_AMP_START);
 }
 
 static void sound_task(void *arg)

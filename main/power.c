@@ -361,8 +361,15 @@ static void unused_gpio_setup(void)
      * pas de tirage interne possible ; on n'en met sur aucune (GPIO0 est
      * tiré par le circuit de programmation). L'app Porteuse reprend GPIO0
      * le temps de son émission. */
+#if CONFIG_TW_BOARD_V3
+    /* V3: 14 = touch reset, 15 = backlight; 12 is free; 0 and 2 go to the
+     * PDM microphone, which sleeps without a clock. */
+    const gpio_num_t unused_in[] = { GPIO_NUM_0, GPIO_NUM_2, GPIO_NUM_12,
+                                     GPIO_NUM_34, GPIO_NUM_36 };
+#else
     const gpio_num_t unused_in[] = { GPIO_NUM_0, GPIO_NUM_2, GPIO_NUM_14, GPIO_NUM_15,
                                      GPIO_NUM_34, GPIO_NUM_36 };
+#endif
     for (size_t i = 0; i < sizeof(unused_in) / sizeof(unused_in[0]); i++) {
         gpio_set_pull_mode(unused_in[i], GPIO_FLOATING);
         gpio_set_direction(unused_in[i], GPIO_MODE_DISABLE);

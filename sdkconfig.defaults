@@ -4,6 +4,7 @@
 # =====================================================================
 
 CONFIG_IDF_TARGET="esp32"
+CONFIG_TW_BOARD_V3=y
 
 # ---------- Flash / partitions ----------
 CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y

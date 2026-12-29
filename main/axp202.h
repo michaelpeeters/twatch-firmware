@@ -6,6 +6,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "esp_err.h"
+#include "sdkconfig.h"
 
 /* Bits du registre 0x12 (contrôle des sorties) */
 #define AXP_OUT_EXTEN   (1u << 0)
@@ -35,9 +36,19 @@ bool      axp_vbus_present(void);
 bool      axp_is_charging(void);
 float     axp_batt_mv(void);
 uint8_t   axp_reg(uint8_t reg);                 /* lecture brute (diagnostic) */
-uint8_t   axp_ldo3_get(void);                   /* registre 0x29 brut */
-void      axp_ldo3_set(uint8_t raw);
-#define   AXP_LDO3_3V3  0x68                    /* mode régulé, 0,7 + 104 × 25 mV */
+/* Rail of the audio amplifier: LDO3 on V1, LDO4 on V3 (raw voltage code) */
+void      axp_amp_set(uint8_t raw);
+#if CONFIG_TW_BOARD_V3
+#define   AXP_OUT_AMP   AXP_OUT_LDO4
+#define   AXP_AMP_START 0x01                    /* 1.3 V */
+#define   AXP_AMP_STEP  1
+#define   AXP_AMP_3V3   0x0F
+#else
+#define   AXP_OUT_AMP   AXP_OUT_LDO3
+#define   AXP_AMP_START 0x18                    /* 1,3 V : valeur d'usine, sans danger */
+#define   AXP_AMP_STEP  4
+#define   AXP_AMP_3V3   0x68                    /* mode régulé, 0,7 + 104 × 25 mV */
+#endif
 float     axp_batt_discharge_ma(void);
 float     axp_batt_charge_ma(void);
 
