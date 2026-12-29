@@ -4,7 +4,7 @@ A calm, everyday firmware for the **LilyGo T-Watch 2020 V3**. It works with
 **[Gadgetbridge](https://gadgetbridge.org)** on Android: notifications, calls, music and podcast
 control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 
-![The six watch faces](docs/img/faces-all.png)
+![The twelve watch faces](docs/img/faces-all.png)
 
 *Pictures are drawn on a PC by the watch's own code, with sample data.*
 
@@ -24,7 +24,7 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Alarm** | Wakes you by vibration. Set one on the watch, or up to ten in Gadgetbridge (alarm icon on the watch's card). |
 | **Quiet mode** | Swipe down, tap the moon: no alerts, no light when you move, Bluetooth off to save battery. Alarms still ring. Tap the *Quiet* badge on the face to end it; *I'm up* on an alarm ends it too. |
 | **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. |
-| **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub. |
+| **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. |
 | **Languages** | English, French, Dutch. |
 | **Apps** | Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
 

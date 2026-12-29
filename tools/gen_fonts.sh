@@ -14,3 +14,15 @@ lv_font_conv --no-compress --no-prefilter --bpp 4 --size 14 --font "$LVGL_DIR"/s
 ANTONIO=${ANTONIO:?path to Antonio SemiBold ttf}
 lv_font_conv --no-compress --no-prefilter --bpp 4 --size 84 --font "$ANTONIO" -r 0x30-0x3A --format lvgl --lv-include lvgl.h --lv-font-name font_lcars_84 -o font_lcars_84.c
 lv_font_conv --no-compress --no-prefilter --bpp 4 --size 24 --font "$ANTONIO" -r 0x20-0x7E,0xC0-0xDE --font "$LVGL_DIR"/scripts/built_in_font/FontAwesome5-Solid+Brands+Regular.woff -r 0xF0E7,0xF0F3,0xF293,0xF554 --format lvgl --lv-include lvgl.h --lv-font-name font_lcars_24 -o font_lcars_24.c
+# Retro faces: RETRO = folder with DSEG7Classic-Bold.ttf, DSEG14Classic-Bold.ttf (github.com/keshikan/DSEG),
+# PressStart2P-Regular.ttf, VT323-Regular.ttf and BebasNeue-Regular.ttf (Google Fonts)
+if [ -n "${RETRO:-}" ]; then
+    conv() { n=$1; shift; lv_font_conv --no-compress --no-prefilter --format lvgl --lv-include lvgl.h "$@" --lv-font-name "$n" -o "$n.c"; }
+    conv font_seg_54 --bpp 4 --size 54 --font "$RETRO/DSEG7Classic-Bold.ttf" -r 0x30-0x3A
+    conv font_seg_26 --bpp 4 --size 26 --font "$RETRO/DSEG7Classic-Bold.ttf" -r 0x30-0x39 --font "$RETRO/DSEG14Classic-Bold.ttf" -r 0x41-0x5A,0x7E
+    conv font_pixel_16 --bpp 1 --size 16 --font "$RETRO/PressStart2P-Regular.ttf" -r 0x20-0x7E,0xC0-0xDE
+    conv font_pixel_40 --bpp 1 --size 40 --font "$RETRO/PressStart2P-Regular.ttf" -r 0x30-0x3A
+    conv font_ttx_24 --bpp 4 --size 24 --font "$RETRO/VT323-Regular.ttf" -r 0x20-0x7E,0xA0-0xFF
+    conv font_ttx_110 --bpp 2 --size 110 --font "$RETRO/VT323-Regular.ttf" -r 0x30-0x3A
+    conv font_flip_116 --bpp 4 --size 116 --font "$RETRO/BebasNeue-Regular.ttf" -r 0x30-0x39
+fi

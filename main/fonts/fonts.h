@@ -10,4 +10,11 @@ LV_FONT_DECLARE(font_time_72)   /* chiffres et ':' */
 LV_FONT_DECLARE(font_small_14)  /* Latin-1, secondary text */
 LV_FONT_DECLARE(font_small_11)  /* Latin-1, textes de cadran */
 LV_FONT_DECLARE(font_lcars_84)  /* Antonio SemiBold: digits and ':' */
+LV_FONT_DECLARE(font_seg_54)    /* seven segments: digits and ':' (face_retro.c, as the next six) */
+LV_FONT_DECLARE(font_seg_26)    /* digits; capitals and '~' (all segments) in 14 segments */
+LV_FONT_DECLARE(font_pixel_16)  /* 8x8 pixels: ASCII, accented capitals */
+LV_FONT_DECLARE(font_pixel_40)  /* digits and ':' */
+LV_FONT_DECLARE(font_ttx_24)    /* terminal, Latin-1 */
+LV_FONT_DECLARE(font_ttx_110)   /* digits and ':' */
+LV_FONT_DECLARE(font_flip_116)  /* digits */
 LV_FONT_DECLARE(font_lcars_24)  /* Antonio SemiBold: ASCII, accented capitals, 4 icons */

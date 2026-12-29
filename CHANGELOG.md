@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.5 — 2026-12-29
+
+- Six more faces, for people who grew up around 1980: LCD, Teletext, Radio, Arcade, Flip and Basic
+  (`main/face_retro.c`). The six existing faces are unchanged.
+
 ## 0.33.1-v3.4 — 2026-12-29
 
 - Alarm app: one alarm set on the watch (once, Monday to Friday, daily), plus those set in

@@ -96,8 +96,8 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 
 1. `main/face_x.c/.h` with `create`, `set_time`, `set_status`; redraw only when a value changes.
 2. `main/ui.c`: the `FACE_` enum, `watch_update_time`, `apply_face`, `watch_refresh_status`, `FACE_N`,
-   `FACE_ORDER`, `FACE_NAMES`, and the pointer reset in `relang_async`. The picker shows two rows of three:
-   a seventh face needs a third row.
+   `FACE_ORDER`, `FACE_NAMES`, and the pointer reset in `relang_async`. The picker shows rows of three:
+   keep `FACE_N` a multiple of three. A simple face can also be one more kind in `face_retro.c`.
 3. `main/settings.c`: raise the upper limit for `"face"`, or the choice is lost at restart.
 4. `main/CMakeLists.txt`: add it to the list with strict warnings, then `idf.py reconfigure build`.
 

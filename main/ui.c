@@ -10,6 +10,7 @@
 #include "face_earth.h"
 #include "face_words.h"
 #include "face_lcars.h"
+#include "face_retro.h"
 #include "board.h"
 #include "power.h"
 #include "ble.h"
@@ -53,8 +54,10 @@ static const app_t *s_app_cur;           /* app hébergée sur SCR_APP */
 static lv_obj_t *q_info, *q_bri;
 
 /* cadran */
-static lv_obj_t *w_digital, *w_classic, *w_pub, *w_earth, *w_words, *w_lcars, *w_scr, *w_dnd;
-enum { FACE_CLASSIC = 0, FACE_DIGITAL = 1, FACE_PUB = 2, FACE_EARTH = 3, FACE_WORDS = 4, FACE_LCARS = 5 };
+static lv_obj_t *w_digital, *w_classic, *w_pub, *w_earth, *w_words, *w_lcars, *w_retro, *w_scr, *w_dnd;
+enum { FACE_CLASSIC = 0, FACE_DIGITAL = 1, FACE_PUB = 2, FACE_EARTH = 3, FACE_WORDS = 4, FACE_LCARS = 5,
+       FACE_RETRO = 6 };                 /* 6 to 11: face_retro.h, in its order */
+static int w_retro_kind;
 static lv_obj_t *w_time, *w_date, *w_ble, *w_batt, *w_notif, *w_steps;
 /* liste */
 static lv_obj_t *l_list;
@@ -412,6 +415,7 @@ static void watch_update_time(bool force)
     if (w_earth) face_earth_set_time(&tm, time(NULL), force);
     if (w_words) face_words_set_time(&tm, force);
     if (w_lcars) face_lcars_set_time(&tm, force);
+    if (w_retro) face_retro_set_time(&tm, force);
 }
 
 /* Un seul cadran analogique existe à la fois (mémoire LVGL) : créé à la
@@ -431,6 +435,8 @@ static void apply_face(void)
     if (f != FACE_EARTH && w_earth)     { lv_obj_delete(w_earth); w_earth = NULL; }
     if (f != FACE_WORDS && w_words)     { lv_obj_delete(w_words); w_words = NULL; }
     if (f != FACE_LCARS && w_lcars)     { lv_obj_delete(w_lcars); w_lcars = NULL; }
+    if (w_retro && f != FACE_RETRO + w_retro_kind) { lv_obj_delete(w_retro); w_retro = NULL; }
+    if (f >= FACE_RETRO && !w_retro)     w_retro = face_retro_create(w_scr, (retro_t)(w_retro_kind = f - FACE_RETRO));
     if (f == FACE_CLASSIC && !w_classic) w_classic = face_classic_create(w_scr);
     if (f == FACE_PUB && !w_pub)         w_pub = face_pub_create(w_scr);
     if (f == FACE_EARTH && !w_earth)     w_earth = face_earth_create(w_scr);
@@ -449,7 +455,8 @@ static void apply_face(void)
     }
     if (f == FACE_LCARS) lv_obj_align(w_dnd, LV_ALIGN_TOP_LEFT, 64, 163);     /* over the star date */
     else if (f == FACE_EARTH) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -8, -8);
-    else lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_MID, 0, -6);
+    else if (f == FACE_RETRO + RETRO_COMPUTER) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -16, -16);
+    else lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_MID, f >= FACE_RETRO ? 12 : 0, -6);
     watch_update_steps();
     lv_obj_move_foreground(w_dnd);
     quiet_badge_update();
@@ -462,7 +469,8 @@ static void watch_update_steps(void)
     if (!w_steps) return;
     uint8_t f = settings_get()->watchface;
     if (w_lcars) face_lcars_set_steps(motion_steps_on() ? (long)motion_steps_today() : -1);
-    if (!motion_steps_on() || f == FACE_WORDS || f == FACE_LCARS) { lv_obj_add_flag(w_steps, LV_OBJ_FLAG_HIDDEN); return; }
+    if (w_retro) face_retro_set_steps(motion_steps_on() ? (long)motion_steps_today() : -1);
+    if (!motion_steps_on() || f == FACE_WORDS || f >= FACE_LCARS) { lv_obj_add_flag(w_steps, LV_OBJ_FLAG_HIDDEN); return; }
     uint32_t v = motion_steps_today();
     if (v >= 1000) lv_label_set_text_fmt(w_steps, SYM_WALK " %lu %03lu", (unsigned long)(v / 1000), (unsigned long)(v % 1000));
     else lv_label_set_text_fmt(w_steps, SYM_WALK " %lu", (unsigned long)v);
@@ -521,6 +529,7 @@ static void watch_refresh_status(void)
     if (w_earth) face_earth_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
     if (w_words) face_words_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
     if (w_lcars) face_lcars_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
+    if (w_retro) face_retro_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
     watch_update_steps();
 }
 
@@ -894,9 +903,10 @@ static void menu_bt_cb(lv_event_t *ev)
 }
 
 /* Faces dans l'ordre du sélecteur → valeur settings.watchface */
-#define FACE_N 6
-static const uint8_t FACE_ORDER[FACE_N] = { FACE_CLASSIC, FACE_PUB, FACE_DIGITAL, FACE_EARTH, FACE_WORDS, FACE_LCARS };
-static const char *const FACE_NAMES[FACE_N] = { N_("Rétro"), N_("Pub"), N_("Digital"), N_("Terre"), N_("Mots"), "Trek" };
+#define FACE_N 12
+static const uint8_t FACE_ORDER[FACE_N] = { FACE_CLASSIC, FACE_PUB, FACE_DIGITAL, FACE_EARTH, FACE_WORDS, FACE_LCARS, 6, 7, 8, 9, 10, 11 };
+static const char *const FACE_NAMES[FACE_N] = { N_("Rétro"), N_("Pub"), N_("Digital"), N_("Terre"), N_("Mots"), "Trek",
+                                               "LCD", "Teletext", "Radio", "Arcade", "Flip", "Basic" };
 
 static void menu_tmo_cb(lv_event_t *ev)
 {
@@ -947,7 +957,7 @@ static void relang_async(void *arg)
     for (size_t i = 0; i < sizeof(perm) / sizeof(perm[0]); i++) {
         if (s_scr[perm[i]]) { scr_delete(s_scr[perm[i]]); s_scr[perm[i]] = NULL; }
     }
-    w_classic = w_pub = w_earth = w_words = w_lcars = w_dnd = NULL;
+    w_classic = w_pub = w_earth = w_words = w_lcars = w_retro = w_dnd = NULL;
     l_dirty = true;
 
     build_watch();
@@ -1388,12 +1398,13 @@ static void build_menu(void)
     /* ---- affichage ---- */
     col = mk_page(SCR_SET_DISP, _("Affichage"));
     mk_section(col, _("CADRAN"));
-    static const char *face_map[FACE_N + 2];                 /* two rows of three */
-    for (int i = 0; i < FACE_N; i++) face_map[i + (i >= 3)] = _(FACE_NAMES[i]);
-    face_map[3] = "\n";
-    face_map[FACE_N + 1] = "";
+    static const char *face_map[FACE_N + FACE_N / 3];        /* rows of three */
+    for (int i = 0; i < FACE_N; i++) {
+        face_map[i + i / 3] = _(FACE_NAMES[i]);
+        if (i % 3 == 2) face_map[i + i / 3 + 1] = i == FACE_N - 1 ? "" : "\n";
+    }
     m_bm_face = mk_segmented(col, face_map, menu_face_cb);
-    lv_obj_set_height(m_bm_face, 76);
+    lv_obj_set_height(m_bm_face, FACE_N / 3 * 38);
     mk_section(col, _("LUMINOSITÉ"));
     m_slider = lv_slider_create(col);
     lv_obj_set_width(m_slider, lv_pct(90));
