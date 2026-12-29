@@ -8,6 +8,7 @@ All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
   screen facing up and still. The sensor's own gesture missed raises and cannot be tuned.
 - Automatic brightness (option, off by default): the slider sets the night level, daytime is
   brighter, by date and time. The watch has no light sensor.
+- Guide for any AI assistant (`AGENTS.md`), with a first-install path; README makes the backup first.
 
 ## 0.33.1-v3.1 — 2026-12-29 (this fork)
 

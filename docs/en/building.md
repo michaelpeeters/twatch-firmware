@@ -1,5 +1,8 @@
 # Building, flashing and testing
 
+> **From the original project (V1, iPhone).** File names and the phone differ here; see [AGENTS.md](../../AGENTS.md) for the commands of this version.
+> The V3 facts are in [SPECS](../SPECS.md).
+
 [Français](../fr/building.md) · English
 
 ## Requirements

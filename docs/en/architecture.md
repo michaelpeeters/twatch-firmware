@@ -1,5 +1,8 @@
 # Architecture, power and battery gauge
 
+> **From the original project (V1, iPhone).** Different here: Gadgetbridge instead of ANCS, raise to wake (`main/wrist_tilt.h`), touch chip and backlight supply asleep with the screen.
+> The V3 facts are in [SPECS](../SPECS.md).
+
 [Français](../fr/architecture.md) · English
 
 ## Tasks and ownership

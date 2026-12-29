@@ -1,5 +1,8 @@
 # Hardware notes — T-Watch 2020 V1
 
+> **From the original project (V1, iPhone).** Different on the V3: backlight on GPIO 15, touch reset on GPIO 14, LDO2 = backlight only, LDO4 = amplifier.
+> The V3 facts are in [SPECS](../SPECS.md).
+
 [Français](../fr/hardware.md) · English
 
 Reference: LilyGo's [V1 schematic](https://github.com/Xinyuan-LilyGO/TTGO_TWatch_Library/tree/master/Schematic).

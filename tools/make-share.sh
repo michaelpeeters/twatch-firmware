@@ -14,7 +14,7 @@ name="twatch-v3-$ver"
 out="$PWD/build/share"
 rm -rf "$out"; mkdir -p "$out/$name/source"
 git archive HEAD | tar -x -C "$out/$name/source"
-cp -r "$out/$name/source/"{README.md,AGENTS.md,LICENSE,THIRD_PARTY_NOTICES.md,docs} "$out/$name/"
+cp -r "$out/$name/source/"{README.md,AGENTS.md,GEMINI.md,CLAUDE.md,LICENSE,THIRD_PARTY_NOTICES.md,docs} "$out/$name/"
 # one image for an empty watch: no settings or pairing in it
 (cd build && esptool --chip esp32 merge-bin --flash-mode dio --flash-freq 80m --flash-size 16MB \
     -o "$out/$name/twatch-v3-full.bin" \

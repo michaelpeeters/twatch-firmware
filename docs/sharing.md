@@ -14,7 +14,8 @@ leaves out the git history and everything that is on your own watch (pairing key
 3. Send a new zip for a new version.
 
 If they want to follow changes or contribute, a free GitHub account is easier: *Settings ›
-Collaborators › Add people*. They then see the full history, and you can remove access at any time.
+Collaborators › Add people*. They then see the full history and can also change things (GitHub has no
+read-only access for personal repositories). You can remove access at any time.
 
 Ask them not to publish it: the Trek face is fan work for private use.
 Never share a dump of your own watch: it contains its Bluetooth pairing keys.

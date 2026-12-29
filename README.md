@@ -30,26 +30,35 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 
 ## Is this for my watch?
 
-Only for the **T-Watch 2020 V3**. A V1 needs another build (see [building](docs/en/building.md));
+Only for the **T-Watch 2020 V3**. A V1 needs the [original project](https://github.com/armSeb/twatch-idf);
 the V2, S3 and Ultra are not supported. On a V1 this build gives a black screen, because the
 backlight is wired differently.
 
 ## Install
 
 You need the watch, its USB cable, a computer with Python, and `twatch-v3-full.bin`
-(in the shared zip, or [build it](docs/en/building.md)).
+(in the shared zip, or build it: see [AGENTS.md](AGENTS.md)).
+
+**1. Get the tool**
 
 ```bash
 pip install esptool
-esptool --chip esp32 --baud 921600 write-flash 0x0 twatch-v3-full.bin
 ```
 
-**This erases everything on the watch**, including the firmware that is on it now. To be able to go
-back, make a copy first (about 3 minutes):
+**2. Make a copy of what is on the watch now** (about 3 minutes), so you can go back. Keep the file private: it
+can contain Bluetooth keys.
 
 ```bash
 esptool --chip esp32 --baud 921600 read-flash 0x0 0x1000000 my-watch-backup.bin
 ```
+
+**3. Install.** This removes the current firmware, its settings and its pairing.
+
+```bash
+esptool --chip esp32 --baud 921600 write-flash 0x0 twatch-v3-full.bin
+```
+
+To go back: the same command with `my-watch-backup.bin`.
 
 - The port is not found: add `--port COM5` (Windows), `--port /dev/ttyACM0` (Linux) or
   `--port /dev/cu.usbmodem...` (Mac).
@@ -57,6 +66,15 @@ esptool --chip esp32 --baud 921600 read-flash 0x0 0x1000000 my-watch-backup.bin
   and log in again.
 - Updating a watch that already runs this firmware: write only the app, which keeps the pairing and
   settings: `esptool ... write-flash 0x20000 twatch-v3-app.bin`.
+
+### Or let an AI assistant help
+
+Any assistant works; the instructions for it are in [AGENTS.md](AGENTS.md).
+
+| You use | Do this |
+|---|---|
+| A tool on your computer (Gemini CLI, Claude Code, Codex, Cursor, Copilot...) | Open this folder in it and ask: *"Read AGENTS.md and help me install this on my T-Watch 2020 V3."* |
+| Gemini, ChatGPT or Claude in the browser | Upload `AGENTS.md`, `README.md` and `docs/SPECS.md` and ask the same. It tells you what to type; you paste back what you see. |
 
 ## Pair with the phone
 
@@ -102,7 +120,7 @@ screen, lower brightness, Bluetooth off at night. Figures: [docs/SPECS.md](docs/
 - [docs/SPECS.md](docs/SPECS.md): hardware, settings, phone protocol, measured power use
 - [docs/gadgetbridge.md](docs/gadgetbridge.md): phone settings checklist
 - [docs/sharing.md](docs/sharing.md): give a copy to a friend without making it public
-- [AGENTS.md](AGENTS.md): short guide for AI coding assistants (and for people who want to change things)
+- [AGENTS.md](AGENTS.md): guide for any AI assistant, and for people who want to change things
 - [docs/en/](docs/en/): the original project's building and architecture guides
 
 ## Licence
