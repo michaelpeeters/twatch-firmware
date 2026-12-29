@@ -58,7 +58,7 @@ static const tr_t EN[] = {
     { "Mode avion", "Airplane mode" },
     { "Activez d'abord le Bluetooth", "Turn Bluetooth on first" },
     { "Gadgetbridge : + puis\nBangle.js T-Watch", "Gadgetbridge: tap +, then\nBangle.js T-Watch" },
-    { "Sons", "Sounds" }, { "Minuteur, jeux, radio", "Timer, games, radio" },
+    { "Sons", "Sounds" }, { "Bips du minuteur", "Timer beeps" },
     { "Sons coupés", "Sounds are off" },
     { "iPhone : Réglages > Bluetooth\n> T-Watch, puis « Jumeler »", "iPhone: Settings > Bluetooth\n> T-Watch, then \"Pair\"" },
     { "Annuler d'abord la mise à jour", "Cancel the update first" },

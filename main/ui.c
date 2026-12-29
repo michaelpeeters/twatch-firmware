@@ -1377,7 +1377,7 @@ static void build_menu(void)
     m_sw_vib = mk_switch_row(col, _("Vibration"), _("Notifications et appels"), menu_vib_cb);
     m_sw_nwake = mk_switch_row(col, _("Allumer l'écran"), _("Sinon : vibreur seul"), menu_nwake_cb);
     m_sw_tap = mk_switch_row(col, _("Double tap"), _("2 tapes sur l'écran éteint"), menu_tap_cb);
-    m_sw_sound = mk_switch_row(col, _("Sons"), _("Minuteur, jeux, radio"), menu_sound_cb);
+    m_sw_sound = mk_switch_row(col, _("Sons"), _("Bips du minuteur"), menu_sound_cb);
     lv_obj_t *ts = mk_button(col, with_sym(LV_SYMBOL_VOLUME_MAX, _("Tester le haut-parleur")), C_CARD,
                              sound_test_cb, NULL);
     lv_obj_set_size(ts, lv_pct(100), 44);

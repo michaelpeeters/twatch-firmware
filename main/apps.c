@@ -5,6 +5,7 @@
  * ajoutées par le lanceur lui-même (ui.c).
  */
 #include "app.h"
+#include "sdkconfig.h"
 
 extern const app_t app_chrono;
 extern const app_t app_timer;
@@ -25,6 +26,17 @@ extern const app_t app_radio;
 extern const app_t app_tvoff;          /* codes TV-B-Gone, CC BY-SA 4.0 */
 #endif
 
+#if CONFIG_TW_APPS_ESSENTIAL
+/* The other apps are not referenced: the linker leaves them out */
+const app_t *const g_apps[] = {
+    &app_chrono,
+    &app_timer,
+    &app_steps,
+    &app_lamp,
+    &app_wifi,
+    &app_remote,
+};
+#else
 const app_t *const g_apps[] = {
     &app_chrono,
     &app_timer,
@@ -45,4 +57,5 @@ const app_t *const g_apps[] = {
     &app_tone,
     &app_rfgen,
 };
+#endif
 const int g_app_count = sizeof(g_apps) / sizeof(g_apps[0]);

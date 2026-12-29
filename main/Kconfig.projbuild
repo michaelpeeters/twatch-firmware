@@ -19,4 +19,11 @@ config TW_PHONE_ANDROID
         The watch poses as a Bangle.js for the Gadgetbridge app: time,
         notifications, calls and media control. Replaces ANCS/AMS/CTS.
 
+config TW_APPS_ESSENTIAL
+    bool "Essential apps only"
+    default n
+    help
+        Keeps Stopwatch, Timer, Steps, Torch, Wi-Fi and Remote. Leaves out
+        Puca, Demo, Soar, Mouse, TV off, SDR, Radio, WebRX, Tone and Carrier.
+
 endmenu
