@@ -9,3 +9,5 @@ LV_FONT_DECLARE(font_num_44)    /* chiffres, espace, % + , - . / : */
 LV_FONT_DECLARE(font_time_72)   /* chiffres et ':' */
 LV_FONT_DECLARE(font_small_14)  /* Latin-1, secondary text */
 LV_FONT_DECLARE(font_small_11)  /* Latin-1, textes de cadran */
+LV_FONT_DECLARE(font_lcars_84)  /* Antonio SemiBold: digits and ':' */
+LV_FONT_DECLARE(font_lcars_24)  /* Antonio SemiBold: ASCII, accented capitals, 4 icons */

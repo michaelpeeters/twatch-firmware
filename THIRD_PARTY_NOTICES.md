@@ -20,6 +20,7 @@ tiers suivants, chacun sous sa propre licence.*
 | wpa_supplicant, newlib and the other ESP-IDF firmware components | linked | see ESP-IDF's `docs/en/COPYRIGHT.rst` | BSD and others, as listed there |
 | [LVGL](https://github.com/lvgl/lvgl) 9.2.2 | linked | LVGL Kft | MIT |
 | [Montserrat](https://github.com/JulietaUla/Montserrat) (Medium), converted to bitmaps in `main/fonts/` | embedded | Julieta Ulanovsky and contributors | SIL Open Font License 1.1 |
+| [Antonio](https://github.com/googlefonts/antonioFont) (SemiBold), converted to bitmaps in `main/fonts/` | embedded | The Antonio Project Authors | SIL Open Font License 1.1 (`main/fonts/Antonio-OFL.txt`) |
 | [Font Awesome Free](https://fontawesome.com) 5 icons, converted to bitmaps in `main/fonts/` | embedded | Fonticons, Inc. | Icons: CC BY 4.0 — font files: SIL OFL 1.1 |
 | BMA423 Sensor API and feature-engine configuration file, in [`components/bma423/`](components/bma423/) (see its `NOTICE.md`), from [wasp-os/BMA423-Sensor-API](https://github.com/wasp-os/BMA423-Sensor-API) | linked (step counter, raise to wake) | Bosch Sensortec GmbH | BSD-3-Clause |
 | Gadgetbridge line parser, `main/gb_parse.c` and `main/gb_parse.h` (modified), from [esp32-s3-smartwatch](https://github.com/bartek666666/esp32-s3-smartwatch) | linked (Android builds) | bartek666666 | MIT (text below) |
