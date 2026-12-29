@@ -55,6 +55,7 @@ void settings_load(void)
     if (nvs_open("tw", NVS_READONLY, &h) != ESP_OK) { profile_apply(); return; }
     uint8_t u8; int16_t i16;
     if (nvs_get_u8(h, "bright", &u8) == ESP_OK) s_set.brightness = u8 < 10 ? 10 : u8;
+    if (nvs_get_u8(h, "brauto", &u8) == ESP_OK) s_set.bright_auto = u8;
     if (nvs_get_u8(h, "tmo", &u8) == ESP_OK && u8 >= 5 && u8 <= 60) s_set.screen_timeout_s = u8;
     if (nvs_get_u8(h, "vib", &u8) == ESP_OK) s_set.vibrate = u8;
     if (nvs_get_u8(h, "bt", &u8) == ESP_OK) s_set.ble_enabled = u8;
@@ -81,6 +82,7 @@ void settings_save(void)
     nvs_handle_t h;
     if (nvs_open("tw", NVS_READWRITE, &h) != ESP_OK) return;
     nvs_set_u8(h, "bright", s_set.brightness);
+    nvs_set_u8(h, "brauto", s_set.bright_auto);
     nvs_set_u8(h, "tmo", s_set.screen_timeout_s);
     nvs_set_u8(h, "vib", s_set.vibrate);
     nvs_set_u8(h, "bt", s_set.ble_enabled);

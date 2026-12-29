@@ -34,6 +34,7 @@ const tr_nl_t I18N_NL[] = {
     { "Terre", "Aarde" }, { "Mots", "Woorden" },
     { "CADRAN", "WIJZERPLAAT" },
     { "LUMINOSITÉ", "HELDERHEID" },
+    { "Automatique", "Automatisch" }, { "Plus clair le jour", "Overdag helderder" },
     { "EXTINCTION DE L'ÉCRAN", "SCHERM UIT NA" },
     { "LANGUE", "TAAL" },
     { "Vibration", "Trillen" },
@@ -247,7 +248,7 @@ const tr_nl_t I18N_NL[] = {
     { "Mouvement", "Beweging" },
     { "Allume l'écran", "Zet het scherm aan" },
     { "Cadran et app Pas", "Wijzerplaat en app Stappen" },
-    { "Les deux tournent dans le capteur : quelques µA. Tout coupé, il dort.", "Beide lopen in de sensor: enkele µA. Allebei uit: hij slaapt." },
+    { "Tout coupé, le capteur dort.", "Allebei uit: de sensor slaapt." },
     { "Heure inconnue : connecte le téléphone", "Tijd onbekend: verbind de telefoon" },
 
     { "Recherche : %s", "Zoeken: %s" },

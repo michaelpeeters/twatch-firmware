@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.1`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.2`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -43,10 +43,11 @@ Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_A
 | Vibration | on | |
 | Notification lights the screen | on | |
 | Step counter | on | |
-| Raise to wake | on, medium sensitivity | also needs the watch facing up (within about 50 degrees) and nearly still |
+| Raise to wake | on, medium sensitivity | change of position of 28 degrees or more, then still with the screen facing up (within 53 degrees). Checked 10 times a second, 5 at rest; power cost not measured |
 | Glance | 4 s | raise to wake; same brightness as the normal screen |
 | Double tap to wake | off | lets the touch chip hibernate |
 | Screen timeout | 8 s | |
+| Automatic brightness | off | not in the profile; slider = night level, day = 35 % closer to the maximum, by the position of the sun in Brussels |
 | Face | Trek | |
 
 Applied once per `PROFILE_REV`; changes made on the watch are kept until that number goes up.

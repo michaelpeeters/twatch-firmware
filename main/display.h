@@ -22,6 +22,7 @@ void      display_glance_end(void);     /* passe en réveil complet (luminosité
 bool      display_glance_take_touch(void); /* true une fois si un toucher a demandé le réveil */
 bool      display_is_on(void);
 void      display_set_brightness(uint8_t level);
+uint8_t display_level(void);   /* brightness setting, raised by day in auto mode */
 void      display_perf_tick(void);
 /* réveil par double tap (écran éteint) */
 bool      display_tap_begin(void);      /* sur EV_TOUCH_INT : démarre l'analyse */

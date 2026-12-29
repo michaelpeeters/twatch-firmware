@@ -85,9 +85,9 @@ int main(int argc, char **argv)
     S.step_count = false; motion_apply(); assert(!ACC && N_today == 1500 && today() == 1500);
     walk(999);                       /* capteur coupé : rien */
     S.step_count = true; S.wrist_wake = true; motion_apply();
-    assert(LOADS == 1 && WRIST_EN && today() == 1500);
+    assert(LOADS == 1 && today() == 1500);
     walk(500); assert(today() == 2000);
-    assert(motion_on_irq());
+    assert(motion_wrist_period_ms() > 0);
     /* minuit */
     Dd = 17; motion_tick();
     motion_history(H);
@@ -106,10 +106,9 @@ phase2:
     /* heure inconnue : on compte, pas de bascule */
     TV = false; walk(10); assert(today() == 10);
     /* tout coupé */
-    S.step_count = S.wrist_wake = false; motion_apply(); assert(!ACC && !motion_steps_on() && !motion_on_irq());
-    /* confirmation du geste : écran vers le haut, immobile */
+    S.step_count = S.wrist_wake = false; motion_apply(); assert(!ACC && !motion_steps_on() && motion_wrist_period_ms() == 0);
     S.wrist_wake = true; motion_apply();
-    assert(motion_wrist_confirm(0) && motion_wrist_confirm(1) && motion_wrist_confirm(2));
+    assert(motion_wrist_period_ms() > 0 && !motion_wrist_poll(1));
     S.wrist_wake = false; motion_apply();
     printf("OK (%d écritures NVS)\n", N_writes);
     return 0;

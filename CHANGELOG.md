@@ -2,6 +2,13 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.2 — 2026-12-29
+
+- Raise to wake rewritten (`main/wrist_tilt.h`): a clear change of position that ends with the
+  screen facing up and still. The sensor's own gesture missed raises and cannot be tuned.
+- Automatic brightness (option, off by default): the slider sets the night level, daytime is
+  brighter, by date and time. The watch has no light sensor.
+
 ## 0.33.1-v3.1 — 2026-12-29 (this fork)
 
 - T-Watch 2020 V3 support, Android through Gadgetbridge instead of the iPhone.

@@ -141,8 +141,6 @@ static void wake_to_pending_or_home(void)
 }
 
 /* lever le poignet : coup d'œil (tamisé, bref, CPU au minimum) ou réveil normal */
-static int64_t s_glance_off_us;          /* fin du dernier coup d'œil sans interaction */
-
 static void wrist_wake(void)
 {
     const settings_t *st = settings_get();
@@ -151,7 +149,7 @@ static void wrist_wake(void)
     crashlog_mark('I', 1, 0);
     wclock_resync();
     ui_on_wake();
-    display_set_glance(st->brightness);
+    display_set_glance(display_level());
 }
 
 static void handle_event(const app_event_t *ev)
@@ -176,15 +174,6 @@ static void handle_event(const app_event_t *ev)
         break;
     case EV_NOTIF:
         handle_notifs();
-        break;
-    case EV_MOTION:
-        /* poignet levé : comme un appui sur le bouton, écran éteint seulement */
-        if (motion_on_irq() && !display_is_on() &&
-            esp_timer_get_time() - s_glance_off_us > 1500000 &&   /* pas de rallumage en rafale */
-            motion_wrist_confirm(settings_get()->wrist_sens)) {
-            crashlog_mark('W', 0, 0);
-            wrist_wake();
-        }
         break;
     case EV_NOTIF_REMOVED:
         ui_on_notif_removed((uint32_t)ev->a);
@@ -231,7 +220,6 @@ static void app_task(void *arg)
             uint32_t tmo = glance ? settings_get()->glance_s * 1000u : ui_timeout_ms();
             if (lv_display_get_inactive_time(NULL) > tmo) {
                 crashlog_mark('O', 0, 0);
-                if (glance) s_glance_off_us = esp_timer_get_time();
                 display_set_on(false);
                 ui_go_home_or_app();         /* cadran, ou app active (chrono…) */
                 ui_release_idle();
@@ -241,7 +229,8 @@ static void app_task(void *arg)
             wait_ms = (next == LV_NO_TIMER_READY || next > MAX_WAIT_ON_MS) ? MAX_WAIT_ON_MS : next;
             if (wait_ms == 0) wait_ms = 1;
         } else {
-            wait_ms = s_tapping ? display_tap_sample_ms() : IDLE_WAIT_OFF_MS;
+            uint32_t wrist_ms = motion_wrist_period_ms();
+            wait_ms = s_tapping ? display_tap_sample_ms() : wrist_ms ? wrist_ms : IDLE_WAIT_OFF_MS;
         }
 
         app_event_t ev;
@@ -254,6 +243,10 @@ static void app_task(void *arg)
             if (display_is_on()) crashlog_heap_check('e');
         }
 
+        if (!display_is_on() && !s_tapping && motion_wrist_poll(settings_get()->wrist_sens)) {
+            crashlog_mark('W', 0, 0);
+            wrist_wake();
+        }
         ota_tick();                       /* validation du firmware après 30 s */
         if (s_tapping) {
             int r = display_tap_poll();

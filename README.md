@@ -92,7 +92,7 @@ screen, lower brightness, Bluetooth off at night. Figures: [docs/SPECS.md](docs/
 | Problem | Try |
 |---|---|
 | "Waiting for reconnect" | Tap the watch's card in Gadgetbridge. After a watch restart it can take 2 minutes by itself. |
-| No notifications | The app must be allowed in Gadgetbridge. By default nothing is sent while the phone's screen is on. |
+| No notifications | The app must be allowed in Gadgetbridge. While the phone's screen is on, "…also when screen is on" must be enabled too. |
 | Music controls do nothing | Turn on "Media notifications ignore app list" in Gadgetbridge. |
 | No song title | It appears at the next track: Gadgetbridge only sends changes. |
 | Steps stay at 0 in Gadgetbridge | Check Settings › Motion › Step counter, then press Synchronise. |

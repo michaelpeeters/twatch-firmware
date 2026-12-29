@@ -11,7 +11,7 @@ The watch's own fixed settings are in [`main/profile.h`](../main/profile.h).
 | Settings › Notifications › Applications list | Default | Do not send |
 | same | Allowed apps | Only what you want on your wrist, e.g. Messages, Phone, WhatsApp |
 | same | Media notifications ignore app list | **On** (needed for music and podcast control) |
-| Settings › Notifications | ...also when screen is on | Your choice; off = quiet while you use the phone |
+| Settings › Notifications | …also when screen is on | **On**. Off, the watch gets nothing while the phone is in use, or awake on a charger or computer |
 
 ## For this watch only (gear icon on its card)
 

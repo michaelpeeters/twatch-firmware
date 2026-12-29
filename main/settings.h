@@ -4,6 +4,7 @@
 
 typedef struct {
     uint8_t brightness;       /* 10..255 */
+    bool    bright_auto;      /* brighter by day (daylight.h); brightness = night level */
     uint8_t screen_timeout_s; /* 5..60 */
     bool    vibrate;
     bool    ble_enabled;      /* false = mode avion (light sleep réel) */

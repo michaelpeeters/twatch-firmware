@@ -79,7 +79,7 @@ static void banner_hide(bool anim);
 static lv_obj_t *m_sw_sound, *m_sw_nwake, *m_sw_tap, *m_sw_steps, *m_sw_wrist;
 static lv_obj_t *m_bm_wsens, *m_sw_glance, *m_bm_gdur;
 static const uint8_t GDUR_VALUES[] = { 3, 4, 6 };
-static lv_obj_t *m_slider, *m_sw_vib, *m_sw_bt, *m_bm_tmo, *m_bm_face, *m_bm_lang, *m_toast;
+static lv_obj_t *m_slider, *m_sw_brauto, *m_sw_vib, *m_sw_bt, *m_bm_tmo, *m_bm_face, *m_bm_lang, *m_toast;
 static void menu_lang_cb(lv_event_t *ev);
 static lv_timer_t *w_clock_t;
 static lv_obj_t *m_sum[7], *m_bt_info, *m_confirm;
@@ -789,8 +789,15 @@ static void menu_slider_cb(lv_event_t *ev)
 {
     int v = lv_slider_get_value(m_slider);
     settings_get()->brightness = (uint8_t)v;
-    display_set_brightness((uint8_t)v);
+    display_set_brightness(display_level());
     if (lv_event_get_code(ev) == LV_EVENT_RELEASED) settings_save();
+}
+
+static void menu_brauto_cb(lv_event_t *ev)
+{
+    settings_get()->bright_auto = lv_obj_has_state(m_sw_brauto, LV_STATE_CHECKED);
+    settings_save();
+    display_set_brightness(display_level());
 }
 
 static void menu_vib_cb(lv_event_t *ev)
@@ -1392,6 +1399,7 @@ static void build_menu(void)
     lv_obj_add_event_cb(m_slider, menu_slider_cb, LV_EVENT_VALUE_CHANGED, NULL);
     lv_obj_add_event_cb(m_slider, menu_slider_cb, LV_EVENT_RELEASED, NULL);
     bubble(m_slider);
+    m_sw_brauto = mk_switch_row(col, _("Automatique"), _("Plus clair le jour"), menu_brauto_cb);
     mk_section(col, _("EXTINCTION DE L'ÉCRAN"));
     static const char *tmo_map[] = { "5 s", "8 s", "10 s", "15 s", "30 s", "" };
     m_bm_tmo = mk_segmented(col, tmo_map, menu_tmo_cb);
@@ -1426,7 +1434,7 @@ static void build_menu(void)
     lv_obj_set_width(gn, lv_pct(100));
     m_sw_steps = mk_switch_row(col, _("Compteur de pas"), _("Cadran et app Pas"), menu_motion_cb);
     lv_obj_t *mn = mk_label(col, &font_small_14, C_DIM,
-                            _("Les deux tournent dans le capteur : quelques µA. Tout coupé, il dort."));
+                            _("Tout coupé, le capteur dort."));
     lv_label_set_long_mode(mn, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(mn, lv_pct(100));
 
@@ -1697,6 +1705,7 @@ static void menu_sync_from_settings(void)
 {
     settings_t *st = settings_get();
     lv_slider_set_value(m_slider, st->brightness, LV_ANIM_OFF);
+    lv_obj_set_state(m_sw_brauto, LV_STATE_CHECKED, st->bright_auto);
     lv_obj_set_state(m_sw_vib, LV_STATE_CHECKED, st->vibrate);
     lv_obj_set_state(m_sw_tap, LV_STATE_CHECKED, st->tap_wake);
     lv_obj_set_state(m_sw_nwake, LV_STATE_CHECKED, st->notif_wake);
@@ -1869,7 +1878,7 @@ static void about_refresh(void)
                       (unsigned)(heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024),
                       (unsigned)(heap_caps_get_total_size(MALLOC_CAP_SPIRAM) / 1024),
                       axp_reg(0x12), axp_reg(0x28), axp_reg(0x29), sound_last_error(),
-                      motion_ok() ? "actif" : "veille", (unsigned long)g_wake_cnt[EV_MOTION]);
+                      motion_ok() ? "actif" : "veille", (unsigned long)motion_wrist_count());
     }
     if (n > 0 && n < (int)sizeof(s)) {
         /* broche TS de l'AXP (à la masse par 0 Ω sur la V1, pas de thermistance) :
@@ -2280,7 +2289,7 @@ static void quick_bri_cb(lv_event_t *ev)
     if (v < 10) v = 10;
     if (v > 255) v = 255;
     settings_get()->brightness = (uint8_t)v;
-    display_set_brightness((uint8_t)v);
+    display_set_brightness(display_level());
     settings_save();
     quick_refresh();
 }
@@ -2503,7 +2512,7 @@ static void release_menu(void)
         if (s_scr[grp[i]]) { scr_delete(s_scr[grp[i]]); s_scr[grp[i]] = NULL; }
     }
     /* plus aucun pointeur vers des objets détruits */
-    m_sw_sound = m_slider = m_sw_vib = m_sw_bt = m_sw_tap = m_sw_nwake = m_bm_tmo = m_bm_face = m_bm_lang = NULL;
+    m_sw_sound = m_slider = m_sw_brauto = m_sw_vib = m_sw_bt = m_sw_tap = m_sw_nwake = m_bm_tmo = m_bm_face = m_bm_lang = NULL;
     m_sw_steps = m_sw_wrist = NULL;
     m_bm_wsens = m_sw_glance = m_bm_gdur = NULL;
     m_bt_info = m_confirm = NULL;

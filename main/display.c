@@ -3,6 +3,8 @@
 #include "power.h"
 #include "i2c_bus.h"
 #include "settings.h"
+#include "wclock.h"
+#include "daylight.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_heap_caps.h"
@@ -350,7 +352,7 @@ void display_glance_end(void)
 {
     if (!s_on || !s_glance) return;
     s_glance = false;
-    power_backlight(settings_get()->brightness);
+    power_backlight(display_level());
     if (!s_turbo) { power_hold_active(true); s_turbo = true; }
     lv_display_trigger_activity(s_disp);
 }
@@ -379,7 +381,7 @@ static void set_on(bool on, bool glance, uint8_t level)
         lv_obj_invalidate(lv_screen_active());
         lv_refr_now(s_disp);
         esp_lcd_panel_disp_on_off(s_panel, true);
-        power_backlight(glance ? level : settings_get()->brightness);
+        power_backlight(glance ? level : display_level());
         s_on = true;
     } else {
         power_backlight(0);
@@ -396,6 +398,13 @@ static void set_on(bool on, bool glance, uint8_t level)
 }
 
 bool display_is_on(void) { return s_on; }
+
+uint8_t display_level(void)
+{
+    const settings_t *st = settings_get();
+    if (!st->bright_auto || !wclock_time_valid()) return st->brightness;
+    return (uint8_t)daylight_level(st->brightness, daylight_now(time(NULL), DAYLIGHT_LAT, DAYLIGHT_LON));
+}
 
 void display_perf_tick(void)
 {

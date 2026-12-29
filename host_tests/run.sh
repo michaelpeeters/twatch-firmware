@@ -23,3 +23,5 @@ gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -DRC_NO_NVS -I../ma
 gcc -std=gnu17 -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,undefined -g \
     -Istubs -I../main -o test_gb test_gb.c ../main/gb_parse.c ../main/gb_notif.c ../main/notif_store.c && ./test_gb
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_words test_words.c ../main/words_time.c && ./test_words
+gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_wrist test_wrist.c -lm && ./test_wrist
+gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_daylight test_daylight.c -lm && ./test_daylight

@@ -3,20 +3,17 @@
 #include <string.h>
 #include <time.h>
 #include "bma423.h"
+#include "wrist_tilt.h"
 #include "board.h"
 #include "i2c_bus.h"
 #include "settings.h"
 #include "wclock.h"
-#include "app_events.h"
 #include "ble.h"
 #include "nvs.h"
 #include "esp_log.h"
-#include "esp_attr.h"
 #include "esp_system.h"
 #include "esp_timer.h"
-#include "esp_sleep.h"
 #include "esp_rom_sys.h"
-#include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -29,7 +26,6 @@ static i2c_master_dev_handle_t s_i2c;
 static struct bma4_dev s_dev;
 static bool s_loaded;                  /* microcode chargé depuis le démarrage */
 static bool s_steps, s_wrist;          /* fonctions actuellement actives */
-static bool s_isr;
 
 /* pas */
 static uint32_t s_day;                 /* AAAAMMJJ local du compteur, 0 = inconnu */
@@ -144,15 +140,6 @@ static void rollover(uint32_t today)
 /* ------------------------------------------------------------------ */
 /* capteur                                                              */
 /* ------------------------------------------------------------------ */
-static void IRAM_ATTR bma_isr(void *arg)
-{
-    gpio_intr_disable(BOARD_BMA_INT1);
-    BaseType_t hp = pdFALSE;
-    app_event_t ev = { .type = EV_MOTION };
-    app_post_from_isr(&ev, &hp);
-    if (hp) portYIELD_FROM_ISR();
-}
-
 static void suspend(void)
 {
     /* INT1 → GPIO39, qui a un tirage de 10 kΩ vers la masse sur la carte
@@ -220,23 +207,6 @@ static bool load_microcode(void)
     return true;
 }
 
-static void isr_setup(bool on)
-{
-    if (on && !s_isr) {
-        gpio_config_t io = { .pin_bit_mask = 1ULL << BOARD_BMA_INT1, .mode = GPIO_MODE_INPUT,
-                             .intr_type = GPIO_INTR_HIGH_LEVEL };
-        gpio_config(&io);
-        gpio_isr_handler_add(BOARD_BMA_INT1, bma_isr, NULL);   /* service installé par power_init */
-        gpio_wakeup_enable(BOARD_BMA_INT1, GPIO_INTR_HIGH_LEVEL);
-        s_isr = true;
-    } else if (!on && s_isr) {
-        gpio_wakeup_disable(BOARD_BMA_INT1);
-        gpio_isr_handler_remove(BOARD_BMA_INT1);
-        gpio_intr_disable(BOARD_BMA_INT1);
-        s_isr = false;
-    }
-}
-
 void motion_apply(void)
 {
     if (!s_i2c) return;
@@ -252,10 +222,8 @@ void motion_apply(void)
     }
     if (!steps && !wrist) {
         if (s_loaded) {
-            bma423_feature_enable(BMA423_STEP_CNTR | BMA423_WRIST_WEAR, BMA4_DISABLE, &s_dev);
-            bma423_map_interrupt(BMA4_INTR1_MAP, BMA423_WRIST_WEAR_INT, BMA4_DISABLE, &s_dev);
+            bma423_feature_enable(BMA423_STEP_CNTR, BMA4_DISABLE, &s_dev);
         }
-        isr_setup(false);
         suspend();
         s_wrist = false;
         ESP_LOGI(TAG, "BMA423 en suspend");
@@ -268,16 +236,10 @@ void motion_apply(void)
     bma4_set_accel_enable(BMA4_ENABLE, &s_dev);
     if (steps && !s_steps) { bma423_reset_step_counter(&s_dev); s_last = 0; }   /* total = s_base + compteur */
     bma423_feature_enable(BMA423_STEP_CNTR, steps ? BMA4_ENABLE : BMA4_DISABLE, &s_dev);
-    bma423_feature_enable(BMA423_WRIST_WEAR, wrist ? BMA4_ENABLE : BMA4_DISABLE, &s_dev);
-    bma423_map_interrupt(BMA4_INTR1_MAP, BMA423_WRIST_WEAR_INT, wrist ? BMA4_ENABLE : BMA4_DISABLE, &s_dev);
-    uint16_t st16;
-    bma423_read_int_status(&st16, &s_dev);     /* efface un geste ancien */
     bma4_set_advance_power_save(BMA4_ENABLE, &s_dev);
     s_steps = steps;
     s_wrist = wrist;
     s_cache_us = -1;
-    isr_setup(wrist);
-    if (wrist) gpio_intr_enable(BOARD_BMA_INT1);
     ESP_LOGI(TAG, "pas %s, poignet %s", steps ? "oui" : "non", wrist ? "oui" : "non");
 }
 
@@ -291,48 +253,23 @@ esp_err_t motion_init(void)
     return ESP_OK;
 }
 
-bool motion_on_irq(void)
+static wtilt_t s_tilt;
+static uint32_t s_raised;
+
+uint32_t motion_wrist_count(void) { return s_raised; }
+
+uint32_t motion_wrist_period_ms(void)
 {
-    uint16_t st = 0;
-    if (s_loaded) bma423_read_int_status(&st, &s_dev);  /* lit et libère la ligne */
-    if (s_isr) gpio_intr_enable(BOARD_BMA_INT1);
-    return s_wrist && (st & BMA423_WRIST_WEAR_INT);
+    return s_wrist ? wtilt_period_ms(&s_tilt, (uint32_t)(esp_timer_get_time() / 1000)) : 0;
 }
 
-/* ------------------------------------------------------------------ */
-/* Confirmation du geste : le moteur Bosch n'a pas de réglage de       */
-/* sensibilité. On vérifie que l'écran regarde vers le haut (gravité   */
-/* surtout sur l'axe Z, signe indifférent) et que la montre est tenue  */
-/* immobile un instant ; en sensibilité basse, une montre posée à plat */
-/* (bras sur la table) est aussi refusée. 2 g, 12 bits : 1024 = 1 g.   */
-/* ------------------------------------------------------------------ */
-typedef struct { int samples, gap_ms, zmin, zmax, still; } conf_t;
-static const conf_t CONF[2] = {
-    { 3, 220, 785, 1000, 150 },   /* basse : < 38° de l'horizontale, pas à plat (> 12°), immobile */
-    { 2, 250, 640, 2048, 260 },   /* moyenne : < 50°, presque immobile */
-};
-
-static int iabs(int v) { return v < 0 ? -v : v; }
-
-bool motion_wrist_confirm(int sens)
+bool motion_wrist_poll(int sens)
 {
-    if (sens >= 2 || !s_loaded) return true;
-    const conf_t *c = &CONF[sens < 0 ? 0 : sens];
-    struct bma4_accel a, prev = { 0 };
-    for (int i = 0; i < c->samples; i++) {
-        if (i) vTaskDelay(pdMS_TO_TICKS(c->gap_ms));
-        if (bma4_read_accel_xyz(&a, &s_dev) != BMA4_OK) return true;   /* doute : on allume */
-        int z = iabs(a.z);
-        int ok = z >= c->zmin && z <= c->zmax;
-        if (ok && i && (iabs(a.x - prev.x) > c->still || iabs(a.y - prev.y) > c->still ||
-                        iabs(a.z - prev.z) > c->still)) ok = 0;
-        if (!ok) {
-            ESP_LOGI(TAG, "geste refusé (x %d y %d z %d, échantillon %d)", a.x, a.y, a.z, i);
-            return false;
-        }
-        prev = a;
-    }
-    return true;
+    int16_t x, y, z;
+    if (!s_wrist || !motion_accel_read(&x, &y, &z)) return false;
+    bool up = wtilt_step(&s_tilt, sens, x, y, z, (uint32_t)(esp_timer_get_time() / 1000));
+    if (up) { s_raised++; ESP_LOGI(TAG, "wrist raised (x %d y %d z %d)", x, y, z); }
+    return up;
 }
 
 void motion_tick(void)

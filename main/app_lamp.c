@@ -35,7 +35,7 @@ static void create(lv_obj_t *scr)
 
 static void destroy(void) { s_scr = s_hint = NULL; }
 static void on_show(void) { display_set_brightness(255); }
-static void on_hide(void) { display_set_brightness(settings_get()->brightness); }
+static void on_hide(void) { display_set_brightness(display_level()); }
 
 const app_t app_lamp = {
     .name = "Lampe",

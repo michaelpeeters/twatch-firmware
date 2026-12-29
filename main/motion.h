@@ -2,9 +2,9 @@
  * motion.h — accéléromètre BMA423 : compteur de pas et « lever le poignet »
  * pour allumer l'écran, deux fonctions activables séparément (réglages).
  *
- * Les deux tournent dans le moteur de fonctions du capteur (microcode Bosch
- * chargé au démarrage) : l'ESP32 ne fait rien tant qu'on ne regarde pas les
- * pas, et le geste arrive par la ligne INT1 (GPIO39, source de réveil).
+ * Steps run inside the sensor (Bosch firmware loaded at boot). Raise to wake
+ * reads the acceleration 10 times a second with the screen off (5 at rest):
+ * the CPU cannot light-sleep anyway while Bluetooth is on.
  * Aucune des deux activée : capteur en suspend (~2,5 µA), comme avant.
  *
  * Pas : total du jour = base persistée + compteur du capteur ; à minuit
@@ -24,10 +24,12 @@
 
 esp_err_t motion_init(void);          /* power_init : suspend ou fonctions selon les réglages */
 void      motion_apply(void);         /* après un changement des réglages */
-bool      motion_on_irq(void);        /* EV_MOTION : true = geste « lever le poignet » */
-/* Après un geste : confirme d'après la position de la montre selon la
- * sensibilité (0 basse … 2 haute = geste Bosch seul). Bloque 0 à ~0,5 s. */
-bool      motion_wrist_confirm(int sens);
+/* Raise to wake (wrist_tilt.h), called with the screen off every
+ * motion_wrist_period_ms() (0 = switched off). True = wake the screen.
+ * sens: 0 low, 1 medium, 2 high. */
+uint32_t  motion_wrist_period_ms(void);
+bool      motion_wrist_poll(int sens);
+uint32_t  motion_wrist_count(void);   /* since boot, for the About screen */
 void      motion_tick(void);          /* périodique : minuit, sauvegarde */
 
 bool      motion_ok(void);            /* capteur et microcode prêts */
