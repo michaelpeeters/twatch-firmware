@@ -456,7 +456,7 @@ static void apply_face(void)
     if (f == FACE_LCARS) lv_obj_align(w_dnd, LV_ALIGN_TOP_LEFT, 64, 163);     /* over the star date */
     else if (f == FACE_EARTH) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -8, -8);
     else if (f == FACE_RETRO + RETRO_COMPUTER) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -16, -16);
-    else lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_MID, f >= FACE_RETRO ? 12 : 0, -6);
+    else lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_MID, f >= FACE_RETRO ? 12 : f == FACE_WORDS ? 10 : 0, -6);
     watch_update_steps();
     lv_obj_move_foreground(w_dnd);
     quiet_badge_update();
@@ -898,6 +898,7 @@ static void menu_bt_cb(lv_event_t *ev)
     bool on = lv_obj_has_state(m_sw_bt, LV_STATE_CHECKED);
     settings_get()->ble_enabled = on;
     settings_save();
+    if (on && settings_get()->dnd) { ui_set_quiet(false); return; }      /* Bluetooth on = no longer quiet */
     if (on) { ble_start(); toast(_("Bluetooth activé")); }
     else { ble_stop(); toast(_("Mode avion")); }
 }
@@ -2300,6 +2301,7 @@ static void quick_tile_cb(lv_event_t *ev)
     case Q_BT:
         st->ble_enabled = !ble_running();
         settings_save();
+        if (st->ble_enabled && st->dnd) { ui_set_quiet(false); break; }  /* Bluetooth on = no longer quiet */
         if (st->ble_enabled) { ble_start(); toast(_("Bluetooth activé")); }
         else { ble_stop(); toast(_("Mode avion")); }
         break;

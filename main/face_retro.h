@@ -2,7 +2,8 @@
  * face_retro.h — six faces for people who grew up around 1980: digital watch,
  * teletext page, clock radio, arcade game, flip clock, home computer.
  * One drawing callback and a few labels each; redrawn only when something
- * changes, no seconds and no animation.
+ * changes. Two small animations, only while the screen is on: the invaders
+ * march once a second, the computer's cursor blinks.
  */
 #pragma once
 #include <stdbool.h>

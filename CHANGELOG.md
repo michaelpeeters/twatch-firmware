@@ -6,6 +6,11 @@ All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
 - Six more faces, for people who grew up around 1980: LCD, Teletext, Radio, Arcade, Flip and Basic
   (`main/face_retro.c`). The six existing faces are unchanged.
+- LCD, Radio and Flip show 6:05, the other faces 06:05. Basic has slashed zeros and no accents on capitals.
+- Two small animations, only while the screen is on: the Arcade invaders march, the Basic cursor blinks.
+- Fixed: switching Bluetooth on during quiet mode now ends quiet mode. Before, Bluetooth used the battery
+  while alerts stayed hidden.
+- Fixed: two one-time alarms at the same time (watch and phone) no longer leave one to ring a day later.
 
 ## 0.33.1-v3.4 — 2026-12-29
 

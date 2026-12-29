@@ -39,6 +39,18 @@ static inline int64_t alarm_next(const alarm_t *a, int n, int64_t after, int *wh
     return best;
 }
 
+/* Alarm `which` rings: one-time alarms at that same time are done too, or the second
+ * one (say the watch's own next to the phone's) would ring a day later.
+ * True if something changed. */
+static inline bool alarm_done(alarm_t *a, int n, int which)
+{
+    bool changed = false;
+    uint8_t h = a[which].h, m = a[which].m;
+    for (int i = 0; i < n; i++)
+        if (a[i].on && !a[i].rep && a[i].h == h && a[i].m == m) { a[i].on = 0; a[i].rang = 1; changed = true; }
+    return changed;
+}
+
 /* Alarms from the phone: GB({"t":"alarm","d":[{"h":6,"m":30,"rep":0,"on":true},...]}).
  * Returns the number read, -1 if the line is something else. */
 static inline int alarm_parse(const char *s, size_t len, alarm_t *out, int max)

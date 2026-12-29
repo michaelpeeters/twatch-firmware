@@ -21,7 +21,7 @@ if [ -n "${RETRO:-}" ]; then
     conv font_seg_54 --bpp 4 --size 54 --font "$RETRO/DSEG7Classic-Bold.ttf" -r 0x30-0x3A
     conv font_seg_26 --bpp 4 --size 26 --font "$RETRO/DSEG7Classic-Bold.ttf" -r 0x30-0x39 --font "$RETRO/DSEG14Classic-Bold.ttf" -r 0x41-0x5A,0x7E
     conv font_pixel_16 --bpp 1 --size 16 --font "$RETRO/PressStart2P-Regular.ttf" -r 0x20-0x7E,0xC0-0xDE
-    conv font_pixel_40 --bpp 1 --size 40 --font "$RETRO/PressStart2P-Regular.ttf" -r 0x30-0x3A
+    conv font_pixel_40 --bpp 1 --size 40 --font "$RETRO/PressStart2P-Regular.ttf" -r 0x30-0x3A,0xD8
     conv font_ttx_24 --bpp 4 --size 24 --font "$RETRO/VT323-Regular.ttf" -r 0x20-0x7E,0xA0-0xFF
     conv font_ttx_110 --bpp 2 --size 110 --font "$RETRO/VT323-Regular.ttf" -r 0x30-0x3A
     conv font_flip_116 --bpp 4 --size 116 --font "$RETRO/BebasNeue-Regular.ttf" -r 0x30-0x39

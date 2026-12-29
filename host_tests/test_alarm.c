@@ -31,6 +31,10 @@ int main(void)
     alarm_t old[1] = { { 6, 5, 0, 0, 1 } }, f[2] = { { 6, 5, 0, 1, 0 }, { 6, 5, 31, 1, 0 } };
     alarm_merge(f, 2, old, 1);
     assert(!f[0].on && f[0].rang && f[1].on);
+    /* own and phone alarm at the same time: both one-time ones are done, a daily one stays */
+    alarm_t g[4] = { { 6, 30, 0, 1, 0 }, { 6, 30, 0, 1, 0 }, { 6, 30, 127, 1, 0 }, { 6, 35, 0, 1, 0 } };
+    assert(alarm_done(g, 4, 1) && !g[0].on && !g[1].on && g[0].rang && g[2].on && g[3].on);
+    assert(!alarm_done(g, 4, 2) && g[2].on);
 
     /* 2027: 28 March and 31 October; 2026: 29 March and 25 October */
     assert(eu_offset_min(at(2027, 3, 28, 0, 59)) == 60 && eu_offset_min(at(2027, 3, 28, 1, 0)) == 120);

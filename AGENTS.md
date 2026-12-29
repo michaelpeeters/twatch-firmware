@@ -62,7 +62,8 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 
 1. On a watch in use, never erase the flash and never write 0x9000 to 0xEFFF: pairing keys and settings are there.
 2. No unexpected sound, ever. Vibration only.
-3. Battery first. No animation on a face, no new periodic work with the screen off. The one exception is
+3. Battery first. No animation on a face, except the two small ones the owner asked for (`beat_cb` in `face_retro.c`:
+   at most 10,000 pixels a second, screen on only). No new periodic work with the screen off. The one exception is
    the raise to wake check (`wrist_tilt.h`, 5 to 10 times a second). Measure, do not guess; the method is in SPECS.
 4. Never switch off DCDC3 on the power chip: it feeds the processor.
 5. LVGL and the sensors belong to the app task. Other tasks and interrupts post an event (`app_events.h`).

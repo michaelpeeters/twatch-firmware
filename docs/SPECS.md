@@ -98,6 +98,9 @@ Tried on 2026-12-29, 5 rounds of 7 s each, mean on USB with a noise of about 0.3
 8.8. None of them saves anything measurable, so they stay as they were. (All a little higher than the table above
 because this test read the sensor bus more often.)
 
+Animations on two faces, screen on only, drawing time on the watch: Arcade 2.8 ms once a second, Basic 1.7 ms
+twice a second. Under 0.4 % of the processor time; the effect on the battery was not measured. A full redraw of a face takes about 25 ms.
+
 Quiet mode (Bluetooth and raise to wake off): 2.5 mA in the same kind of test, about a third of connected.
 
 To repeat the measurement: AXP202 register 0x33 bit 7 = 0 (charger off), 0x82 = 0xCC (USB current ADC on),

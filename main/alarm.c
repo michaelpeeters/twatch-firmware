@@ -170,7 +170,7 @@ uint32_t alarm_tick(void)
         ring();
     } else if (s_next && now >= s_next) {
         s_rung = s_next;
-        if (!s_a[s_which].rep) { s_a[s_which].on = 0; s_a[s_which].rang = 1; save(); }
+        if (alarm_done(s_a, s_n, s_which)) save();
         s_unanswered = 0;
         ring();
         plan();
