@@ -12,6 +12,7 @@ dependencies.lock
 host_tests/out/
 *.o
 *.bin
+!main/earth.bin
 *.elf
 *.map
 # Éditeurs

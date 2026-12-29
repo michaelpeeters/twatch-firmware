@@ -119,8 +119,32 @@ static void touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data)
     data->point.y = last_y;
 }
 
+#ifdef BOARD_TOUCH_RST
+static bool s_touch_hib;       /* touch chip in hibernate: only a reset wakes it */
+
+/* Screen off without double tap: nothing needs the touch chip. It leaves
+ * hibernate on a reset pulse and answers about 0.2 s after it. */
+static void touch_hibernate(bool on)
+{
+    if (on == s_touch_hib) return;
+    if (on) {
+        if (i2c_reg_write8(s_touch, 0xA5, 0x03) != ESP_OK) return;
+    } else {
+        gpio_set_level(BOARD_TOUCH_RST, 0);
+        vTaskDelay(pdMS_TO_TICKS(10) + 1);       /* Trst min 5 ms */
+        gpio_set_level(BOARD_TOUCH_RST, 1);
+    }
+    s_touch_hib = on;
+}
+#endif
+
 static void touch_power(bool active)
 {
+#ifdef BOARD_TOUCH_RST
+    if (active && s_touch_hib) { touch_hibernate(false); return; }   /* a reset starts in active mode */
+    if (!active && !settings_get()->tap_wake) { touch_hibernate(true); return; }
+    if (!active) i2c_reg_write8(s_touch, 0xA4, 0x00);   /* lost by a reset: INT low while touched */
+#endif
     /* 0xA5 : 0 = actif, 1 = monitor (scan lent, retour auto en actif) */
     i2c_reg_write8(s_touch, 0xA5, active ? 0x00 : 0x01);
 }

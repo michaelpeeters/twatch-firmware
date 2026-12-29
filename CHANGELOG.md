@@ -2,6 +2,15 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.1 — 2026-12-29 (this fork)
+
+- T-Watch 2020 V3 support, Android through Gadgetbridge instead of the iPhone.
+- Faces Trek, Earth and Words; Dutch; larger apps list and small text; steps to Gadgetbridge.
+- `main/profile.h`: one place for the fixed settings, applied once per revision.
+- Standby: the touch chip hibernates when double tap is off, and the backlight supply (LDO2)
+  is cut with the screen: 9.1 to 7.4 mA on USB, phone connected.
+- Documentation rewritten for the V3 and Android; the original README is in `docs/upstream/`.
+
 ## 0.33.1 — 2026-11-22
 
 - Mouse: pairing with an iPhone failed. In mouse mode the watch no longer distributes its

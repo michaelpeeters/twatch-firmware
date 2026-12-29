@@ -1,0 +1,100 @@
+# Specifications
+
+State: version `0.33.1-v3.1`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
+
+## Hardware (T-Watch 2020 V3)
+
+| Part | Chip | Connection |
+|---|---|---|
+| Processor | ESP32-D0WD rev 3, 2 cores, up to 240 MHz | |
+| Memory | 16 MB flash, 8 MB PSRAM (4 MB mapped) | |
+| Screen | ST7789, 240 x 240 | SPI: MOSI 19, SCLK 18, CS 5, DC 27; backlight PWM **15** (V1: 12) |
+| Touch | FT6336 | I2C1: SDA 23, SCL 32; INT 38; **reset 14** (V3 only) |
+| Power | AXP202 at 0x35 | I2C0: SDA 21, SCL 22; INT 35 |
+| Clock | PCF8563 at 0x51, keeps UTC | I2C0; INT 37 |
+| Motion | BMA423 at 0x19 | I2C0; INT1 39 |
+| Motor | on/off | GPIO 4 |
+| Infrared | LED, send only | GPIO 13 |
+| Audio | MAX98357 amplifier, PDM microphone | not used: amplifier supply off, microphone without clock |
+| Battery | 380 mAh nominal | learned by the gauge |
+
+Power rails on V3: DCDC3 = 3.3 V for everything (never switch off); LDO2 = backlight LED only;
+LDO4 = audio amplifier only; LDO3, DCDC2, EXTEN unused. This differs from V1.
+
+## Software
+
+ESP-IDF 5.5.6 (this exact version, older Bluetooth controllers lose the link), LVGL 9.2.2, NimBLE.
+Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_ANDROID`,
+`CONFIG_TW_APPS_ESSENTIAL`.
+
+| Flash offset | Content |
+|---|---|
+| 0x1000 / 0x8000 | bootloader / partition table |
+| 0x9000 (24 KB) | settings, **Bluetooth pairing keys**, battery gauge. Never write here when updating |
+| 0x10000 | which app slot starts |
+| 0x20000 / 0x320000 | app slots, 3 MB each (the app is about 2 MB) |
+| 0x620000 | crash dump |
+
+## Fixed settings: `main/profile.h`
+
+| Setting | Value | Note |
+|---|---|---|
+| Sound | off | the speaker never gets power |
+| Vibration | on | |
+| Notification lights the screen | on | |
+| Step counter | on | |
+| Raise to wake | on, medium sensitivity | also needs the watch facing up (within about 50 degrees) and nearly still |
+| Glance | 25 % for 4 s | applies to raise to wake |
+| Double tap to wake | off | lets the touch chip hibernate |
+| Screen timeout | 8 s | |
+| Face | Trek | |
+
+Applied once per `PROFILE_REV`; changes made on the watch are kept until that number goes up.
+Language, brightness and time zone are not part of it.
+
+## Phone protocol
+
+Bluetooth LE, static random address, name `Bangle.js T-Watch`, Nordic UART service
+(`6e400001-b5a3-f393-e0a9-e50e24dcca9e`). Pairing: LE Secure Connections with a 6-digit code; the
+service refuses unpaired phones. One phone at a time.
+
+Phone to watch, one line each: `setTime(...)` and `GB({...})`. Gadgetbridge sends Espruino code, not strict JSON;
+`main/gb_parse.c` reads it. Used: `notify`, `notify-`, `call`, `find`, `musicinfo`, `musicstate`, `audio`,
+`actfetch`. Everything else is ignored.
+
+Watch to phone, JSON lines: `ver`, `status` (battery), `act` (steps since the last report),
+`music`, `call`, `notify` (dismiss).
+
+Good to know:
+- Gadgetbridge sends title and play state only when they change, so the watch keeps them over a reconnect.
+- After a broken link Gadgetbridge waits 64 s or more; tapping the card reconnects at once.
+- Link when idle: about 225 ms interval, latency 4 (one contact per 1.1 s), requested 15 s after connecting.
+
+## Power
+
+Measured 2026-12-29, screen off, phone connected. The USB figures are the current taken from USB
+(5 V) with charging off, 6.4 s per step and 3 to 4 repeats. They are good for comparing options.
+Battery current is expected to be a little higher, since the battery voltage is lower.
+
+| Condition | Mean | Idle floor |
+|---|---|---|
+| Before: touch chip in monitor mode, LDO2 on | 9.1 mA | 5.3 mA |
+| Touch chip hibernating | 8.0 mA | 4.7 mA |
+| Same, and LDO2 off (**current firmware**) | 7.4 mA | 3.8 mA |
+| Bluetooth off (one reading) | 1.8 mA | |
+
+On battery, previous version, 1 h 55 min connected with about 3 min of screen: 18.9 mAh, 9.9 mA average.
+A battery run of the current version has **not been done yet**. Estimate: 38 h to 48 h.
+
+Why Bluetooth dominates: the ESP32 can only light-sleep with Bluetooth on if it has a separate
+32 kHz crystal. This board uses those pins for other things, so the main crystal keeps running.
+No setting changes that; only switching Bluetooth off does.
+
+To repeat the measurement: AXP202 register 0x33 bit 7 = 0 (charger off), 0x82 = 0xCC (USB current ADC on),
+read 0x5C/0x5D at 0.375 mA per step. Use the median or a trimmed mean, since radio peaks hide small changes.
+Set 0x33 bit 7 back to 1 afterwards.
+
+## Not verified yet
+
+Raise to wake and step accuracy on a wrist (the V3 sensor axes come from the LilyGo library), TV remote
+range, next/previous and volume, real incoming calls (simulated ones work).

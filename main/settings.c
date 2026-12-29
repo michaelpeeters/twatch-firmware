@@ -1,28 +1,60 @@
 #include "settings.h"
+#include "profile.h"
 #include "nvs.h"
 #include "esp_log.h"
 
 static const char *TAG = "settings";
 static settings_t s_set = {
     .brightness = 120,
-    .screen_timeout_s = 8,
-    .vibrate = true,
+    .screen_timeout_s = PROFILE_SCREEN_TMO_S,
+    .vibrate = PROFILE_VIBRATE,
+    .sound = PROFILE_SOUND,
+    .step_count = PROFILE_STEP_COUNT,
+    .wrist_wake = PROFILE_WRIST_WAKE,
     .ble_enabled = true,
     .tz_offset_min = 60,      /* Europe/Paris hiver, corrigé par le CTS */
-    .watchface = 1,           /* Digital */
-    .notif_wake = true,
-    .tap_wake = true,
+    .watchface = PROFILE_FACE,
+    .notif_wake = PROFILE_NOTIF_WAKE,
+    .tap_wake = PROFILE_TAP_WAKE,
     .lang = 1,                /* English */
-    .wrist_sens = 1,
-    .glance = true,
-    .glance_pct = 25,
-    .glance_s = 4,
+    .wrist_sens = PROFILE_WRIST_SENS,
+    .glance = PROFILE_GLANCE,
+    .glance_pct = PROFILE_GLANCE_PCT,
+    .glance_s = PROFILE_GLANCE_S,
 };
+
+/* new profile revision: its values replace the saved ones, once */
+static void profile_apply(void)
+{
+    nvs_handle_t h;
+    uint8_t rev = 0;
+    if (nvs_open("tw", NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_get_u8(h, "prof", &rev);
+    if (rev < PROFILE_REV) {
+        s_set.watchface = PROFILE_FACE;
+        s_set.sound = PROFILE_SOUND;
+        s_set.vibrate = PROFILE_VIBRATE;
+        s_set.notif_wake = PROFILE_NOTIF_WAKE;
+        s_set.step_count = PROFILE_STEP_COUNT;
+        s_set.wrist_wake = PROFILE_WRIST_WAKE;
+        s_set.wrist_sens = PROFILE_WRIST_SENS;
+        s_set.glance = PROFILE_GLANCE;
+        s_set.glance_pct = PROFILE_GLANCE_PCT;
+        s_set.glance_s = PROFILE_GLANCE_S;
+        s_set.screen_timeout_s = PROFILE_SCREEN_TMO_S;
+        s_set.tap_wake = PROFILE_TAP_WAKE;
+        settings_save();
+        nvs_set_u8(h, "prof", PROFILE_REV);
+        nvs_commit(h);
+        ESP_LOGI(TAG, "profile rev %d applied (was %d)", PROFILE_REV, rev);
+    }
+    nvs_close(h);
+}
 
 void settings_load(void)
 {
     nvs_handle_t h;
-    if (nvs_open("tw", NVS_READONLY, &h) != ESP_OK) return;
+    if (nvs_open("tw", NVS_READONLY, &h) != ESP_OK) { profile_apply(); return; }
     uint8_t u8; int16_t i16;
     if (nvs_get_u8(h, "bright", &u8) == ESP_OK) s_set.brightness = u8 < 10 ? 10 : u8;
     if (nvs_get_u8(h, "tmo", &u8) == ESP_OK && u8 >= 5 && u8 <= 60) s_set.screen_timeout_s = u8;
@@ -42,6 +74,7 @@ void settings_load(void)
     if (nvs_get_u8(h, "gpct", &u8) == ESP_OK && u8 >= 5 && u8 <= 100) s_set.glance_pct = u8;
     if (nvs_get_u8(h, "gdur", &u8) == ESP_OK && u8 >= 2 && u8 <= 15) s_set.glance_s = u8;
     nvs_close(h);
+    profile_apply();
     ESP_LOGI(TAG, "lum=%u veille=%us vib=%d bt=%d tz=%+d min", s_set.brightness,
              s_set.screen_timeout_s, s_set.vibrate, s_set.ble_enabled, s_set.tz_offset_min);
 }

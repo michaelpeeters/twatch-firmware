@@ -330,8 +330,17 @@ static void backlight_init(void)
 
 void power_backlight(uint8_t level)
 {
+#if CONFIG_TW_BOARD_V3
+    /* V3: LDO2 feeds the backlight LED only (the panel logic is on 3V3). Left on
+     * with the LED dark it costs about 0.9 mA (measured), so it follows the level. */
+    static bool rail;                    /* off after axp_init */
+    if (level && !rail) rail = axp_set_outputs(AXP_OUT_LDO2, true) == ESP_OK;
+#endif
     ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, level);
     ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+#if CONFIG_TW_BOARD_V3
+    if (!level && rail) rail = axp_set_outputs(AXP_OUT_LDO2, false) != ESP_OK;
+#endif
 }
 
 /* ------------------------------------------------------------------ */

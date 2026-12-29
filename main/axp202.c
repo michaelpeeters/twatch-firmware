@@ -70,8 +70,10 @@ esp_err_t axp_init(void)
     i2c_reg_write8(s_dev, REG_DCDC3_VOL, 0x68);            /* 0.7 V + 104 x 25 mV = 3.3 V */
     i2c_reg_update8(s_dev, REG_CHARGE1, 0x60, 0x40);       /* charge target 4.2 V */
     i2c_reg_update8(s_dev, REG_IPS_SET, 0x03, 0x03);       /* no VBUS current limit (LilyGo V3 setup) */
-    axp_set_outputs(AXP_OUT_DCDC3 | AXP_OUT_LDO2, true);
-    axp_set_outputs(AXP_OUT_LDO3 | AXP_OUT_LDO4 | AXP_OUT_DCDC2 | AXP_OUT_EXTEN, false);
+    i2c_reg_update8(s_dev, REG_CHARGE1, 0x80, 0x80);       /* charger enabled */
+    axp_set_outputs(AXP_OUT_DCDC3, true);
+    /* LDO2 (backlight LED) is switched by power_backlight() */
+    axp_set_outputs(AXP_OUT_LDO2 | AXP_OUT_LDO3 | AXP_OUT_LDO4 | AXP_OUT_DCDC2 | AXP_OUT_EXTEN, false);
     axp_amp_set(AXP_AMP_START);
 #else
     axp_set_outputs(AXP_OUT_DCDC3 | AXP_OUT_LDO2 | AXP_OUT_LDO4, true);

@@ -9,10 +9,10 @@ pratiques.
 
 Priorités, dans l'ordre : **stabilité**, **autonomie**, **finition**.
 
-![cadrans](docs/img/faces-fr.png)
-![écrans](docs/img/screens-fr.png)
-![apps radio](docs/img/radio-fr.png)
-![mouvement](docs/img/motion-fr.png)
+![cadrans](../img/faces-fr.png)
+![écrans](../img/screens-fr.png)
+![apps radio](../img/radio-fr.png)
+![mouvement](../img/motion-fr.png)
 
 *(rendus PC de l'interface réelle avec des données factices)*
 
@@ -44,12 +44,12 @@ Priorités, dans l'ordre : **stabilité**, **autonomie**, **finition**.
   ±10 MHz, marqueur, maintien de crête), **WebRX** (écoute de tes récepteurs OpenWebRX /
   OpenWebRX+ par le Wi-Fi, `https` compris, sur le haut-parleur de la montre : jusqu'à 4
   serveurs, profils, signets, modes du serveur, squelch, tonalité en 5 paliers, S-mètre et
-  mini-waterfall ; continue écran éteint — voir le [guide WebRX](docs/fr/webrx.md)), **Tone** (tonalité
+  mini-waterfall ; continue écran éteint — voir le [guide WebRX](../fr/webrx.md)), **Tone** (tonalité
   d'ouverture de relais sur le haut-parleur, 1750 Hz par défaut, réglable de 100 à 4000 Hz avec
   préréglages : maintenir pour émettre, 1 s au moins), **Radio** (webradios par le Wi-Fi sur le
   haut-parleur : MP3 et AAC/HE-AAC, `https`, listes .m3u/.pls, titres en cours, jusqu'à 12
   stations, volume et tonalité en 5 paliers ; continue écran éteint à 80 MHz et puissance Wi-Fi
-  réduite — voir le [guide Radio](docs/fr/radio.md)),
+  réduite — voir le [guide Radio](../fr/radio.md)),
   *Porteuse* (signal HF de test en carré, 5 à 125 MHz,
   issu de la PLL audio de l'ESP32) et *TV off* (éteint la plupart des téléviseurs par la LED
   infrarouge, codes Europe/USA). Une app ouverte garde la main : l'écran s'éteint dessus et
@@ -68,24 +68,24 @@ Priorités, dans l'ordre : **stabilité**, **autonomie**, **finition**.
   soigner, éteindre la lumière la nuit. Il grandit (bébé, jeune, adulte) et sa forme adulte
   dépend des soins : lièvre (bien soigné et tu marches beaucoup — 1000 pas rapportent un
   trèfle), cheval, ou bouc ronchon. Ciel qui suit l'heure, petits airs 8 bits, rien ne tourne en
-  fond (sa vie est calculée à l'ouverture) — voir le [guide Púca](docs/fr/puca.md).
+  fond (sa vie est calculée à l'ouverture) — voir le [guide Púca](../fr/puca.md).
 - **Démo « Tír na nÓg »**, une intro façon démoscène de 2 minutes entièrement calculée par la
   montre : titre en particules, tunnel texturé, rotozoom, tore ombré, nuée de points qui change
   de forme, métaballes, feu, survol d'une Irlande inventée à chaque lancement (prés et haies,
   rivières, fermes, ombres portées), nœud celtique en 3D — sur une musique chiptune
-  synthétisée en direct — voir le [guide Démo](docs/fr/demo.md).
+  synthétisée en direct — voir le [guide Démo](../fr/demo.md).
 - **Envol**, un jeu de vol au-dessus de ce paysage : on pilote au poignet pour traverser des
   anneaux d'or contre la montre, combos, turbo, crash, record — voir le
-  [guide Envol](docs/fr/flight.md).
+  [guide Envol](../fr/flight.md).
 - **Télécommande**, plusieurs télécommandes infrarouges (TV, lampe…) décrites en JSON et
   modifiables depuis le téléphone : NEC, Samsung, RC5, RC6, Sony ; modèles fournis (lampe
   solaire, TV Philips, Samsung, LG et Sony, télécommande chinoise « Car MP3 ») ; répétition
   tant qu'on garde le doigt ; et comme la montre n'a pas de récepteur IR, elle trouve elle-même
   les codes inconnus (codes probables, ou balayage + « ça a réagi ! » + recherche par moitiés)
-  — voir le [guide Télécommande](docs/fr/remote.md).
+  — voir le [guide Télécommande](../fr/remote.md).
 - **Souris** : la montre devient pavé tactile, télécommande de présentation et télécommande
   multimédia Bluetooth pour un ordinateur (HID, sans pilote), puis revient à l'iPhone en
-  sortant — voir le [guide Souris](docs/fr/mouse.md).
+  sortant — voir le [guide Souris](../fr/mouse.md).
 - **Les notifications ne font jamais quitter une app ou un menu** : elles glissent en
   bannière par-dessus (toucher pour lire, glisser vers le haut pour fermer) ; sur le cadran,
   elles s'ouvrent en plein écran comme avant.
@@ -174,7 +174,7 @@ abandon après 5 minutes sans envoi.
 firmware précédent (après confirmation et vérification complète de l'image). Réglages et
 appairage sont conservés.
 
-Pour aller plus loin : [compiler, flasher, tester](docs/fr/building.md).
+Pour aller plus loin : [compiler, flasher, tester](../fr/building.md).
 
 ---
 
@@ -182,37 +182,37 @@ Pour aller plus loin : [compiler, flasher, tester](docs/fr/building.md).
 
 | | Français | English |
 |---|---|---|
-| Compiler, flasher, tester | [docs/fr/building.md](docs/fr/building.md) | [docs/en/building.md](docs/en/building.md) |
-| Architecture, énergie, jauge | [docs/fr/architecture.md](docs/fr/architecture.md) | [docs/en/architecture.md](docs/en/architecture.md) |
-| Notes matérielles (broches, alimentations, pièges) | [docs/fr/hardware.md](docs/fr/hardware.md) | [docs/en/hardware.md](docs/en/hardware.md) |
-| WebRX (client OpenWebRX) : réglages et utilisation | [docs/fr/webrx.md](docs/fr/webrx.md) | [docs/en/webrx.md](docs/en/webrx.md) |
-| Radio (webradios) : réglages et utilisation | [docs/fr/radio.md](docs/fr/radio.md) | [docs/en/radio.md](docs/en/radio.md) |
-| Púca (animal virtuel) : sa vie, comment s'en occuper | [docs/fr/puca.md](docs/fr/puca.md) | [docs/en/puca.md](docs/en/puca.md) |
-| Démo « Tír na nÓg » : scènes, commandes, comment c'est fait | [docs/fr/demo.md](docs/fr/demo.md) | [docs/en/demo.md](docs/en/demo.md) |
-| Envol (jeu de vol) : commandes et règles | [docs/fr/flight.md](docs/fr/flight.md) | [docs/en/flight.md](docs/en/flight.md) |
-| Télécommande : télécommandes infrarouges, recherche des codes, format JSON | [docs/fr/remote.md](docs/fr/remote.md) | [docs/en/remote.md](docs/en/remote.md) |
-| Souris : pavé tactile, diapos et multimédia en Bluetooth | [docs/fr/mouse.md](docs/fr/mouse.md) | [docs/en/mouse.md](docs/en/mouse.md) |
-| Écrire une app, traduire | [docs/fr/apps-and-i18n.md](docs/fr/apps-and-i18n.md) | [docs/en/apps-and-i18n.md](docs/en/apps-and-i18n.md) |
-| Historique | | [CHANGELOG.md](CHANGELOG.md) |
-| Contribuer | [CONTRIBUTING.md](CONTRIBUTING.md) | |
+| Compiler, flasher, tester | [docs/fr/building.md](../fr/building.md) | [docs/en/building.md](../en/building.md) |
+| Architecture, énergie, jauge | [docs/fr/architecture.md](../fr/architecture.md) | [docs/en/architecture.md](../en/architecture.md) |
+| Notes matérielles (broches, alimentations, pièges) | [docs/fr/hardware.md](../fr/hardware.md) | [docs/en/hardware.md](../en/hardware.md) |
+| WebRX (client OpenWebRX) : réglages et utilisation | [docs/fr/webrx.md](../fr/webrx.md) | [docs/en/webrx.md](../en/webrx.md) |
+| Radio (webradios) : réglages et utilisation | [docs/fr/radio.md](../fr/radio.md) | [docs/en/radio.md](../en/radio.md) |
+| Púca (animal virtuel) : sa vie, comment s'en occuper | [docs/fr/puca.md](../fr/puca.md) | [docs/en/puca.md](../en/puca.md) |
+| Démo « Tír na nÓg » : scènes, commandes, comment c'est fait | [docs/fr/demo.md](../fr/demo.md) | [docs/en/demo.md](../en/demo.md) |
+| Envol (jeu de vol) : commandes et règles | [docs/fr/flight.md](../fr/flight.md) | [docs/en/flight.md](../en/flight.md) |
+| Télécommande : télécommandes infrarouges, recherche des codes, format JSON | [docs/fr/remote.md](../fr/remote.md) | [docs/en/remote.md](../en/remote.md) |
+| Souris : pavé tactile, diapos et multimédia en Bluetooth | [docs/fr/mouse.md](../fr/mouse.md) | [docs/en/mouse.md](../en/mouse.md) |
+| Écrire une app, traduire | [docs/fr/apps-and-i18n.md](../fr/apps-and-i18n.md) | [docs/en/apps-and-i18n.md](../en/apps-and-i18n.md) |
+| Historique | | [CHANGELOG.md](../../CHANGELOG.md) |
+| Contribuer | [CONTRIBUTING.md](../../CONTRIBUTING.md) | |
 
 ---
 
 ## Licence
 
-Code source du firmware : **MIT** (voir [LICENSE](LICENSE)).
+Code source du firmware : **MIT** (voir [LICENSE](../../LICENSE)).
 
-Exception : [`components/tvbgone/`](components/tvbgone/) (base de codes infrarouges et
+Exception : [`components/tvbgone/`](../../components/tvbgone/) (base de codes infrarouges et
 émetteur, utilisés par l'app *TV off*) reste sous **CC BY-SA 4.0**, la licence de ses
 auteurs. Les binaires qui l'incluent contiennent donc du contenu CC BY-SA 4.0 ; compiler avec
 `TW_NO_TVOFF=1` pour l'exclure complètement.
 
-Les décodeurs MP3 et AAC Helix de [`components/helix_mp3/`](components/helix_mp3/) et
-[`components/helix_aac/`](components/helix_aac/) (utilisés par l'app *Radio*) restent sous
+Les décodeurs MP3 et AAC Helix de [`components/helix_mp3/`](../../components/helix_mp3/) et
+[`components/helix_aac/`](../../components/helix_aac/) (utilisés par l'app *Radio*) restent sous
 licence RealNetworks **RPSL** / **RCSL** ; leurs sources sont fournies telles quelles dans ce
 dépôt.
 
-Composants tiers et leurs licences : [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Composants tiers et leurs licences : [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
 
 ## Crédits
 
@@ -228,7 +228,7 @@ Composants tiers et leurs licences : [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICE
   [composant ESP-IDF](https://github.com/pedrominatel/esp-components/tree/main/tv-b-gone) de
   Pedro Minatel.
 - Pilote BMA423 et microcode du moteur de fonctions (Bosch Sensortec, BSD-3-Clause), dans
-  [`components/bma423/`](components/bma423/).
+  [`components/bma423/`](../../components/bma423/).
 - Décodeurs MP3 et AAC en virgule fixe Helix (RealNetworks, projet Helix DNA), dans la
   version de [ESP8266Audio](https://github.com/earlephilhower/ESP8266Audio) (Earle F. Philhower III).
 - Spécifications publiques d'Apple : *ANCS*, *AMS*, *Accessory Design Guidelines*.
@@ -243,6 +243,6 @@ des marques de leurs propriétaires respectifs. Elles ne sont citées que pour i
 compatibilité et l'origine ; ce projet est indépendant et n'est ni affilié, ni approuvé, ni
 parrainé par aucun d'eux. Ce n'est pas un accessoire MFi (« Made for iPhone »).
 
-Le logiciel est fourni « tel quel », sans garantie (voir [LICENSE](LICENSE)). Flasher un
+Le logiciel est fourni « tel quel », sans garantie (voir [LICENSE](../../LICENSE)). Flasher un
 firmware et manipuler des batteries lithium se fait à vos risques. Utilisez *TV off* avec
 savoir-vivre.

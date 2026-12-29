@@ -892,7 +892,7 @@ static void menu_bt_cb(lv_event_t *ev)
 /* Faces dans l'ordre du sélecteur → valeur settings.watchface */
 #define FACE_N 6
 static const uint8_t FACE_ORDER[FACE_N] = { FACE_CLASSIC, FACE_PUB, FACE_DIGITAL, FACE_EARTH, FACE_WORDS, FACE_LCARS };
-static const char *const FACE_NAMES[FACE_N] = { N_("Rétro"), N_("Pub"), N_("Digital"), N_("Terre"), N_("Mots"), "LCARS" };
+static const char *const FACE_NAMES[FACE_N] = { N_("Rétro"), N_("Pub"), N_("Digital"), N_("Terre"), N_("Mots"), "Trek" };
 
 static void menu_tmo_cb(lv_event_t *ev)
 {
