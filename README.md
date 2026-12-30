@@ -4,7 +4,7 @@
 [![release](https://img.shields.io/github/v/release/michaelpeeters/twatch-firmware)](https://github.com/michaelpeeters/twatch-firmware/releases/latest)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-A calm, everyday firmware for the **LilyGo T-Watch 2020 V3**. It works with
+A calm, everyday firmware for the **[LilyGo T-Watch 2020 V3](https://lilygo.cc/en-us/products/t-watch-2020-v3)**. It works with
 **[Gadgetbridge](https://gadgetbridge.org)** on Android: notifications, calls, music and podcast
 control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 
@@ -157,9 +157,20 @@ The watch calls itself "Bangle.js" because that is a watch Gadgetbridge knows ho
 
 ## Battery
 
-It depends mostly on the battery's age. The watch uses about 10.5 mA in normal wear. That is **about a day and a half**
-on a battery that still holds its 380 mAh (calculated), but the one watch measured has a worn battery of about 155 mAh and
-was nearly empty after **14 hours**. The watch learns the real capacity the first time it runs from 100 % to nearly empty;
+It depends mostly on the battery's age. Measured on one watch, connected to the phone:
+
+| Power use (v3.5) | |
+|---|---|
+| Average in normal wear (14 hours, screen on for 45 minutes) | **10.5 mA** |
+| Screen off, phone connected | 9.5 mA |
+| Quiet mode (Bluetooth off; measured on USB) | 2.5 mA |
+
+| How long it lasts | |
+|---|---|
+| The measured watch: a worn battery, about 155 of 380 mAh left | nearly empty after **14 hours** |
+| A battery that still holds its 380 mAh | about a **day and a half** (calculated) |
+
+The watch learns the real capacity the first time it runs from 100 % to nearly empty;
 until then the percentage is too high on a worn battery. Most of the standby current is Bluetooth, a
 limit of this chip on this board. What helps: quiet mode at night (about a third of the normal standby
 current), fewer notifications that light the screen, lower brightness. The choice of face makes no real difference. Figures: [docs/SPECS.md](docs/SPECS.md#power).
@@ -185,6 +196,20 @@ current), fewer notifications that light the screen, lower brightness. The choic
 - [CONTRIBUTING.md](CONTRIBUTING.md): reporting a problem, sending a change
 - [AGENTS.md](AGENTS.md): guide for any AI assistant, and for people who want to change things
 - [docs/en/](docs/en/): the original project's building and architecture guides
+
+## Credits
+
+- **[armSeb/twatch-idf](https://github.com/armSeb/twatch-idf)**: the firmware this one is built on
+- **[Gadgetbridge](https://gadgetbridge.org)** ([source](https://codeberg.org/Freeyourgadget/Gadgetbridge)): the phone side; the watch speaks
+  its [Bangle.js](https://banglejs.com) language
+- **[LilyGo](https://lilygo.cc/en-us/products/t-watch-2020-v3)**: the watch; pins and [V3 details](https://github.com/Xinyuan-LilyGO/TTGO_TWatch_Library/blob/master/docs/watch_2020_v3.md)
+  from its [TTGO_TWatch_Library](https://github.com/Xinyuan-LilyGO/TTGO_TWatch_Library)
+- **[esp32-s3-smartwatch](https://github.com/bartek666666/esp32-s3-smartwatch)**: the parser for Gadgetbridge messages
+- **[ESP-IDF](https://github.com/espressif/esp-idf)**, **[LVGL](https://lvgl.io)** and **[NimBLE](https://github.com/apache/mynewt-nimble)**: system, screen and Bluetooth
+- [TV-B-Gone](https://www.adafruit.com/product/73) (TV off), [Noto Emoji](https://github.com/googlefonts/noto-emoji) (smileys),
+  [DSEG](https://github.com/keshikan/DSEG) (LCD digits), NASA Blue and Black Marble (Earth)
+
+The full list with licences is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This project is independent: none of them made or approved it.
 
 ## Licence
 
