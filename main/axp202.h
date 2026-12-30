@@ -58,3 +58,8 @@ float     axp_coulomb_used_mah(void);
 /* compteurs bruts monotones (charge entrée / sortie) — ne pas remettre à zéro : la jauge en dépend */
 esp_err_t axp_coulomb_raw(uint32_t *chg, uint32_t *dchg);
 float     axp_coulomb_mah_per_count(void);
+
+void axp_set_vdd(int mv);                       /* 3000 to 3300; see display.c */
+/* only with CONFIG_TW_REMOTE_TEST */
+void axp_test_meter(bool on);
+int  axp_test_usb_ua(void);

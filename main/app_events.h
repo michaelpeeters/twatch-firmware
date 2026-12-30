@@ -21,6 +21,7 @@ typedef enum {
     EV_TOUCH_INT,       /* écran éteint : ligne INT du FT6336 basse (toucher) */
     EV_MEDIA,           /* lecture en cours (AMS) modifiée : media_get()     */
     EV_OTA,             /* a = code OTA_EV_* (progression, fin, erreur)      */
+    EV_PLACE,           /* a = lat10 << 16 | lon10 & 0xFFFF, INT32_MIN = no answer */
     EV_APP,             /* a = (index app << 16) | code (app_post_event)     */
     EV_TEST,            /* command over USB (remote_test.c), test build only  */
     EV_COUNT,

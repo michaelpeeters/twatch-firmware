@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include "fonts/fonts.h"
 #include "i18n.h"
+#include "settings.h"
 #include "esp_heap_caps.h"
 
 #define W    240
@@ -22,8 +23,6 @@
 #define R    150.0f
 #define LAT0 19.6f
 #define LON0 8.0f
-#define HOME_LAT 50.85f            /* small dot: Brussels */
-#define HOME_LON 4.35f
 #define RAD  0.017453293f
 #define GLOW 13.0f                 /* atmosphere, pixels outside the disc */
 #define LIGHT_PERIOD_S 120
@@ -107,10 +106,14 @@ static void light_up(time_t utc)
         uint16_t *p = s_px + STARS[i][1] * W + STARS[i][0];
         if (!*p) *p = pack(STARS[i][2] / 31.0f, STARS[i][2] / 31.0f, STARS[i][2] / 28.0f);
     }
-    float dl = (HOME_LON - LON0) * RAD, la = HOME_LAT * RAD, p = LAT0 * RAD;
+    double lat, lon;                    /* small dot: where you are */
+    settings_place(&lat, &lon);
+    float dl = ((float)lon - LON0) * RAD, la = (float)lat * RAD, p = LAT0 * RAD;
     int hx = (int)(CX + R * cosf(la) * sinf(dl)), hy = (int)(CY - R * (sinf(la) * cosf(p) - cosf(la) * cosf(dl) * sinf(p)));
-    for (int j = -2; j <= 2; j++)
+    bool front = sinf(la) * sinf(p) + cosf(la) * cosf(p) * cosf(dl) > .05f;       /* not behind the globe */
+    for (int j = -2; front && j <= 2; j++)
         for (int i = -2; i <= 2; i++) {
+            if (hx + i < 0 || hx + i >= W || hy + j < 0 || hy + j >= H) continue;
             int d = i * i + j * j;
             if (d <= 1) s_px[(hy + j) * W + hx + i] = pack(1, .35f, .25f);
             else if (d <= 4) s_px[(hy + j) * W + hx + i] = pack(1, 1, 1);

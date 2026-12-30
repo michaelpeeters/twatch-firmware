@@ -22,7 +22,7 @@ The watch's own fixed settings are in [`main/profile.h`](../main/profile.h).
 | Device card › Activity info on device card | Sleep | Off | not measured |
 | Activity info › Charts tabs | Sleep, HRV Status, Heart Rate, Speed zones, Live activity | Untick | not measured |
 | Calendar | Calendar sync | Off | not shown by the watch |
-| Location | Use phone GPS | Off | not used, costs phone battery |
+| Location | Use phone GPS data | On | only for *Settings › Display › Location* on the watch: the phone looks once per tap, not by itself. Off if you do not use that |
 
 ## Alarms
 
@@ -37,5 +37,5 @@ connected. The watch's own *Alarm* app has one more alarm, which Gadgetbridge do
 
 ## Not supported by the watch
 
-Calendar, weather, replies, finding the phone from the watch, heart rate, sleep, GPS. Their buttons may exist in
+Calendar, weather, replies, finding the phone from the watch, heart rate, sleep, GPS tracks. Their buttons may exist in
 Gadgetbridge but do nothing. *Find lost device* does work: it alerts on the watch.

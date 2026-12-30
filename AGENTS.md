@@ -91,20 +91,22 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | To change | File |
 |---|---|
 | Fixed settings (the owner's taste; change them for yourself) | `main/profile.h`, then raise `PROFILE_REV` |
-| Location for sunrise and the dot on the Earth face | `main/daylight.h`, `main/face_earth.c` (`HOME_LAT`, `HOME_LON`) |
+| Location for sunrise, the Sky and Earth faces | `place_now()` in `main/daylight.h`, always through `settings_place()`: the place from the phone, else Brussels shifted with the time zone. Asked only by hand (`gb_place_ask()` in `gadgetbridge.c`), rounded to 0.1 degree, never logged on the watch |
+| Sun, moon and planets | `main/sky_calc.h`; drawn in `face_scene.c` (Sky, Planets, Nixie), which paints a full picture in 0.1 to 0.4 s, so only when something changed |
+| Supply voltage | `axp_set_vdd()` in `main/axp202.c`: 3.0 V with the screen off, 3.3 V with it on and during an update. Not lower: the flash needs 2.7 V and the radio peaks pull it down |
 | Phone messages | `main/gadgetbridge.c`; parsing in `gb_parse.c`, `gb_notif.c`; steps in `gb_steps.h` |
 | A watch face | `main/face_*.c`; copy `face_console.c` and follow *Add a face* |
 | Apps | `main/app_*.c`, `main/apps.c`; see `docs/en/apps-and-i18n.md` |
 | Menus and screens | `main/ui.c`; building blocks in `ui_kit.h` |
 | Power rails, sleep, backlight | `main/axp202.c`, `power.c`, `display.c` |
 | Alarms, summer time | `main/alarm_calc.h` (arithmetic), `alarm.c` (ringing), `app_alarm.c` (screens) |
-| Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd`. By hand only, never automatic (owner's choice). Quiet always means Bluetooth off: whatever switches Bluetooth on by hand must end it |
+| Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd`. By hand only (owner's choice); only power saving at a low battery starts it by itself. Quiet always means Bluetooth off: whatever switches Bluetooth on by hand must end it |
 | Raise to wake, steps | `main/wrist_tilt.h` (detection and sensitivity), `motion.c` |
 | Smileys | `main/emoji_text.c` (text to character), `emoji_font.c` (drawing), `emoji_data.c` (made by `tools/gen_emoji.py`) |
 | Update by phone, and the page to store the Wi-Fi | `main/ota.c`; the web page is in the source as strings, so run its script once after a change. Android opens it as a sign-in page (`probe_android`); that window cannot choose files |
 | Update from GitHub | `main/ota_online.c` (task: network, version, download), `gh_release.h` (names and comparison), `wifi_sta.c` (network), buttons in `ui.c` (`gh_...`). It depends on the tag `t-watch-<version>` and the file name `twatch2020v3-<x.y>-update.bin`: do not change either, or older watches find nothing. The iPhone build looks for `…-iphone-update.bin` |
 | Commands of the test build | `main/remote_test.c`, `tools/watchctl.py`; the suite is `tools/watch_test.py`. Add a check there with a new screen, face or app |
-| Power saving | `main/saver.h` (when to ask), `ui_on_power()` in `ui.c`. It is quiet mode with the setting `saver`: the charger ends it. Always ask, never start it by itself (owner's choice) |
+| Power saving | `main/saver.h` (when it starts), `ui_on_power()` in `ui.c`. It is quiet mode with the setting `saver`: the charger ends it. It starts by itself at 15 %, once per discharge, and always shows a message with *Cancel* (owner's choice) |
 | Automatic brightness | `main/daylight.h`, `display_level()` in `display.c` |
 | Pins | `main/board.h` |
 | Texts | French is the key: `_("...")`. English in `main/i18n.c`, Dutch in `main/i18n_nl.c`; `host_tests/check_i18n.py` checks both |

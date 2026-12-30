@@ -163,6 +163,9 @@ static void handle_event(const app_event_t *ev)
     case EV_MEDIA:
         ui_on_media();
         break;
+    case EV_PLACE:
+        ui_on_place(ev->a);
+        break;
     case EV_OTA:
         if (ev->a == OTA_EV_TIMEOUT) { ota_cancel(); break; }
         screen_wake();                    /* garder l'écran sur la progression */
@@ -217,7 +220,7 @@ static void app_task(void *arg)
         if (display_is_on()) {
             display_perf_tick();
             uint32_t next = lv_timer_handler();
-            if (display_glance_take_touch()) display_glance_end();   /* toucher en coup d'œil */
+            if (display_glance_touched()) display_glance_end();   /* toucher en coup d'œil */
             static int64_t s_last_hchk;
             int64_t tn = esp_timer_get_time();
             if (tn - s_last_hchk > 2000000) { s_last_hchk = tn; crashlog_heap_check('t'); }

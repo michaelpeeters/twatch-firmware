@@ -1,5 +1,7 @@
 #include "display.h"
 #include "board.h"
+#include "axp202.h"
+#include "ota.h"
 #include "power.h"
 #include "i2c_bus.h"
 #include "settings.h"
@@ -27,8 +29,6 @@ static i2c_master_dev_handle_t s_touch;
 static bool s_on;
 static bool s_turbo;
 static bool s_glance;          /* allumé en coup d'œil */
-static bool s_glance_touch;    /* toucher reçu en coup d'œil, pas encore traité */
-static bool s_swallow;         /* doigt posé pendant le coup d'œil : ignoré jusqu'au relâcher */     /* verrou CPU_FREQ_MAX tenu */
 
 /* Écran allumé sans interaction ni animation depuis TURBO_IDLE_MS : le CPU
  * redescend à POWER_CPU_MIN_MHZ (l'aiguille des secondes se dessine très bien
@@ -110,12 +110,6 @@ static void touch_read_cb(lv_indev_t *indev, lv_indev_data_t *data)
                 data->state = LV_INDEV_STATE_PRESSED;
             }
         }
-    }
-    /* coup d'œil : le toucher réveille, il n'agit pas sur l'interface */
-    if (data->state == LV_INDEV_STATE_PRESSED && s_glance) { s_glance_touch = true; s_swallow = true; }
-    if (s_swallow) {
-        if (data->state == LV_INDEV_STATE_RELEASED) s_swallow = false;
-        data->state = LV_INDEV_STATE_RELEASED;
     }
     data->point.x = last_x;
     data->point.y = last_y;
@@ -341,11 +335,12 @@ void display_set_glance(uint8_t level) { set_on(true, true, level); }
 
 bool display_is_glance(void) { return s_on && s_glance; }
 
-bool display_glance_take_touch(void)
+bool display_glance_touched(void)
 {
-    bool t = s_glance_touch;
-    s_glance_touch = false;
-    return t;
+    if (!display_is_glance()) return false;
+    for (lv_indev_t *i = lv_indev_get_next(NULL); i; i = lv_indev_get_next(i))
+        if (lv_indev_get_state(i) == LV_INDEV_STATE_PRESSED) return true;
+    return false;
 }
 
 void display_glance_end(void)
@@ -362,12 +357,12 @@ static void set_on(bool on, bool glance, uint8_t level)
     if (on == s_on) return;
     power_screen_segment(on);
     if (on) {
+        axp_set_vdd(3300);
         tap_arm(false);
         s_tap.on = false;
         s_tap_phantom = 0;
         power_hold_nosleep(true);                /* LEDC sur REF_TICK : pas de light sleep écran allumé */
         s_glance = glance;
-        s_glance_touch = s_swallow = false;
         if (!glance) {
             power_hold_active(true);             /* CPU max pour le premier rendu */
             s_turbo = true;
@@ -390,10 +385,11 @@ static void set_on(bool on, bool glance, uint8_t level)
         lv_indev_enable(s_indev, false);
         touch_power(false);
         s_on = false;
-        s_glance = s_glance_touch = s_swallow = false;
+        s_glance = false;
         if (settings_get()->tap_wake) tap_arm(true);
         if (s_turbo) { power_hold_active(false); s_turbo = false; }
         power_hold_nosleep(false);
+        if (!ota_active()) axp_set_vdd(3000);    /* measured: 6 % less with Bluetooth on */
     }
 }
 
@@ -403,7 +399,9 @@ uint8_t display_level(void)
 {
     const settings_t *st = settings_get();
     if (!st->bright_auto || !wclock_time_valid()) return st->brightness;
-    return (uint8_t)daylight_level(st->brightness, daylight_now(time(NULL), DAYLIGHT_LAT, DAYLIGHT_LON));
+    double lat, lon;
+    settings_place(&lat, &lon);
+    return (uint8_t)daylight_level(st->brightness, daylight_now(time(NULL), lat, lon));
 }
 
 void display_perf_tick(void)

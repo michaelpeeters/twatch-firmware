@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.9`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.10`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -117,6 +117,14 @@ Tried on 2026-12-29, 5 rounds of 7 s each, mean on USB with a noise of about 0.3
 5 per second 8.4, 10 per second 8.0; signal +3 dBm instead of +9: 8.6; link interval 450 ms instead of 225 (3 rounds):
 8.8. None of them saves anything measurable, so they stay as they were. (All a little higher than the table above
 because this test read the sensor bus more often.)
+
+**Lower supply voltage, v3.10 (current firmware).** The processor and flash run at 3.0 V (DCDC3) while the screen is off, 3.3 V while it is on or during an
+update. On USB, screen off, connected, taking turns: 6.4 mA at 3.3 V and 5.7 mA at 3.0 V, 29 readings in two rounds (6.41 to 6.00 and 6.50 to 5.30), so about
+10 %. Not measured on battery yet. The idea comes from [My-TTGO-Watch](https://github.com/sharandac/My-TTGO-Watch), which does the same in standby.
+
+What others report: Espressif measures 14.1 mA for the ESP32 with Bluetooth in modem sleep and 1.9 mA in light sleep, the latter only with a 32 kHz crystal
+([example](https://github.com/espressif/esp-idf/tree/v5.5.6/examples/bluetooth/nimble/power_save)). So this board is already near the best it can do
+with Bluetooth on; a new battery gains more than any change here.
 
 Animations on two faces, screen on only, drawing time on the watch: Arcade 2.8 ms once a second, Basic 1.7 ms
 twice a second. Under 0.4 % of the processor time; the effect on the battery was not measured. A full redraw of a face takes about 25 ms.

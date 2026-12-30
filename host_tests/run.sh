@@ -29,3 +29,4 @@ gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_d
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_alarm test_alarm.c && ./test_alarm
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_release test_release.c && ./test_release
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_saver test_saver.c && ./test_saver
+gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_sky test_sky.c -lm && ./test_sky

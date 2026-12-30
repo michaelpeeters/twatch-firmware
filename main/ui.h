@@ -26,7 +26,8 @@ void ui_on_ble_state(int st);
 bool ui_on_power(void);                    /* battery or charger changed; true: something to show, light the screen */
 void ui_release_idle(void);                /* écran éteint : libère réglages/lecture */
 void ui_on_ota(int code);                  /* EV_OTA */
-void ui_on_media(void);                    /* EV_MEDIA : lecture en cours modifiée */
+void ui_on_media(void);
+void ui_on_place(int32_t a);            /* EV_PLACE */                    /* EV_MEDIA : lecture en cours modifiée */
 void ui_on_time_changed(void);
 void ui_show_passkey(uint32_t pk);
 void ui_pairing_done(int status);

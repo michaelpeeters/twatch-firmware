@@ -2,6 +2,16 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.10 — 2026-12-30
+
+- **Power saving starts by itself** at 15 %, not on the charger, and says so. *Cancel*, or a tap on *Saving*, keeps it off until the next charge.
+- **Three new faces:** *Sky* (the sun and moon where they are now), *Planets* (the solar system today, seen from above) and *Nixie* (glowing number tubes).
+- **Location:** *Settings › Display › Location* asks the phone once where you are, for the sunrise, the *Sky* and *Earth* faces and the automatic
+  brightness. Only when you tap it, kept on the watch to about 10 km. Without it: Brussels, moved along with your time zone.
+- Fixed: after a raise to wake the first touch was ignored, so you had to hold the face twice to choose another one.
+- **Battery:** the chip runs at 3.0 instead of 3.3 V while the screen is off: about 10 % less current, measured on USB, not yet on the wrist.
+- Tested on a watch: every screen and face, power saving, the location from a phone. The night and the moon on *Sky* only on a PC.
+
 ## 0.33.1-v3.9 — 2026-12-30
 
 - **Update straight from GitHub:** *Settings › Update › Check GitHub*, over your home Wi-Fi. Only when you ask for it.

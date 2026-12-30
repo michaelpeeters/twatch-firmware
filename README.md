@@ -10,9 +10,9 @@ A calm, everyday firmware for the **[LilyGo T-Watch 2020 V3](https://lilygo.cc/e
 **[Gadgetbridge](https://gadgetbridge.org)** on Android: notifications, calls, music and podcast
 control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 
-![The twelve watch faces](docs/img/faces-all.png)
+![The fifteen watch faces](docs/img/faces-all.png)
 
-*Pictures are drawn on a PC by the watch's own code, with sample data.*
+*Pictures are drawn on a PC by the watch's own code, with sample data; the last three come from a watch.*
 
 > A hobby project, shared as it is. Based on [armSeb/twatch-idf](https://github.com/armSeb/twatch-idf)
 > (MIT), which is made for the V1 and the iPhone and did most of the hard work; its own README is in
@@ -29,10 +29,10 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Steps** | Counted by the motion sensor, sent to Gadgetbridge every 10 minutes. |
 | **Alarm** | Wakes you by vibration, also in quiet mode. See [Alarm](#alarm). |
 | **Quiet mode** | For the night or a meeting: no alerts, and it saves battery. Only by hand, never by itself. See [Quiet mode](#quiet-mode). |
-| **Power saving** | Asks at 15 % whether to save power. See [Power saving](#power-saving). |
+| **Power saving** | Starts by itself at 15 %, not on the charger. See [Power saving](#power-saving). |
 | **Updates** | Straight from GitHub over your Wi-Fi, by phone, or by USB. See [Update later](#update-later). |
 | **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. After about ten minutes of hardly moving (asleep) only a clear raise counts. Off in quiet mode. |
-| **Faces** | Console, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
+| **Faces** | Console, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. And three to look at: Sky (sun and moon where they are now), Planets (the solar system today, see [below](#the-planets-face)) and Nixie (number tubes). On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
 | **Languages** | English, French, Dutch. |
 | **Apps** | Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
 
@@ -189,14 +189,28 @@ The watch calls itself "Bangle.js" because that is a watch Gadgetbridge knows ho
 - **Off:** tap that badge. Pressing *I'm up* on an alarm, or switching Bluetooth on, ends it too. The phone
   reconnects by itself; tap the watch's card in Gadgetbridge if you do not want to wait.
 
+### The Planets face
+
+The solar system today, seen from above, around the time. From inside to outside: Mercury, Venus, **Earth (blue)**, Mars, Jupiter, Saturn
+(with a ring). They all turn anticlockwise; the bright tail shows where a planet has just been. Earth goes round in a year, about 1° a day.
+Distances are not to scale. To find planets in the sky, use a star map app on the phone.
+
+### Location
+
+Sunrise, the *Sky* and *Earth* faces and the automatic brightness need to know roughly where you are. By itself the watch only knows the time
+zone: it assumes Brussels, and moves along when you travel to another zone. To be exact: *Settings › Display › Location*, one tap. The phone
+answers once, usually within seconds, and the watch keeps the place to about 10 km. Do it again after moving far. This needs one setting in
+Gadgetbridge: the watch's gear › *Location* › *Use phone GPS data*. It does not use the phone's battery until you tap.
+With another time zone than where you tapped, the watch goes back to guessing.
+
 ### Power saving
 
-At 15 % the watch vibrates and asks once: *Save power?* It never starts by itself.
+At 15 % the watch switches to power saving by itself, vibrates and says so. Never on the charger.
 
-- **Yes:** Bluetooth and raise to wake go off. Time, steps, the button and alarms keep working. The face shows *Saving*. The last 15 % then lasts
-  about four times as long: on the measured worn battery roughly 9 hours instead of 2 (calculated).
-- **It ends** when you put the watch on the charger, or when you tap *Saving*. Stopping an alarm does not end it.
-- **Cancel:** nothing changes, and it asks again after the next charge. In quiet mode it does not ask: that saves the same.
+- **What it does:** Bluetooth and raise to wake go off, so **no notifications**. Time, steps, the button and alarms keep working. The face
+  shows *Saving*. The last 15 % then lasts about four times as long: on the measured worn battery roughly 9 hours instead of 2 (calculated).
+- **It ends** on the charger. Stopping an alarm does not end it.
+- **Not now?** *Cancel* in the message, or tap *Saving* on the face later. It then stays off until the next charge.
 
 ### Alarm
 

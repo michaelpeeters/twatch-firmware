@@ -21,6 +21,7 @@
 #include "src/others/snapshot/lv_snapshot.h"
 #include "app.h"
 #include "app_events.h"
+#include "axp202.h"
 #include "ble.h"
 #include "display.h"
 #include "ota.h"
@@ -134,6 +135,30 @@ static void shot(void)
     lv_draw_buf_destroy(b);
 }
 
+/* current from USB; the mean without the highest and lowest tenth, radio peaks hide small differences */
+static int s_amps_s, s_amps_ua;
+
+static int cmp_int(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
+
+static void amps_task(void *arg)
+{
+    int n = s_amps_s * 20, k = 0;
+    int *a = heap_caps_malloc(n * sizeof *a, MALLOC_CAP_SPIRAM);
+    s_amps_ua = 0;
+    axp_test_meter(true);
+    vTaskDelay(pdMS_TO_TICKS(1000));
+    while (a && k < n) { a[k++] = axp_test_usb_ua(); vTaskDelay(pdMS_TO_TICKS(50)); }
+    axp_test_meter(false);
+    if (a) {
+        int64_t sum = 0;
+        qsort(a, n, sizeof *a, cmp_int);
+        for (k = n / 10; k < n - n / 10; k++) sum += a[k];
+        s_amps_ua = sum / (n - 2 * (n / 10));
+    }
+    free(a);
+    vTaskDelete(NULL);
+}
+
 static void wake(void)
 {
     display_glance_end();
@@ -148,7 +173,8 @@ void remote_test_run(void)
     const char *c = s_cmd;
     int v[4] = { 0 }, n = sscanf(a, "%d %d %d %d", &v[0], &v[1], &v[2], &v[3]);
     bool ok = true;
-    if (strcmp(c, "state") && strcmp(c, "sleep") && strcmp(c, "battery")) wake();
+    if (strcmp(c, "state") && strcmp(c, "sleep") && strcmp(c, "battery") && strcmp(c, "vdd") && strncmp(c, "amps", 4) &&
+        !(display_is_on() && (!strcmp(c, "tap") || !strcmp(c, "hold") || !strcmp(c, "swipe")))) wake();
     if (!strcmp(c, "state")) {
         ble_info_t bi;
         ble_get_info(&bi);
@@ -167,6 +193,19 @@ void remote_test_run(void)
     else if (!strcmp(c, "app") && n == 1 && v[0] >= 0 && v[0] < g_app_count) app_open(g_apps[v[0]]);
     else if (!strcmp(c, "apps")) printf("@N %d\n", g_app_count);
     else if (!strcmp(c, "tap") && n == 2) { s_f.x1 = s_f.x2 = v[0]; s_f.y1 = s_f.y2 = v[1]; s_f.i = 0; s_f.n = 3; }
+    else if (!strcmp(c, "hold") && n == 2) { s_f.x1 = s_f.x2 = v[0]; s_f.y1 = s_f.y2 = v[1]; s_f.i = 0; s_f.n = 30; }
+    else if (!strcmp(c, "glance")) {                             /* as after raising the wrist */
+        display_set_on(false);
+        ui_go_home_or_app();
+        ui_on_wake();
+        display_set_glance(display_level());
+    }
+    else if (!strcmp(c, "vdd") && n == 1) axp_set_vdd(v[0]);
+    else if (!strcmp(c, "amps") && n == 1) {                     /* measures for that many seconds; ask with "amps?" */
+        s_amps_s = v[0];
+        ok = xTaskCreate(amps_task, "amps", 3072, NULL, 3, NULL) == pdPASS;
+    }
+    else if (!strcmp(c, "amps?")) printf("@N %d\n", s_amps_ua);
     else if (!strcmp(c, "swipe") && n == 4) { s_f.x1 = v[0]; s_f.y1 = v[1]; s_f.x2 = v[2]; s_f.y2 = v[3]; s_f.i = 0; s_f.n = 8; }
     else if (!strcmp(c, "press")) {
         lv_obj_t *o = NULL;

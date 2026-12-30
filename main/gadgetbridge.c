@@ -6,6 +6,7 @@
  * No periodic timer: with nothing to say, the link stays idle.
  */
 #include "gadgetbridge.h"
+#include "settings.h"
 #include <string.h>
 #include <stdio.h>
 #include <time.h>
@@ -155,8 +156,48 @@ void gb_steps_tick(void)
     if (n) ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &s_ev_action);
 }
 
+/* ---- place ---- Asked by hand, for one fix: Gadgetbridge then sends a "gps" line every second until told to stop. */
+#define PLACE_WAIT_US (60 * 1000000LL)
+enum { GPS_IDLE, GPS_START, GPS_WAIT, GPS_STOP };
+static volatile uint8_t s_gps;
+static esp_timer_handle_t s_gps_timer;
+
+static void gps_timeout_cb(void *arg)
+{
+    if (s_gps == GPS_IDLE || s_gps == GPS_STOP) return;
+    s_gps = GPS_STOP;
+    ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &s_ev_action);
+    app_post_simple(EV_PLACE, INT32_MIN);
+}
+
+bool gb_place_ask(void)
+{
+    if (!s_ready) return false;
+    if (s_gps == GPS_START || s_gps == GPS_WAIT) return true;
+    const esp_timer_create_args_t a = { .callback = gps_timeout_cb, .name = "place" };
+    if (!s_gps_timer && esp_timer_create(&a, &s_gps_timer) != ESP_OK) return false;
+    s_gps = GPS_START;
+    esp_timer_stop(s_gps_timer);
+    esp_timer_start_once(s_gps_timer, PLACE_WAIT_US);
+    ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &s_ev_action);
+    return true;
+}
+
+static void on_gps(void)
+{
+    place_t p;
+    if (s_gps == GPS_WAIT) {
+        if (!place_parse(gb_get(&s_msg, "lat"), gb_get(&s_msg, "lon"), &p)) return;
+        app_post_simple(EV_PLACE, (int32_t)((uint32_t)(uint16_t)p.lat10 << 16 | (uint16_t)p.lon10));
+    } else if (s_gps != GPS_IDLE) return;      /* being stopped; when idle (watch restarted meanwhile): stop it again */
+    s_gps = GPS_STOP;
+    ble_npl_eventq_put(nimble_port_get_dflt_eventq(), &s_ev_action);
+}
+
 static void ev_action_cb(struct ble_npl_event *ev)
 {
+    if (s_gps == GPS_START) s_gps = send_line("{\"t\":\"gps_power\",\"status\":true}") ? GPS_WAIT : GPS_START;
+    if (s_gps == GPS_STOP) { send_line("{\"t\":\"gps_power\",\"status\":false}"); s_gps = GPS_IDLE; }
     static const char *const CMD[] = {
         [MEDIA_CMD_PLAY] = "play", [MEDIA_CMD_PAUSE] = "pause", [MEDIA_CMD_TOGGLE] = "playpause",
         [MEDIA_CMD_NEXT] = "next", [MEDIA_CMD_PREV] = "previous",
@@ -273,6 +314,7 @@ static void handle_line(void)
             app_post_simple(EV_MEDIA, 0);    /* just wakes the app task */
             return;
         }
+        if (strcmp(t, "gps") == 0) { on_gps(); return; }
         if (strncmp(t, "music", 5) == 0 || strcmp(t, "audio") == 0) { on_music(t); return; }
         switch (gb_to_notif(&s_msg, &s_notif)) {
         case GB_ACT_ADD: {

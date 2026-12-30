@@ -37,9 +37,9 @@ tools/watch_test.py update-github         # replaces the test build by the lates
 | `screens` | every screen in three languages: no text cut off, no missing characters |
 | `faces` | every face at midnight, 20:08 on the 31st and 6:05 on the 1st |
 | `apps` | open and close every app twice: memory comes back |
-| `input` | swipes and touches lead where they should |
+| `input` | swipes and touches lead where they should, also the first touch after raising the wrist |
 | `quiet` | quiet mode turns Bluetooth off, and on again |
-| `saver` | asks once at 15 %, never by itself, ends on the charger |
+| `saver` | starts at 15 % with a message, not on the charger, and Cancel holds until the next charge |
 | `update-github` | finds, downloads and installs the latest release; it starts and is kept after 30 seconds |
 
 At the end the face and language are what they were. A failed line says what and where. For
@@ -55,6 +55,8 @@ tools/watchctl.py state                       # version, slot, Bluetooth, batter
 tools/watchctl.py "screen 13" texts           # open Update and read it
 tools/watchctl.py "press By phone" ap         # start the update network; its name and password
 tools/watchctl.py "battery 14"                # pretend; "battery -1" ends it
+tools/watchctl.py glance "hold 120 120"       # as after raising the wrist, then a long press
+tools/watchctl.py sleep "amps 20"             # measure the USB current for 20 s (charger off); then "amps?", in µA
 tools/watchctl.py shot=/tmp/screen.png        # picture of the screen
 ```
 
@@ -66,5 +68,6 @@ do not end up in the shell history: never write them in a script.
 - A message, a call and a smiley arrive, with vibration and without any sound.
 - Raise to wake, in daylight and in the dark.
 - *Now playing*: pause and next.
+- *Settings › Display › Location* gives a place, and the phone's GPS stops.
 - An alarm in quiet mode.
 - After a change to power: a night on the wrist, and compare *Settings › Battery* with the table in the README.

@@ -1,6 +1,7 @@
 #pragma once
 #include <stdint.h>
 #include <stdbool.h>
+#include "daylight.h"
 
 #define BRIGHT_MIN 2          /* of 255: for a dark bedroom (was 10) */
 
@@ -23,8 +24,10 @@ typedef struct {
     uint8_t wrist_sens;       /* 0 basse, 1 moyenne, 2 haute (geste Bosch seul) */
     bool    glance;           /* poignet : affichage bref, CPU au minimum, toucher = réveil complet */
     uint8_t glance_s;         /* durée du coup d'œil, s */
+    place_t place;            /* from the phone's GPS, on request (daylight.h) */
 } settings_t;
 
 void        settings_load(void);
 void        settings_save(void);
 settings_t *settings_get(void);
+void        settings_place(double *lat, double *lon);   /* where the watch is now, see place_now() */

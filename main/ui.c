@@ -14,9 +14,12 @@
 #include "ota_online.h"
 #include "saver.h"
 #include "face_retro.h"
+#include "face_scene.h"
 #include "board.h"
 #include "power.h"
 #include "ble.h"
+#include "gadgetbridge.h"
+#include <math.h>
 #include "ancs.h"
 #include "media.h"
 #include "ota.h"
@@ -57,10 +60,11 @@ static const app_t *s_app_cur;           /* app hébergée sur SCR_APP */
 static lv_obj_t *q_info, *q_bri;
 
 /* cadran */
-static lv_obj_t *w_digital, *w_classic, *w_pub, *w_earth, *w_words, *w_console, *w_retro, *w_scr, *w_dnd;
+static lv_obj_t *w_digital, *w_classic, *w_pub, *w_earth, *w_words, *w_console, *w_retro, *w_scene, *w_scr, *w_dnd;
 enum { FACE_CLASSIC = 0, FACE_DIGITAL = 1, FACE_PUB = 2, FACE_EARTH = 3, FACE_WORDS = 4, FACE_CONSOLE = 5,
-       FACE_RETRO = 6 };                 /* 6 to 11: face_retro.h, in its order */
-static int w_retro_kind;
+       FACE_RETRO = 6,                   /* 6 to 11: face_retro.h, in its order */
+       FACE_SCENE = 12 };                /* 12 to 14: face_scene.h */
+static int w_retro_kind, w_scene_kind;
 static lv_obj_t *w_time, *w_date, *w_ble, *w_batt, *w_notif, *w_steps;
 /* liste */
 static lv_obj_t *l_list;
@@ -419,6 +423,14 @@ static void watch_update_time(bool force)
     if (w_words) face_words_set_time(&tm, force);
     if (w_console) face_console_set_time(&tm, force);
     if (w_retro) face_retro_set_time(&tm, force);
+    if (w_scene) {
+        int64_t t0 = esp_timer_get_time();
+        power_hold_active(true);             /* painting at the low clock would take a second */
+        face_scene_set_time(&tm, time(NULL), force);
+        power_hold_active(false);
+        t0 = (esp_timer_get_time() - t0) / 1000;
+        if (t0 > 20) ESP_LOGI("ui", "face painted in %d ms", (int)t0);
+    }
 }
 
 /* Un seul cadran analogique existe à la fois (mémoire LVGL) : créé à la
@@ -441,7 +453,9 @@ static void apply_face(void)
     if (f != FACE_WORDS && w_words)     { lv_obj_delete(w_words); w_words = NULL; }
     if (f != FACE_CONSOLE && w_console)     { lv_obj_delete(w_console); w_console = NULL; }
     if (w_retro && f != FACE_RETRO + w_retro_kind) { lv_obj_delete(w_retro); w_retro = NULL; }
-    if (f >= FACE_RETRO && !w_retro)     w_retro = face_retro_create(w_scr, (retro_t)(w_retro_kind = f - FACE_RETRO));
+    if (w_scene && f != FACE_SCENE + w_scene_kind) { lv_obj_delete(w_scene); w_scene = NULL; }
+    if (f >= FACE_SCENE && !w_scene)     w_scene = face_scene_create(w_scr, (scene_t)(w_scene_kind = f - FACE_SCENE));
+    if (f >= FACE_RETRO && f < FACE_SCENE && !w_retro)     w_retro = face_retro_create(w_scr, (retro_t)(w_retro_kind = f - FACE_RETRO));
     if (f == FACE_CLASSIC && !w_classic) w_classic = face_classic_create(w_scr);
     if (f == FACE_PUB && !w_pub)         w_pub = face_pub_create(w_scr);
     if (f == FACE_EARTH && !w_earth)     w_earth = face_earth_create(w_scr);
@@ -459,6 +473,8 @@ static void apply_face(void)
     }
     if (f == FACE_CONSOLE) lv_obj_align(w_dnd, LV_ALIGN_TOP_LEFT, 64, 163);     /* over the year and day number */
     else if (f == FACE_EARTH) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -8, -8);
+    else if (f == FACE_SCENE + SCENE_SKY) lv_obj_align(w_dnd, LV_ALIGN_TOP_MID, 0, 30);
+    else if (f == FACE_SCENE + SCENE_PLANETS) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -4, -4);
     else if (f == FACE_RETRO + RETRO_COMPUTER) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -16, -16);
     else lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_MID, f >= FACE_RETRO ? 12 : f == FACE_WORDS ? 10 : 0, -6);
     watch_update_steps();
@@ -474,6 +490,7 @@ static void watch_update_steps(void)
     uint8_t f = settings_get()->watchface;
     if (w_console) face_console_set_steps(motion_steps_on() ? (long)motion_steps_today() : -1);
     if (w_retro) face_retro_set_steps(motion_steps_on() ? (long)motion_steps_today() : -1);
+    if (w_scene) face_scene_set_steps(motion_steps_on() ? (long)motion_steps_today() : -1);
     if (!motion_steps_on() || f == FACE_WORDS || f >= FACE_CONSOLE) { lv_obj_add_flag(w_steps, LV_OBJ_FLAG_HIDDEN); return; }
     uint32_t v = motion_steps_today();
     if (v >= 1000) lv_label_set_text_fmt(w_steps, SYM_WALK " %lu %03lu", (unsigned long)(v / 1000), (unsigned long)(v % 1000));
@@ -534,6 +551,7 @@ static void watch_refresh_status(void)
     if (w_words) face_words_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
     if (w_console) face_console_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
     if (w_retro) face_retro_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
+    if (w_scene) face_scene_set_status(p, power_charging(), bi.state == BLE_ST_READY, n);
     watch_update_steps();
 }
 
@@ -908,9 +926,10 @@ static void menu_bt_cb(lv_event_t *ev)
 }
 
 /* Faces dans l'ordre du sélecteur → valeur settings.watchface */
-#define FACE_N 12
-static const uint8_t FACE_ORDER[FACE_N] = { FACE_CLASSIC, FACE_PUB, FACE_DIGITAL, FACE_EARTH, FACE_WORDS, FACE_CONSOLE, 6, 7, 8, 9, 10, 11 };
+#define FACE_N 15
+static const uint8_t FACE_ORDER[FACE_N] = { FACE_CLASSIC, FACE_PUB, FACE_DIGITAL, FACE_EARTH, FACE_WORDS, FACE_CONSOLE, 12, 13, 14, 6, 7, 8, 9, 10, 11 };
 static const char *const FACE_NAMES[FACE_N] = { N_("Rétro"), N_("Pub"), N_("Digital"), N_("Terre"), N_("Mots"), "Console",
+                                               N_("Ciel"), N_("Planètes"), "Nixie",
                                                "LCD", "Teletext", "Radio", "Arcade", "Flip", "Basic" };
 
 static void menu_tmo_cb(lv_event_t *ev)
@@ -962,7 +981,7 @@ static void relang_async(void *arg)
     for (size_t i = 0; i < sizeof(perm) / sizeof(perm[0]); i++) {
         if (s_scr[perm[i]]) { scr_delete(s_scr[perm[i]]); s_scr[perm[i]] = NULL; }
     }
-    w_classic = w_pub = w_earth = w_words = w_console = w_retro = w_dnd = NULL;
+    w_classic = w_pub = w_earth = w_words = w_console = w_retro = w_scene = w_dnd = NULL;
     l_dirty = true;
 
     build_watch();
@@ -1142,6 +1161,65 @@ static lv_obj_t *mk_switch_row(lv_obj_t *col, const char *title, const char *des
     lv_obj_set_ext_click_area(sw, 8);
     bubble(sw);
     return sw;
+}
+
+#if CONFIG_TW_PHONE_ANDROID
+/* Where the watch is, for the faces with a sun and the automatic brightness. Asked by hand, never by itself: it switches on
+ * the phone's GPS. */
+static lv_obj_t *m_place;
+static enum { PL_SHOW, PL_ASK, PL_NONE, PL_OFF } s_place_st;
+
+static void place_show(void)
+{
+    if (!m_place) return;
+    const place_t *p = &settings_get()->place;
+    double lat, lon;
+    settings_place(&lat, &lon);
+    char b[128];
+    if (s_place_st == PL_ASK) snprintf(b, sizeof b, "%s", _("Demande au téléphone… (1 minute max.)"));
+    else if (s_place_st == PL_NONE) snprintf(b, sizeof b, "%s", _("Pas de réponse. Dans Gadgetbridge, activez Location > Use phone GPS data pour la montre."));
+    else if (s_place_st == PL_OFF) snprintf(b, sizeof b, "%s", _("Téléphone non connecté"));
+    else if (p->lat10 != PLACE_NONE && fabs(lat * 10 - p->lat10) < .5 && fabs(lon * 10 - p->lon10) < .5)
+        snprintf(b, sizeof b, "%.1f° %c, %.1f° %c", fabs(lat), lat < 0 ? 'S' : 'N', fabs(lon), lon < 0 ? 'W' : 'E');
+    else if (fabs(lon - DAYLIGHT_LON) < .5) snprintf(b, sizeof b, "%s", _("Bruxelles (par défaut)"));
+    else snprintf(b, sizeof b, "%s", _("Selon le fuseau horaire"));
+    lv_label_set_text(m_place, b);
+}
+
+static void menu_place_cb(lv_event_t *e)
+{
+    s_place_st = gb_place_ask() ? PL_ASK : PL_OFF;
+    place_show();
+}
+
+static void mk_place(lv_obj_t *col)
+{
+    lv_obj_t *b = mk_button(col, "", C_CARD, menu_place_cb, NULL);
+    lv_obj_set_size(b, lv_pct(100), LV_SIZE_CONTENT);
+    lv_obj_set_style_pad_all(b, 8, 0);
+    lv_obj_clean(b);
+    lv_obj_align(mk_label(b, &font_text_16, C_FG, _("Localisation")), LV_ALIGN_TOP_LEFT, 0, 0);
+    m_place = mk_label(b, &font_small_14, C_DIM, "");
+    lv_label_set_long_mode(m_place, LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(m_place, lv_pct(100));
+    lv_obj_align(m_place, LV_ALIGN_TOP_LEFT, 0, 24);
+    if (s_place_st != PL_ASK) s_place_st = PL_SHOW;
+    place_show();
+}
+#endif
+
+void ui_on_place(int32_t a)
+{
+#if CONFIG_TW_PHONE_ANDROID
+    if (a == INT32_MIN) s_place_st = PL_NONE;
+    else {
+        settings_t *st = settings_get();
+        st->place = (place_t){ (int16_t)(a >> 16), (int16_t)(a & 0xFFFF), (int16_t)place_zone(time(NULL), st->tz_offset_min) };
+        settings_save();
+        s_place_st = PL_SHOW;
+    }
+    place_show();
+#endif
 }
 
 static lv_obj_t *mk_section(lv_obj_t *col, const char *txt)
@@ -1422,6 +1500,9 @@ static void build_menu(void)
     lv_obj_add_event_cb(m_slider, menu_slider_cb, LV_EVENT_RELEASED, NULL);
     bubble(m_slider);
     m_sw_brauto = mk_switch_row(col, _("Automatique"), _("Plus clair le jour"), menu_brauto_cb);
+#if CONFIG_TW_PHONE_ANDROID
+    mk_place(col);
+#endif
     mk_section(col, _("EXTINCTION DE L'ÉCRAN"));
     static const char *tmo_map[] = { "5 s", "8 s", "10 s", "15 s", "30 s", "" };
     m_bm_tmo = mk_segmented(col, tmo_map, menu_tmo_cb);
@@ -2424,7 +2505,7 @@ static void quick_refresh(void)
     lv_bar_set_value(q_bri, settings_get()->brightness, LV_ANIM_OFF);
 }
 
-/* Quiet mode, by hand only. Bluetooth is what drains the battery, so it goes off
+/* Quiet mode, by hand, or as power saving at a low battery. Bluetooth is what drains the battery, so it goes off
  * too; alarms still vibrate, and stopping one ends quiet mode (app_alarm.c). */
 void ui_set_quiet(bool on)
 {
@@ -2434,13 +2515,13 @@ void ui_set_quiet(bool on)
     st->dnd = on;
     if (!on) st->saver = false;
     settings_save();
-    if (on) {
-        ble_stop();
+    if (on) ble_stop();
+    if (on && !saver) {                      /* power saving has its own message */
         char a[24], b[64];
         alarm_text(a, sizeof a);
         snprintf(b, sizeof b, a[0] ? "%s\n" LV_SYMBOL_BELL " %s" : "%s\n%s", _("Mode calme"), a[0] ? a : _("Aucune alarme"));
         toast(b);
-    } else {
+    } else if (!on) {
         if (st->ble_enabled && ble_start() != ESP_OK) ble_diag("quiet: Bluetooth did not start");
         toast(saver ? _("Économie terminée") : _("Mode calme terminé"));
     }
@@ -2707,6 +2788,9 @@ static void release_menu(void)
         if (s_scr[grp[i]]) { scr_delete(s_scr[grp[i]]); s_scr[grp[i]] = NULL; }
     }
     /* plus aucun pointeur vers des objets détruits */
+#if CONFIG_TW_PHONE_ANDROID
+    m_place = NULL;
+#endif
     m_sw_sound = m_slider = m_sw_brauto = m_sw_vib = m_sw_bt = m_sw_tap = m_sw_nwake = m_bm_tmo = m_bm_face = m_bm_lang = NULL;
     m_sw_steps = m_sw_wrist = NULL;
     m_bm_wsens = m_sw_glance = m_bm_gdur = NULL;
@@ -2906,8 +2990,8 @@ void ui_on_ble_state(int st)
     if (m_sw_bt) lv_obj_set_state(m_sw_bt, LV_STATE_CHECKED, ble_running());
 }
 
-/* Battery low: one question per discharge, never by itself. Saving is quiet
- * mode that lasts until the charger, also past an alarm. */
+/* Battery low: saving starts by itself, once per discharge, and says so. It is
+ * quiet mode that lasts until the charger, also past an alarm. */
 static lv_obj_t *s_saver_modal;
 
 static void saver_answer_cb(lv_event_t *ev)
@@ -2915,9 +2999,7 @@ static void saver_answer_cb(lv_event_t *ev)
     bool ok = (uintptr_t)lv_event_get_user_data(ev) != 0;
     lv_obj_delete_async(s_saver_modal);
     s_saver_modal = NULL;
-    if (!ok || settings_get()->dnd) return;
-    settings_get()->saver = true;            /* saved by ui_set_quiet */
-    ui_set_quiet(true);
+    if (!ok && settings_get()->saver) ui_set_quiet(false);
 }
 
 bool ui_on_power(void)
@@ -2926,14 +3008,16 @@ bool ui_on_power(void)
     bool plugged = power_vbus(), show_it = false;
     if (plugged && settings_get()->saver) ui_set_quiet(false);
     if (plugged && s_saver_modal) { lv_obj_delete(s_saver_modal); s_saver_modal = NULL; }
-    bool taken = s_cur == SCR_CALL || alarm_ringing() || ota_active();      /* ask later */
-    if (!taken && !s_saver_modal && saver_ask(&saver, power_percent(), plugged, settings_get()->dnd)) {
+    bool taken = s_cur == SCR_CALL || alarm_ringing() || ota_active();      /* a little later */
+    if (!taken && !s_saver_modal && saver_start(&saver, power_percent(), plugged, settings_get()->dnd)) {
         char q[48];
-        snprintf(q, sizeof q, _("Batterie : %d %%. Économiser ?"), power_percent());
+        snprintf(q, sizeof q, _("Batterie : %d %%. Économie activée."), power_percent());
         s_saver_modal = mk_modal(lv_layer_top(), q, _("Bluetooth et lever du poignet coupés jusqu'à la charge. Heure et alarmes restent."),
-                                 _("Oui"), C_ACC, saver_answer_cb);
+                                 "OK", C_ACC, saver_answer_cb);
         lv_obj_remove_flag(s_saver_modal, LV_OBJ_FLAG_HIDDEN);
         if (settings_get()->vibrate) power_vibrate(VIB_SHORT);
+        settings_get()->saver = true;        /* saved by ui_set_quiet */
+        ui_set_quiet(true);
         show_it = true;
     }
     watch_refresh_status();

@@ -20,6 +20,7 @@ static settings_t s_set = {
     .wrist_sens = PROFILE_WRIST_SENS,
     .glance = PROFILE_GLANCE,
     .glance_s = PROFILE_GLANCE_S,
+    .place = { .lat10 = PLACE_NONE },
 };
 
 /* new profile revision: its values replace the saved ones, once */
@@ -60,7 +61,7 @@ void settings_load(void)
     if (nvs_get_u8(h, "vib", &u8) == ESP_OK) s_set.vibrate = u8;
     if (nvs_get_u8(h, "bt", &u8) == ESP_OK) s_set.ble_enabled = u8;
     if (nvs_get_i16(h, "tz", &i16) == ESP_OK) s_set.tz_offset_min = i16;
-    if (nvs_get_u8(h, "face", &u8) == ESP_OK && u8 <= 11) s_set.watchface = u8;
+    if (nvs_get_u8(h, "face", &u8) == ESP_OK && u8 <= 14) s_set.watchface = u8;
     if (nvs_get_u8(h, "nwake", &u8) == ESP_OK) s_set.notif_wake = u8;
     if (nvs_get_u8(h, "sound", &u8) == ESP_OK) s_set.sound = u8;
     if (nvs_get_u8(h, "dnd", &u8) == ESP_OK) s_set.dnd = u8;
@@ -72,6 +73,9 @@ void settings_load(void)
     if (nvs_get_u8(h, "wsens", &u8) == ESP_OK && u8 <= 2) s_set.wrist_sens = u8;
     if (nvs_get_u8(h, "glance", &u8) == ESP_OK) s_set.glance = u8;
     if (nvs_get_u8(h, "gdur", &u8) == ESP_OK && u8 >= 2 && u8 <= 15) s_set.glance_s = u8;
+    int16_t la, lo, zo;
+    if (nvs_get_i16(h, "plat", &la) == ESP_OK && nvs_get_i16(h, "plon", &lo) == ESP_OK && nvs_get_i16(h, "pzone", &zo) == ESP_OK)
+        s_set.place = (place_t){ la, lo, zo };
     nvs_close(h);
     profile_apply();
     ESP_LOGI(TAG, "lum=%u veille=%us vib=%d bt=%d tz=%+d min", s_set.brightness,
@@ -100,8 +104,15 @@ void settings_save(void)
     nvs_set_u8(h, "wsens", s_set.wrist_sens);
     nvs_set_u8(h, "glance", s_set.glance);
     nvs_set_u8(h, "gdur", s_set.glance_s);
+    if (s_set.place.lat10 != PLACE_NONE) {
+        nvs_set_i16(h, "plat", s_set.place.lat10);
+        nvs_set_i16(h, "plon", s_set.place.lon10);
+        nvs_set_i16(h, "pzone", s_set.place.zone);
+    }
     nvs_commit(h);
     nvs_close(h);
 }
 
 settings_t *settings_get(void) { return &s_set; }
+
+void settings_place(double *lat, double *lon) { place_now(&s_set.place, time(NULL), s_set.tz_offset_min, lat, lon); }

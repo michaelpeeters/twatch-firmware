@@ -13,7 +13,8 @@ from watchctl import Watch, WatchError
 
 SCREENS = {'watch': 0, 'notifications': 1, 'settings': 4, 'battery': 5, 'pairing': 6, 'about': 7, 'music': 8, 'display': 9,
            'alerts': 10, 'motion': 11, 'bluetooth': 12, 'update': 13, 'apps': 14, 'quick': 15}
-FACES = ['Retro', 'Digital', 'Pub', 'Earth', 'Words', 'Console', 'LCD', 'Teletext', 'Radio', 'Arcade', 'Flip', 'Basic']
+FACES = ['Retro', 'Digital', 'Pub', 'Earth', 'Words', 'Console', 'LCD', 'Teletext', 'Radio', 'Arcade', 'Flip', 'Basic',
+         'Sky', 'Planets', 'Nixie']
 LANGS = ['fr', 'en', 'nl']
 MIN_HEAP = 25000                                    # internal memory left at the worst moment
 bad = []
@@ -95,6 +96,10 @@ def input_(w):
     w.cmd('swipe 120 40 120 200'); time.sleep(1.2)
     check(w.has('Quiet mode'), 'swipe down opens the quick settings')
     w.cmd('screen 0')
+    w.cmd('sleep'); time.sleep(1)
+    w.cmd('glance'); w.cmd('hold 120 120'); time.sleep(2)
+    check(w.has('WATCH FACE'), 'wrist raised, screen held at once: chooses a face')
+    w.cmd('screen 0')
 
 
 def quiet(w):
@@ -111,22 +116,25 @@ def quiet(w):
 
 def saver(w):
     print('Power saving at 15 %')
-    ask = 'Save power?'
+    msg = 'Power saving is on'
+
+    def saving(on):
+        time.sleep(2)
+        s = w.state()
+        return s['saver'] == on and s['quiet'] == on and (s['ble'] == 0) == bool(on)
+
     w.cmd('screen 0')
-    w.cmd('battery 40'); check(not w.has(ask), '40 %: no question')
-    w.cmd('battery 15'); check(w.has(ask), '15 %: asks')
-    looks_right(w, 'question')
-    w.cmd('press Cancel'); time.sleep(0.5)
-    check(not w.state()['saver'] and not w.has(ask), 'Cancel: nothing changes')
-    w.cmd('battery 12'); check(not w.has(ask), '12 %: does not ask again')
-    w.cmd('battery -1'); w.cmd('battery 15'); check(w.has(ask), 'after charging it asks again')
-    w.cmd('press Yes'); time.sleep(2)
-    s = w.state()
-    check(s['saver'] == 1 and s['quiet'] == 1 and s['ble'] == 0, 'Yes: saving, Bluetooth off')
+    w.cmd('battery 16'); check(saving(0) and not w.has(msg), '16 %: nothing happens')
+    w.cmd('battery 15'); check(w.has(msg), '15 %: starts and says so')
+    looks_right(w, 'message')
+    check(saving(1), 'Bluetooth off')
+    w.cmd('press OK'); time.sleep(0.5)
+    check(saving(1) and not w.has(msg), 'OK: message gone, still saving')
     w.cmd('screen 0'); check(w.has('Saving'), 'the face shows it')
-    w.cmd('battery -1'); time.sleep(2)
-    s = w.state()
-    check(s['saver'] == 0 and s['quiet'] == 0 and s['ble'] > 0, 'on the charger: back to normal')
+    w.cmd('battery -1'); check(saving(0), 'on the charger: back to normal')
+    w.cmd('battery 15'); w.cmd('press Cancel'); check(saving(0), 'Cancel: back to normal')
+    w.cmd('battery 12'); check(saving(0) and not w.has(msg), '12 %: does not start again')
+    w.cmd('battery -1')
 
 
 def pictures(w, d):

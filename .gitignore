@@ -37,3 +37,4 @@ host_tests/test_alarm
 host_tests/test_release
 host_tests/test_saver
 __pycache__/
+host_tests/test_sky

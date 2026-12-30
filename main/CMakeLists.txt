@@ -41,6 +41,7 @@ set_source_files_properties(
     ${CMAKE_CURRENT_SOURCE_DIR}/face_words.c
     ${CMAKE_CURRENT_SOURCE_DIR}/face_console.c
     ${CMAKE_CURRENT_SOURCE_DIR}/face_retro.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/face_scene.c
     ${CMAKE_CURRENT_SOURCE_DIR}/words_time.c
     ${CMAKE_CURRENT_SOURCE_DIR}/i18n_nl.c
     ${CMAKE_CURRENT_SOURCE_DIR}/apps.c

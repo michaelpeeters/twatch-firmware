@@ -214,3 +214,31 @@ float axp_coulomb_used_mah(void)
     int64_t dchg = read_be32(REG_COULOMB_DCHG);
     return (float)(dchg - chg) * 65536.0f * 0.5f / 3600.0f / ADC_RATE_HZ;
 }
+
+#define VDD_REG(mv) (((mv) - 700) / 25)
+
+/* Supply voltage of the ESP32 and everything else on 3.3 V. The converter then takes less from the battery; the chips
+ * are specified down to 3.0 V. Never lower. In small steps, so the radio does not notice. */
+void axp_set_vdd(int mv)
+{
+    uint8_t now, to = VDD_REG(mv);
+    if (mv < 3000 || mv > 3300 || i2c_reg_read8(s_dev, REG_DCDC3_VOL, &now) != ESP_OK) return;
+    if (now < VDD_REG(3000) || now > VDD_REG(3300)) return;
+    while (now != to) { now += now < to ? 1 : -1; i2c_reg_write8(s_dev, REG_DCDC3_VOL, now); }
+}
+
+#if CONFIG_TW_REMOTE_TEST
+/* For measuring: the current taken from USB with the charger off */
+void axp_test_meter(bool on)
+{
+    i2c_reg_update8(s_dev, REG_CHARGE1, 0x80, on ? 0 : 0x80);
+    i2c_reg_write8(s_dev, REG_ADC_EN1, on ? 0xCC : 0xC0);
+}
+
+int axp_test_usb_ua(void)
+{
+    uint8_t b[2] = { 0 };
+    i2c_reg_read(s_dev, 0x5C, b, 2);
+    return (b[0] << 4 | (b[1] & 0x0F)) * 375;
+}
+#endif
