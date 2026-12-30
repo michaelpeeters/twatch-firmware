@@ -6,7 +6,7 @@ All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
 - The project is public.
 - The face with the coloured side panel is now called Console. It looks the same, and your choice of face is kept.
-- About and Update show a QR code to this project and to the latest version.
+- About and Update show a QR code to this project and to its releases.
 - Files are named after the watch and the version: `twatch2020v3-3.8-first-install.bin` and `twatch2020v3-3.8-update.bin`.
 - Tests, build and release files are now made by GitHub Actions.
 

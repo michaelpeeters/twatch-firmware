@@ -1701,6 +1701,8 @@ void ui_on_ota(int code)
 /* Address of the project as a QR code, so nobody has to type it */
 #define PROJECT_URL "https://github.com/michaelpeeters/twatch-firmware"
 
+LV_IMAGE_DECLARE(icon_watch);
+
 static lv_obj_t *mk_qr(lv_obj_t *parent, const char *url)
 {
     lv_obj_t *q = lv_qrcode_create(parent);
@@ -1711,6 +1713,12 @@ static lv_obj_t *mk_qr(lv_obj_t *parent, const char *url)
     lv_obj_set_style_border_color(q, lv_color_white(), 0);      /* the quiet zone scanners need */
     lv_obj_set_style_border_width(q, 14, 0);
     bubble(q);
+    lv_obj_t *i = lv_image_create(q);                           /* covers little enough to stay readable */
+    lv_image_set_src(i, &icon_watch);
+    lv_obj_set_style_border_color(i, lv_color_white(), 0);
+    lv_obj_set_style_border_width(i, 3, 0);
+    lv_obj_center(i);
+    bubble(i);
     return q;
 }
 
@@ -1743,7 +1751,7 @@ static void build_ota(void)
     o_dl[0] = mk_label(col, &font_text_16, C_FG, _("Télécharger la dernière version :"));
     lv_label_set_long_mode(o_dl[0], LV_LABEL_LONG_WRAP);
     lv_obj_set_width(o_dl[0], lv_pct(100));
-    o_dl[1] = mk_qr(col, PROJECT_URL "/releases/latest");
+    o_dl[1] = mk_qr(col, PROJECT_URL "/releases");
     o_prev_modal = mk_modal(s_scr[SCR_OTA], _("Revenir à la version précédente ?"),
                             _("La montre redémarre dessus. Réglages et appairage sont conservés."),
                             _("Revenir"), C_WARN, prev_confirm_cb);
