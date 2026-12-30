@@ -179,3 +179,4 @@ CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
 
 # smileys in messages (main/emoji_font.c)
 CONFIG_LV_USE_IMGFONT=y
+CONFIG_LV_USE_QRCODE=y

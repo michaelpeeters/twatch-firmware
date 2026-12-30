@@ -30,6 +30,8 @@ const tr_nl_t I18N_NL[] = {
     { "Énergie", "Batterij" },
     { "À propos", "Over" },
     { "Mise à jour", "Update" },
+    { "Projet et manuel :", "Project en handleiding:" },
+    { "Télécharger la dernière version :", "Nieuwste versie downloaden:" },
     { "Rétro", "Retro" }, { "Pub", "Pub" }, { "Digital", "Digitaal" },
     { "Terre", "Aarde" }, { "Mots", "Woorden" },
     { "CADRAN", "WIJZERPLAAT" },

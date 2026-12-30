@@ -37,6 +37,8 @@ static const tr_t EN[] = {
     { "Énergie", "Battery" },
     { "À propos", "About" },
     { "Mise à jour", "Update" },
+    { "Projet et manuel :", "Project and manual:" },
+    { "Télécharger la dernière version :", "Download the latest version:" },
     { "Rétro", "Retro" }, { "Pub", "Pub" }, { "Digital", "Digital" },
     { "Terre", "Earth" }, { "Mots", "Words" },
     { "CADRAN", "WATCH FACE" },

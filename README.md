@@ -1,3 +1,5 @@
+<img src="docs/img/icon.svg" alt="" width="96" align="right">
+
 # T-Watch 2020 V3 firmware for Android
 
 [![build](https://github.com/michaelpeeters/twatch-firmware/actions/workflows/build.yml/badge.svg)](https://github.com/michaelpeeters/twatch-firmware/actions/workflows/build.yml)

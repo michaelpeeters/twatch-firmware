@@ -1508,6 +1508,16 @@ static void build_menu(void)
 /* Mise à jour par Wi-Fi                                                */
 /* ------------------------------------------------------------------ */
 static lv_timer_t *o_reboot_t;
+static lv_obj_t *o_dl[2];            /* where to download: text and QR code */
+
+static void ota_dl_show(bool on)
+{
+    for (int i = 0; i < 2; i++) {
+        if (!o_dl[i]) continue;
+        if (on) lv_obj_remove_flag(o_dl[i], LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(o_dl[i], LV_OBJ_FLAG_HIDDEN);
+    }
+}
 
 static void ota_reboot_cb(lv_timer_t *t) { ota_reboot_now(); }
 
@@ -1520,6 +1530,7 @@ static void ota_title(void)
 static void ota_ui_running(void)
 {
     ota_title();
+    ota_dl_show(false);              /* the phone is on the watch's network now: no internet */
     /* identifiants en gros, mot de passe groupé par 4 */
     const char *pw = ota_password();
     char g[40] = "";
@@ -1546,6 +1557,7 @@ static void ota_ui_idle(void)
 {
     char b[220];
     ota_title();
+    ota_dl_show(o_app < 0);
     if (o_app >= 0) snprintf(b, sizeof(b), "%s", _("La montre crée un réseau Wi-Fi pour saisir les réglages ; "
                                                  "le Bluetooth est coupé pendant ce temps."));
     else snprintf(b, sizeof(b), _("Version installée : %s\n\nLa montre crée un réseau Wi-Fi ; le Bluetooth est coupé "
@@ -1686,6 +1698,22 @@ void ui_on_ota(int code)
     }
 }
 
+/* Address of the project as a QR code, so nobody has to type it */
+#define PROJECT_URL "https://github.com/michaelpeeters/twatch-firmware"
+
+static lv_obj_t *mk_qr(lv_obj_t *parent, const char *url)
+{
+    lv_obj_t *q = lv_qrcode_create(parent);
+    lv_qrcode_set_size(q, 160);
+    lv_qrcode_set_dark_color(q, lv_color_black());
+    lv_qrcode_set_light_color(q, lv_color_white());
+    lv_qrcode_update(q, url, strlen(url));
+    lv_obj_set_style_border_color(q, lv_color_white(), 0);      /* the quiet zone scanners need */
+    lv_obj_set_style_border_width(q, 14, 0);
+    bubble(q);
+    return q;
+}
+
 static void build_ota(void)
 {
     lv_obj_t *col = mk_page(SCR_OTA, _("Mise à jour"));
@@ -1712,6 +1740,10 @@ static void build_ota(void)
     o_prev = mk_button(col, "", C_CARD, prev_cb, NULL);
     lv_obj_set_size(o_prev, lv_pct(100), 44);
     lv_obj_add_flag(o_prev, LV_OBJ_FLAG_HIDDEN);
+    o_dl[0] = mk_label(col, &font_text_16, C_FG, _("Télécharger la dernière version :"));
+    lv_label_set_long_mode(o_dl[0], LV_LABEL_LONG_WRAP);
+    lv_obj_set_width(o_dl[0], lv_pct(100));
+    o_dl[1] = mk_qr(col, PROJECT_URL "/releases/latest");
     o_prev_modal = mk_modal(s_scr[SCR_OTA], _("Revenir à la version précédente ?"),
                             _("La montre redémarre dessus. Réglages et appairage sont conservés."),
                             _("Revenir"), C_WARN, prev_confirm_cb);
@@ -1948,7 +1980,13 @@ static void build_about(void)
     a_lbl = mk_label(s, &font_text_16, C_DIM, "");
     lv_obj_set_width(a_lbl, BOARD_LCD_W - 24);
     lv_label_set_long_mode(a_lbl, LV_LABEL_LONG_WRAP);
-    lv_obj_set_pos(a_lbl, 12, 92);
+    lv_obj_set_pos(a_lbl, 12, 370);
+    lv_obj_t *pl = mk_label(s, &font_text_16, C_FG, _("Projet et manuel :"));
+    lv_obj_set_pos(pl, 12, 94);
+    lv_obj_align(mk_qr(s, PROJECT_URL), LV_ALIGN_TOP_MID, 0, 120);
+    lv_obj_t *pu = mk_label(s, &font_small_14, C_DIM, "github.com/michaelpeeters/\ntwatch-firmware");
+    lv_obj_set_style_text_align(pu, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_align(pu, LV_ALIGN_TOP_MID, 0, 318);
     lv_obj_set_style_pad_bottom(a_lbl, 16, 0);
     lv_obj_t *rb = mk_button(s, with_sym(LV_SYMBOL_REFRESH, _("Redémarrer la montre")), C_CARD, reboot_cb, NULL);
     lv_obj_set_size(rb, BOARD_LCD_W - 24, 40);
