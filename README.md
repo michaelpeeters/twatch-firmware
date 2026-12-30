@@ -41,9 +41,12 @@ backlight is wired differently.
 You need the watch, its USB cable and a computer with [Python](https://www.python.org/downloads/)
 (on Windows, tick *Add Python to PATH* while installing).
 
-**0. Download** `twatch-v3-full.bin` from the
+**0. Download** `twatch2020v3-<version>-first-install.bin` from the
 [latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest) (log in to GitHub first), or use
 the one in the shared zip. Open a terminal in the folder where you saved it, and connect the watch by USB.
+
+In the commands, replace `<version>` by the one in the file name, for example `3.8`. In release 3.7 and older the files are called
+`twatch-v3-full.bin` (first install) and `twatch-v3-app.bin` (update).
 
 **1. Get the tool**
 
@@ -61,7 +64,7 @@ esptool --chip esp32 --baud 921600 read-flash 0x0 0x1000000 my-watch-backup.bin
 **3. Install.** This removes the current firmware, its settings and its pairing.
 
 ```bash
-esptool --chip esp32 --baud 921600 write-flash 0x0 twatch-v3-full.bin
+esptool --chip esp32 --baud 921600 write-flash 0x0 twatch2020v3-<version>-first-install.bin
 ```
 
 The watch restarts by itself and shows the Trek face. Next: [pair it with the phone](#pair-with-the-phone).
@@ -82,20 +85,20 @@ straight from the browser. Connect, choose the file, put the address in the box 
 
 | You want | File | Address (`0x`) |
 |---|---|---|
-| First install; removes settings and pairing | `twatch-v3-full.bin` | `0` |
-| Update; keeps settings and pairing | `twatch-v3-app.bin` | `20000` |
+| First install; removes settings and pairing | `twatch2020v3-<version>-first-install.bin` | `0` |
+| Update; keeps settings and pairing | `twatch2020v3-<version>-update.bin` | `20000` |
 
-The address matters: `twatch-v3-app.bin` at `0` gives a watch that does not start (repair: `twatch-v3-full.bin` at `0`).
+The address matters: `twatch2020v3-<version>-update.bin` at `0` gives a watch that does not start (repair: `twatch2020v3-<version>-first-install.bin` at `0`).
 Make the backup of step 2 first; the site has a *Backup* button too. Its *Terminal* button only shows
 the watch's log, for finding faults; you do not need it.
 
 ### Update later
 
-The watch does not look for updates itself: download `twatch-v3-app.bin` from the
+The watch does not look for updates itself: download `twatch2020v3-<version>-update.bin` from the
 [latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest) (private: log in to GitHub with an account that
 has access). Settings and pairing are kept. Then choose one way:
 
-- **By USB:** the browser method above, or `esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch-v3-app.bin`
+- **By USB:** the browser method above, or `esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch2020v3-<version>-update.bin`
 - **By Wi-Fi, without a cable:** on the watch swipe left › *Settings › Update › Start*. It makes its own Wi-Fi network and shows
   the password. Connect the phone or computer that has the file to it, open `http://192.168.4.1`, choose the file and press *Send*.
   **Versions before v3.7 show an empty page there: update those by USB once.**

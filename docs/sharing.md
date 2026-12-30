@@ -3,7 +3,7 @@
 The repository is private. Someone without a GitHub account gets a zip:
 
 ```bash
-tools/make-share.sh          # after a build; writes build/share/twatch-v3-<version>.zip
+tools/make-share.sh          # after a build; writes build/share/twatch2020v3-<version>.zip
 ```
 
 It contains the firmware ready to flash, the README and docs, and the source of the last commit. It
