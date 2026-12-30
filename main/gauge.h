@@ -9,7 +9,7 @@
  *    comparant avec les valeurs enregistrées en NVS ;
  *  - trois ancres recalent l'état de charge :
  *      PLEIN  fin de charge (USB, charge terminée, > 4,10 V)        → 100 %
- *      BAS    tension < 3,45 V sous faible courant, 2 fois de suite →   4 %
+ *      BAS    tension < 3,65 V sous faible courant, 3 fois de suite → 7,5 %
  *      VIDE   démarrage après coupure AXP (dernière tension < 3,55 V) → 0 %
  *  - entre deux ancres connues, l'écart compté donne une mesure de capacité
  *    (PLEIN→BAS, PLEIN→VIDE, BAS/VIDE→PLEIN). La capacité retenue converge
@@ -26,9 +26,13 @@ enum { G_ANCHOR_NONE = 0, G_ANCHOR_FULL, G_ANCHOR_LOW, G_ANCHOR_EMPTY };
 
 #define GAUGE_MAGIC        0x47415532u   /* « GAU2 » */
 #define GAUGE_FULL_MV      4100
-#define GAUGE_LOW_MV       3450
-#define GAUGE_LOW_SOC      0.04f
-#define GAUGE_LOW_MAX_MA   40.0f
+/* 3650 mV = 7.5 % on the curve in power.c. It was 3450 (4 %), but nobody drains a watch
+ * that far, so a worn battery was never learned and showed 62 % when nearly empty. */
+#define GAUGE_LOW_MV       3650
+#define GAUGE_LOW_SOC      0.075f
+#define GAUGE_LOW_MAX_MA   20.0f         /* screen off: no sag */
+#define GAUGE_LOW_COUNT    3
+#define GAUGE_LAST_MV      3450          /* above this never show 0 % */
 #define GAUGE_EMPTY_MV     3550
 #define GAUGE_CHG_EFF      0.99f         /* rendement coulombique LiPo */
 #define GAUGE_CAP_MIN      40.0f
@@ -60,9 +64,12 @@ bool  gauge_core_count(gauge_state_t *g, uint32_t chg, uint32_t dchg, float mah_
 bool  gauge_core_step(gauge_state_t *g, float mv, float i_dchg_ma, bool vbus, bool charging);
 int   gauge_core_percent(const gauge_state_t *g, bool vbus, bool charging);
 bool  gauge_core_learn(gauge_state_t *g, float meas_mah);
+/* capacity never measured: take it from the previous run, if that went from full to nearly empty */
+bool  gauge_core_seed(gauge_state_t *g, float used_mah, int pct_start, int ocv_pct_end);
 
 /* ---- module (AXP + NVS) ---- */
 void  gauge_init(float nominal_mah, int ocv_pct, bool power_on_reset);
 void  gauge_update(float mv, float i_dchg_ma, bool vbus, bool charging, int ocv_pct);
+void  gauge_seed(float used_mah, int pct_start, int ocv_pct_end);
 int   gauge_percent(bool vbus, bool charging);
 const gauge_state_t *gauge_state(void);

@@ -30,6 +30,15 @@ bool gauge_core_learn(gauge_state_t *g, float meas)
     return true;
 }
 
+bool gauge_core_seed(gauge_state_t *g, float used, int pct_start, int ocv_pct_end)
+{
+    if (g->n_learn || pct_start < 100 || ocv_pct_end > 10) return false;
+    if (!gauge_core_learn(g, used / (1.0f - ocv_pct_end / 100.0f))) return false;
+    if (g->known && g->anchor == G_ANCHOR_FULL)            /* what is really left since the last full charge */
+        g->soc_mah = clampf(g->cap_mah - g->out_since + g->in_since, 0, g->cap_mah);
+    return true;
+}
+
 void gauge_core_boot(gauge_state_t *g, bool restored, bool power_on, float nominal,
                      int ocv_pct, uint32_t chg, uint32_t dchg, float k)
 {
@@ -99,7 +108,7 @@ bool gauge_core_step(gauge_state_t *g, float mv, float i_dchg_ma, bool vbus, boo
     }
 
     if (!vbus && mv < GAUGE_LOW_MV && i_dchg_ma < GAUGE_LOW_MAX_MA) {     /* --- BAS --- */
-        if (++g->low_cnt < 2) return false;                              /* confirmé 2 fois */
+        if (++g->low_cnt < GAUGE_LOW_COUNT) return false;
         if (g->anchor == G_ANCHOR_LOW && g->known) return false;
         if (g->known && g->anchor == G_ANCHOR_FULL) {
             gauge_core_learn(g, (g->out_since - g->in_since) / (1.0f - GAUGE_LOW_SOC));
@@ -121,7 +130,7 @@ int gauge_core_percent(const gauge_state_t *g, bool vbus, bool charging)
     if (vbus && charging && pct > 99) pct = 99;
     if (vbus && !charging && g->anchor == G_ANCHOR_FULL) pct = 100;
     /* au-dessus de l'ancre BAS, ne jamais afficher 0 tant que l'AXP n'a pas coupé */
-    if (pct < 1 && g->last_mv >= GAUGE_LOW_MV) pct = 1;
+    if (pct < 1 && g->last_mv >= GAUGE_LAST_MV) pct = 1;
     return pct;
 }
 
@@ -187,6 +196,13 @@ void gauge_update(float mv, float i_dchg_ma, bool vbus, bool charging, int ocv_p
     }
     if (s_g.n_learn != n_before) ESP_LOGW(TAG, "capacité mesurée %.0f mAh → retenue %.0f mAh", s_g.last_meas, s_g.cap_mah);
     if (anchored || esp_timer_get_time() - s_last_save_us >= SAVE_PERIOD_US) save();
+}
+
+void gauge_seed(float used_mah, int pct_start, int ocv_pct_end)
+{
+    if (!gauge_core_seed(&s_g, used_mah, pct_start, ocv_pct_end)) return;
+    ESP_LOGW(TAG, "capacity from the previous run: %.0f mAh, %.0f left", s_g.cap_mah, s_g.soc_mah);
+    save();
 }
 
 int gauge_percent(bool vbus, bool charging) { return gauge_core_percent(&s_g, vbus, charging); }

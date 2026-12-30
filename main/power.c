@@ -414,6 +414,7 @@ esp_err_t power_init(void)
         float v0 = axp_batt_mv();
         float ocv0 = s_charging ? v0 - axp_batt_charge_ma() * R_INT_OHM : v0 + axp_batt_discharge_ma() * R_INT_OHM;
         gauge_init(BATTERY_CAPACITY_MAH, ocv_to_pct(ocv0), rr == ESP_RST_POWERON || rr == ESP_RST_BROWNOUT);
+        if (s_last_valid) gauge_seed(s_last.used_mah, s_last.pct_start, ocv_to_pct(s_last.vbat_mv));
         s_percent = gauge_percent(s_vbus, s_charging);
     }
 

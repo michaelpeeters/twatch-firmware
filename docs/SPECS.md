@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.5`, 2026-12-29. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.6`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -16,7 +16,7 @@ State: version `0.33.1-v3.5`, 2026-12-29. "Measured" means on one real V3; "esti
 | Motor | on/off | GPIO 4 |
 | Infrared | LED, send only | GPIO 13 |
 | Audio | MAX98357 amplifier, PDM microphone | not used: amplifier supply off, microphone without clock |
-| Battery | 380 mAh nominal | learned by the gauge |
+| Battery | 380 mAh nominal | real capacity learned by the gauge (`gauge.h`); about 155 mAh on the measured watch |
 
 Power rails on V3: DCDC3 = 3.3 V for everything (never switch off); LDO2 = backlight LED only;
 LDO4 = audio amplifier only; LDO3, DCDC2, EXTEN unused. This differs from V1.
@@ -86,8 +86,13 @@ Battery current is expected to be a little higher, since the battery voltage is 
 
 On battery, previous version, 1 h 55 min connected with about 3 min of screen: 18.9 mAh, 9.9 mA average.
 v3.3 on battery, 4 h 53 min worn normally with 36 min of screen: 51.7 mAh, 10.6 mA average, 9.7 mA with the
-screen off, 100 to 87 %. That is about 36 h on 380 mAh (calculated, not run until empty). The previous version
+screen off, 100 to 87 %. The previous version
 used 10.1 mA with the screen off: most of the saving measured on USB does not show on battery.
+
+**Longest run, v3.5, night of 2026-12-29 to 30:** 13 h 51 min connected, quiet mode off, 45 min of screen: 144.9 mAh,
+10.5 mA average, 9.5 mA with the screen off. The voltage ended at 3.64 V, about 7 % on the curve in `power.c`, so this
+battery holds roughly 155 mAh instead of 380 and lasts about 15 h. The "36 h" given earlier assumed 380 mAh.
+Calculated for the same battery with 9 h of quiet mode: about 22 h.
 
 Why Bluetooth dominates: the ESP32 can only light-sleep with Bluetooth on if it has a separate
 32 kHz crystal. This board uses those pins for other things, so the main crystal keeps running.
@@ -110,4 +115,4 @@ Set 0x33 bit 7 back to 1 afterwards.
 ## Not verified yet
 
 Raise to wake and step accuracy over a longer time on a wrist, a whole night with quiet mode and an alarm, alarms set in
-Gadgetbridge, a battery run of v3.5, switching Bluetooth on to end quiet mode, TV remote range (TV off worked on one TV), next/previous and volume, real incoming calls (simulated ones work).
+Gadgetbridge, switching Bluetooth on to end quiet mode, TV remote range (TV off worked on one TV), next/previous and volume, real incoming calls (simulated ones work).

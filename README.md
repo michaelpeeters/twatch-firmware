@@ -131,8 +131,10 @@ The watch calls itself "Bangle.js" because that is a watch Gadgetbridge knows ho
 
 ## Battery
 
-Expect **about a day and a half**. That is calculated from five hours of normal wear on one watch (100 to 87 %), not
-from a full run; an older battery lasts less. Most of the standby current is Bluetooth, a
+It depends mostly on the battery's age. The watch uses about 10.5 mA in normal wear. That is **about a day and a half**
+on a battery that still holds its 380 mAh (calculated), but the one watch measured has a worn battery of about 155 mAh and
+was nearly empty after **14 hours**. The watch learns the real capacity the first time it runs from 100 % to nearly empty;
+until then the percentage is too high on a worn battery. Most of the standby current is Bluetooth, a
 limit of this chip on this board. What helps: quiet mode at night (about a third of the normal standby
 current), fewer notifications that light the screen, lower brightness. The choice of face makes no real difference. Figures: [docs/SPECS.md](docs/SPECS.md#power).
 
@@ -143,6 +145,7 @@ current), fewer notifications that light the screen, lower brightness. The choic
 | "Waiting for reconnect" | Tap the watch's card in Gadgetbridge. After a watch restart it can take 2 minutes by itself. |
 | No notifications | The app must be allowed in Gadgetbridge. While the phone's screen is on, "…also when screen is on" must be enabled too. |
 | No notifications, and a moon badge on the face | Quiet mode is on: tap the badge. |
+| Battery drops suddenly, or is empty while it showed 50 % | It has not learned the real capacity yet: charge to 100 %, then wear it until it is nearly empty, once. |
 | Music controls do nothing | Turn on "Media notifications ignore app list" in Gadgetbridge. |
 | No song title | It appears at the next track: Gadgetbridge only sends changes. |
 | Steps stay at 0 in Gadgetbridge | Check Settings › Motion › Step counter, then press Synchronise. |

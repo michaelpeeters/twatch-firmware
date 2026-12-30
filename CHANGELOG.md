@@ -2,6 +2,11 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.6 — 2026-12-30
+
+- Fixed: the battery percentage was far too high on a worn battery (62 % shown at 3.64 V, nearly empty). The gauge now
+  learns the capacity at 3.65 V instead of 3.45 V, and takes it from the previous run if that went from 100 % to nearly empty.
+
 ## 0.33.1-v3.5 — 2026-12-29
 
 - Six more faces, for people who grew up around 1980: LCD, Teletext, Radio, Arcade, Flip and Basic

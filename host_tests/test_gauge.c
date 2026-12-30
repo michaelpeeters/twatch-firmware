@@ -123,6 +123,21 @@ int main(void)
     charge_to_full();
     assert(g.n_learn == 0);
     printf("\ncharge partielle non ancrée : capacité inchangée (%.0f) — OK\n", g.cap_mah);
+    /* real run of 2026-12-29: 145 mAh from full, 3.64 V = 7 %, the gauge still said 62 % of 380 */
+    memset(&g, 0, sizeof g);
+    g.magic = GAUGE_MAGIC; g.cap_mah = 380; g.known = 1; g.anchor = G_ANCHOR_FULL;
+    g.out_since = 145; g.in_since = 20; g.soc_mah = 380 - 125;
+    assert(!gauge_core_seed(&g, 52, 100, 72) && !gauge_core_seed(&g, 145, 90, 7) && g.cap_mah == 380);
+    assert(gauge_core_seed(&g, 145, 100, 7) && fabsf(g.cap_mah - 156) < 1 && fabsf(g.soc_mah - 31) < 1);
+    assert(!gauge_core_seed(&g, 145, 100, 7));             /* once */
+    /* recharged every time at 3.62 V, never empty: still learned, and shown right */
+    C_TRUE = 156; q = 156; acc_in = acc_out = 0;
+    memset(&g, 0, sizeof g);
+    gauge_core_boot(&g, false, true, 380, 100, cnt_in, cnt_out, K);
+    charge_to_full();
+    while (q > 0.055f * C_TRUE) assert(minute_on_battery(10));
+    printf("never empty: %.0f mAh of 156, shows %d %%, real %.0f %%\n", g.cap_mah, pct(false, false), 100 * q / C_TRUE);
+    assert(g.n_learn == 1 && fabsf(g.cap_mah - 156) < 12 && abs(pct(false, false) - 6) <= 2);
     /* compteurs AXP remis à zéro : détection */
     assert(!gauge_core_count(&g, 0, 0, K));
     printf("remise à zéro des compteurs détectée — OK\n");
