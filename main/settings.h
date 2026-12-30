@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
+#define BRIGHT_MIN 2          /* of 255: for a dark bedroom (was 10) */
+
 typedef struct {
     uint8_t brightness;       /* 10..255 */
     bool    bright_auto;      /* brighter by day (daylight.h); brightness = night level */

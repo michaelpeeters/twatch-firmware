@@ -18,3 +18,4 @@ LV_FONT_DECLARE(font_ttx_24)    /* terminal, Latin-1 */
 LV_FONT_DECLARE(font_ttx_110)   /* digits and ':' */
 LV_FONT_DECLARE(font_flip_116)  /* digits */
 LV_FONT_DECLARE(font_lcars_24)  /* Antonio SemiBold: ASCII, accented capitals, 4 icons */
+LV_FONT_DECLARE(font_emoji)     /* smileys, fallback of text_16, title_20 and small_14 (emoji_font.c) */

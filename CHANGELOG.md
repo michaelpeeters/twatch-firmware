@@ -2,6 +2,16 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.7 — 2026-12-30
+
+- Smileys in notifications, calls and music are shown as small colour pictures (1602 of them). Gadgetbridge sends them as
+  text (`:-D`, `:+1:`), which was shown as text until now.
+- Raise to wake: an arm that has hardly moved for about ten minutes needs a clear raise (50 degrees instead of 28), so turning over
+  in bed no longer lights the screen. Tested with simulated movement only.
+- Brightness goes lower: 2 instead of 10 (of 255).
+- Fixed: the Wi-Fi update page (Settings › Update) stayed empty because of a script error, and named the wrong file.
+- README: installing and updating from the browser.
+
 ## 0.33.1-v3.6 — 2026-12-30
 
 - Fixed: the battery percentage was far too high on a worn battery (62 % shown at 3.64 V, nearly empty). The gauge now

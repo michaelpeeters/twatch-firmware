@@ -93,6 +93,8 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Alarms, summer time | `main/alarm_calc.h` (arithmetic), `alarm.c` (ringing), `app_alarm.c` (screens) |
 | Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd`. By hand only, never automatic (owner's choice). Quiet always means Bluetooth off: whatever switches Bluetooth on by hand must end it |
 | Raise to wake, steps | `main/wrist_tilt.h` (detection and sensitivity), `motion.c` |
+| Smileys | `main/emoji_text.c` (text to character), `emoji_font.c` (drawing), `emoji_data.c` (made by `tools/gen_emoji.py`) |
+| Update over Wi-Fi | `main/ota.c`; the web page is in the source as strings, so run its script once after a change |
 | Automatic brightness | `main/daylight.h`, `display_level()` in `display.c` |
 | Pins | `main/board.h` |
 | Texts | French is the key: `_("...")`. English in `main/i18n.c`, Dutch in `main/i18n_nl.c`; `host_tests/check_i18n.py` checks both |

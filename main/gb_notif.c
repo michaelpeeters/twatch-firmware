@@ -1,5 +1,6 @@
 /* gb_notif.c — see gb_notif.h */
 #include "gb_notif.h"
+#include "emoji.h"
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -52,11 +53,15 @@ gb_action_t gb_to_notif(const gb_msg_t *m, ancs_notif_t *n)
         put(n->app_id, sizeof(n->app_id), src);
         put(n->app_name, sizeof(n->app_name), src);
         const char *head = *title ? title : *sender ? sender : subject;
-        put(n->title, sizeof(n->title), head);
+        emoji_from_text(n->title, sizeof(n->title), head);
         if (*subject && subject != head && strcmp(subject, head) != 0 && strcmp(subject, body) != 0)
-            snprintf(n->message, sizeof(n->message), "%s%s%s", subject, *body ? "\n" : "", body);
-        else
-            put(n->message, sizeof(n->message), body);
+        {
+            size_t k = emoji_from_text(n->message, sizeof(n->message) - 1, subject);
+            if (*body) n->message[k++] = '\n';
+            emoji_from_text(n->message + k, sizeof(n->message) - k, body);
+        } else {
+            emoji_from_text(n->message, sizeof(n->message), body);
+        }
         return (*n->title || *n->message) ? GB_ACT_ADD : GB_ACT_NONE;
     }
     if (strcmp(t, "notify-") == 0) {
@@ -71,7 +76,7 @@ gb_action_t gb_to_notif(const gb_msg_t *m, ancs_notif_t *n)
         n->category = ANCS_CAT_INCOMING_CALL;
         n->flags = ANCS_FLAG_POSITIVE | ANCS_FLAG_NEGATIVE | ANCS_FLAG_IMPORTANT;
         put(n->app_id, sizeof(n->app_id), "call");
-        put(n->title, sizeof(n->title), *name ? name : gb_get_str(m, "number", ""));
+        emoji_from_text(n->title, sizeof(n->title), *name ? name : gb_get_str(m, "number", ""));
         return GB_ACT_ADD;
     }
     if (strcmp(t, "find") == 0) {

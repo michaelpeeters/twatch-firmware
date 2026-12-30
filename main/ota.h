@@ -3,7 +3,7 @@
  *
  * La montre coupe le Bluetooth, ouvre son propre point d'accès WPA2
  * (« T-Watch-MAJ », mot de passe fixe affiché à l'écran) et sert une page web
- * sur http://192.168.4.1 pour envoyer le fichier twatch2020v1-app.bin.
+ * sur http://192.168.4.1 pour envoyer le fichier twatch-v3-app.bin.
  *
  * Sécurité :
  *  - l'image est écrite dans l'autre emplacement (ota_0 / ota_1) ; l'actuel

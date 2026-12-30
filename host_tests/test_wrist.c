@@ -53,6 +53,17 @@ int main(void)
     fresh(); for (int i = 0; i < 36000; i++) put(1, 60 + 60 * sin(i * .9), 0, .1, 1);
     printf("waving for an hour: %d\n", fires); assert(fires < 40);
     fresh(); hold(1, 92, 0, 2000, .03); move(1, 92, 20, 0, 500, .05); hold(1, 20, 0, 60000, .04); assert(fires == 1);
+    /* asleep: turning over a little now and then stays dark, a real raise still works */
+    for (int s = 0; s < 3; s++) {
+        fresh(); hold(s, 45, 90, 1800000, .01);
+        for (int i = 0; i < 40; i++) { move(s, 45, 8, 90, 800, .05); hold(s, 8, 90, 240000, .01); move(s, 8, 45, 90, 800, .05); hold(s, 45, 90, 240000, .01); }
+        printf("5 hours asleep, 80 turns of 37 degrees, sensitivity %d: lit %d times\n", s, fires);
+        assert(fires == 0);
+        hold(s, 85, 90, 5000, .02); fires = 0; move(s, 85, 20, 90, 600, .05); hold(s, 20, 90, 1500, .02); assert(fires == 1);
+    }
+    /* awake again after moving about for a minute: the small raise from the keyboard counts */
+    for (int i = 0; i < 600; i++) put(1, 30 + 25 * sin(i * .9), 90, .08, 1);
+    hold(1, 5, 90, 3000, .02); fires = 0; move(1, 5, 40, 90, 400, .04); hold(1, 40, 90, 1000, .03); assert(fires == 1);
     puts("Wrist: OK");
     return 0;
 }

@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 CJ="${IDF_PATH:-/root/esp/idf556}/components/json/cJSON"
 if [ -f "$CJ/cJSON.c" ]; then CJSON="-I$CJ $CJ/cJSON.c"; else CJSON="-I/usr/include/cjson -lcjson"; fi
 gcc -std=gnu17 -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,undefined -g \
-    -Istubs -I../main -o test_host test_host.c ../main/ancs_parse.c ../main/notif_store.c && ./test_host
+    -Istubs -I../main -o test_host test_host.c ../main/ancs_parse.c ../main/notif_store.c ../main/emoji_data.c && ./test_host
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -DGAUGE_HOST_TEST \
     -I../main -o test_gauge test_gauge.c ../main/gauge.c -lm && ./test_gauge > out_g.txt && tail -1 out_g.txt && rm -f out_g.txt
 python3 check_i18n.py
@@ -21,7 +21,8 @@ gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_p
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_ir test_ir.c ../main/ir_proto.c && ./test_ir
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -DRC_NO_NVS -I../main -o test_remote test_remote.c ../main/remote_cfg.c ../main/ir_proto.c $CJSON && ./test_remote
 gcc -std=gnu17 -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,undefined -g \
-    -Istubs -I../main -o test_gb test_gb.c ../main/gb_parse.c ../main/gb_notif.c ../main/notif_store.c && ./test_gb
+    -Istubs -I../main -o test_gb test_gb.c ../main/gb_parse.c ../main/gb_notif.c ../main/notif_store.c \
+    ../main/emoji_text.c ../main/emoji_data.c && ./test_gb
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_words test_words.c ../main/words_time.c && ./test_words
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_wrist test_wrist.c -lm && ./test_wrist
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_daylight test_daylight.c -lm && ./test_daylight

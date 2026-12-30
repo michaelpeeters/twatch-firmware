@@ -1,4 +1,5 @@
 #include "notif_store.h"
+#include "emoji.h"
 #include "esp_attr.h"
 #include <string.h>
 #include "esp_timer.h"
@@ -19,6 +20,7 @@ static bool cp_supported(uint32_t cp)
 {
     if (cp >= 0x20 && cp <= 0x7E) return true;
     if (cp >= 0xA1 && cp <= 0xFF) return true;
+    if (cp >= EMOJI_CP && cp < EMOJI_CP + (uint32_t)emoji_count) return true;
     switch (cp) {
     case 0x152: case 0x153: case 0x178:
     case 0x2013: case 0x2014: case 0x2018: case 0x2019:
@@ -33,6 +35,10 @@ static int utf8_put(char *o, uint32_t cp)
 {
     if (cp < 0x80) { o[0] = cp; return 1; }
     if (cp < 0x800) { o[0] = 0xC0 | (cp >> 6); o[1] = 0x80 | (cp & 0x3F); return 2; }
+    if (cp >= 0x10000) {
+        o[0] = 0xF0 | (cp >> 18); o[1] = 0x80 | ((cp >> 12) & 0x3F); o[2] = 0x80 | ((cp >> 6) & 0x3F); o[3] = 0x80 | (cp & 0x3F);
+        return 4;
+    }
     o[0] = 0xE0 | (cp >> 12); o[1] = 0x80 | ((cp >> 6) & 0x3F); o[2] = 0x80 | (cp & 0x3F);
     return 3;
 }

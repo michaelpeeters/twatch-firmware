@@ -96,3 +96,8 @@ Blue Marble 2002 (NASA Goddard Space Flight Center, image by Reto Stöckli) and 
 `font_seg_*` are made from DSEG 0.46 (Copyright (c) 2020, keshikan), `font_pixel_*` from Press Start 2P (CodeMan38),
 `font_ttx_*` from VT323 (The VT323 Project Authors) and `font_flip_116` from Bebas Neue (The Bebas Neue Project Authors), all under the
 SIL Open Font License 1.1 (https://openfontlicense.org).
+
+## Smileys
+
+The pictures in `main/emoji_data.c` are made from Noto Color Emoji (Copyright Google Inc.), SIL Open Font License 1.1. The names come
+from the emoji list of android-emojify (AniTrend, Apache License 2.0), as used by Gadgetbridge.

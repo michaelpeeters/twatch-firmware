@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "gb_notif.h"
+#include "emoji.h"
 #include "notif_store.h"
 
 int64_t g_fake_time_us;          /* clock of stubs/esp_timer.h */
@@ -48,6 +49,28 @@ int main(void)
     assert(gb_get_int(&m, "dur", 0) == 3600 && !strcmp(gb_get(&m, "track"), "Afl. 1: \"x\"") && gb_to_notif(&m, &n) == GB_ACT_NONE);
     assert(P("\x10GB({\"t\":\"audio\",\"v\":53.333})") == GB_LINE_MSG && gb_get_int(&m, "v", -1) == 53);
     assert(P("\x10GB({\"t\":\"find\",\"n\":true})") == GB_LINE_MSG && gb_to_notif(&m, &n) == GB_ACT_ADD);
+
+    /* smileys: names and text faces become one private character each */
+    #define E(s) (emoji_from_text(eb, sizeof eb, s), eb)
+    char eb[64];
+    static const char *const FACE[] = { "O:-)", ":-D", ":'D", "X-D", ";-)", ":-)", ":-p", "B-)", ":-/", ":-S", ";-*", ":-*", ":-P", ";-P", "X-P",
+        ":-@", ":'(", ":-(", ":-O", "X-o", "(-:", "<-@", "@->", ":)", ":*", "<3", ":+1:", ":-1:", ":be:", ":100:", ":heart_eyes:" };
+    for (size_t i = 0; i < sizeof FACE / sizeof *FACE; i++)
+        if (strlen(E(FACE[i])) != 4 || (unsigned char)eb[0] != 0xF3) { printf("smiley %s\n", FACE[i]); assert(0); }
+    for (int i = 0; i < emoji_count; i++) {
+        assert(!i || strcmp(emoji_tab[i - 1].name, emoji_tab[i].name) <= 0);
+        char t[80];
+        snprintf(t, sizeof t, ":%s:", emoji_tab[i].name);
+        assert(strlen(E(t)) == 4);
+    }
+    assert(strlen(E("ok:joy::joy:!")) == 11);
+    static const char *const KEEP[] = { "12:30:45", "aa:be:12:cd", "http://x.be:8080/a", "Let op:* a", "5<30", "x -> y", ":nope:", "10:100:5", ":", "" };
+    for (size_t i = 0; i < sizeof KEEP / sizeof *KEEP; i++) assert(!strcmp(E(KEEP[i]), KEEP[i]));
+    for (size_t k = 1; k < 12; k++) { char s[12]; assert(emoji_from_text(s, k, "a:joy::joy:") < k && strlen(s) < k); }
+    assert(P("\x10GB({\"t\":\"notify\",\"id\":10,\"src\":\"X\",\"title\":\"A :tada:\",\"body\":\"caf\\xe9 :-D\"})") == GB_LINE_MSG);
+    assert(gb_to_notif(&m, &n) == GB_ACT_ADD);
+    text_sanitize(n.title); text_sanitize(n.message);
+    assert(strlen(n.title) == 6 && strlen(n.message) == 10);
 
     /* longest body, all 3-byte characters: must not overflow */
     static char big[4096];

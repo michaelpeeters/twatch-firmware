@@ -18,6 +18,7 @@
 #include "app_events.h"
 #include "gb_parse.h"
 #include "gb_notif.h"
+#include "emoji.h"
 #include "gb_steps.h"
 #include "alarm.h"
 #include "esp_app_desc.h"
@@ -230,9 +231,9 @@ static void on_music(const char *t)
     portEXIT_CRITICAL(&s_mmux);
     if (strcmp(t, "musicinfo") == 0) {
         long dur = gb_get_int(&s_msg, "dur", 0);
-        snprintf(m.title, sizeof(m.title), "%s", gb_get_str(&s_msg, "track", ""));
-        snprintf(m.artist, sizeof(m.artist), "%s", gb_get_str(&s_msg, "artist", ""));
-        snprintf(m.album, sizeof(m.album), "%s", gb_get_str(&s_msg, "album", ""));
+        emoji_from_text(m.title, sizeof(m.title), gb_get_str(&s_msg, "track", ""));
+        emoji_from_text(m.artist, sizeof(m.artist), gb_get_str(&s_msg, "artist", ""));
+        emoji_from_text(m.album, sizeof(m.album), gb_get_str(&s_msg, "album", ""));
         m.duration_s = dur > 0 ? (float)dur : 0;
     } else if (strcmp(t, "musicstate") == 0) {
         long pos = gb_get_int(&s_msg, "position", 0);

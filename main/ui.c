@@ -1412,7 +1412,7 @@ static void build_menu(void)
     lv_obj_set_style_margin_left(m_slider, 8, 0);
     lv_obj_set_style_margin_top(m_slider, 6, 0);
     lv_obj_set_style_margin_bottom(m_slider, 6, 0);
-    lv_slider_set_range(m_slider, 10, 255);
+    lv_slider_set_range(m_slider, BRIGHT_MIN, 255);
     lv_obj_set_ext_click_area(m_slider, 10);
     lv_obj_add_event_cb(m_slider, menu_slider_cb, LV_EVENT_VALUE_CHANGED, NULL);
     lv_obj_add_event_cb(m_slider, menu_slider_cb, LV_EVENT_RELEASED, NULL);
@@ -2323,8 +2323,10 @@ static void quick_tile_cb(lv_event_t *ev)
 static void quick_bri_cb(lv_event_t *ev)
 {
     int d = (int)(intptr_t)lv_event_get_user_data(ev);
-    int v = settings_get()->brightness + d;
-    if (v < 10) v = 10;
+    int b = settings_get()->brightness, v = b + d;
+    /* one more step below the old minimum of 10 */
+    if (d < 0 && v < 10) v = b > 10 ? 10 : BRIGHT_MIN;
+    if (d > 0 && b < 10) v = 10;
     if (v > 255) v = 255;
     settings_get()->brightness = (uint8_t)v;
     display_set_brightness(display_level());
@@ -2377,7 +2379,7 @@ static void build_quick(void)
     q_bri = lv_bar_create(s);
     lv_obj_set_size(q_bri, 100, 10);
     lv_obj_set_pos(q_bri, 70, 197);
-    lv_bar_set_range(q_bri, 10, 255);
+    lv_bar_set_range(q_bri, BRIGHT_MIN, 255);
     lv_obj_set_style_bg_color(q_bri, C_OFF, LV_PART_MAIN);
     lv_obj_set_style_bg_color(q_bri, C_FG, LV_PART_INDICATOR);
     bubble(q_bri);

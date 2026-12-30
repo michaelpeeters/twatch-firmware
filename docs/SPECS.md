@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.6`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.7`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -32,7 +32,7 @@ Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_A
 | 0x1000 / 0x8000 | bootloader / partition table |
 | 0x9000 (24 KB) | settings, **Bluetooth pairing keys**, battery gauge. Never write here when updating |
 | 0x10000 | which app slot starts |
-| 0x20000 / 0x320000 | app slots, 3 MB each (the app is about 2 MB) |
+| 0x20000 / 0x320000 | app slots, 3 MB each (the app is about 2.5 MB, of which 0.4 MB smileys) |
 | 0x620000 | crash dump |
 
 ## Fixed settings: `main/profile.h`
@@ -43,7 +43,7 @@ Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_A
 | Vibration | on | |
 | Notification lights the screen | on | |
 | Step counter | on | |
-| Raise to wake | on, medium sensitivity | change of position of 28 degrees or more, then still with the screen facing up (within 53 degrees). Checked 10 times a second, 5 at rest, not in quiet mode; no measurable power cost |
+| Raise to wake | on, medium sensitivity | change of position of 28 degrees or more, then still with the screen facing up (within 53 degrees). After about ten minutes with under 4 % movement: 50 degrees or more and within 44. Checked 10 times a second, 5 at rest, not in quiet mode; no measurable power cost |
 | Glance | 4 s | raise to wake; same brightness as the normal screen |
 | Double tap to wake | off | lets the touch chip hibernate |
 | Screen timeout | 8 s | |
@@ -114,5 +114,5 @@ Set 0x33 bit 7 back to 1 afterwards.
 
 ## Not verified yet
 
-Raise to wake and step accuracy over a longer time on a wrist, a whole night with quiet mode and an alarm, alarms set in
+Raise to wake and step accuracy over a longer time on a wrist, the stricter raise to wake during sleep, a complete update over Wi-Fi, a whole night with quiet mode and an alarm, alarms set in
 Gadgetbridge, switching Bluetooth on to end quiet mode, TV remote range (TV off worked on one TV), next/previous and volume, real incoming calls (simulated ones work).

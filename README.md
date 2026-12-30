@@ -16,14 +16,14 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 
 | | |
 |---|---|
-| **Notifications** | Vibrates and lights the screen. Dismissing on the watch dismisses on the phone. |
+| **Notifications** | Vibrates and lights the screen. Dismissing on the watch dismisses on the phone. Smileys are shown in colour. |
 | **Calls** | Shows who is calling; accept or reject from the watch. |
 | **Music and podcasts** | Play/pause, previous/next, volume (tested with AntennaPod: play/pause). |
 | **Time** | Set by the phone, summer time included; kept by the watch's own clock chip. |
 | **Steps** | Counted by the motion sensor, sent to Gadgetbridge every 10 minutes. |
 | **Alarm** | Wakes you by vibration, also in quiet mode. See [Alarm](#alarm). |
 | **Quiet mode** | For the night or a meeting: no alerts, and it saves battery. Only by hand, never by itself. See [Quiet mode](#quiet-mode). |
-| **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. Off in quiet mode. |
+| **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. After about ten minutes of hardly moving (asleep) only a clear raise counts. Off in quiet mode. |
 | **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
 | **Languages** | English, French, Dutch. |
 | **Apps** | Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
@@ -74,11 +74,30 @@ To go back: the same command with `my-watch-backup.bin`.
   and log in again.
 - `esptool` is not found: use `python -m esptool` instead.
 
-**Update later** (keeps pairing and settings): download `twatch-v3-app.bin` and run
+### Install from the browser instead
 
-```bash
-esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch-v3-app.bin
-```
+No Python needed. In Chrome or Edge (one user did it in Firefox), open [esptool.spacehuhn.com](https://esptool.spacehuhn.com),
+a site of someone else that writes the file over USB. Connect, choose the file, put the address in the box and press *Program*:
+
+| You want | File | Address (`0x`) |
+|---|---|---|
+| First install; removes settings and pairing | `twatch-v3-full.bin` | `0` |
+| Update; keeps settings and pairing | `twatch-v3-app.bin` | `20000` |
+
+The address matters: `twatch-v3-app.bin` at `0` gives a watch that does not start (repair: `twatch-v3-full.bin` at `0`).
+Make the backup of step 2 first; the site has a *Backup* button too. Its *Terminal* button only shows
+the watch's log, for finding faults; you do not need it.
+
+### Update later
+
+The watch does not look for updates itself: download `twatch-v3-app.bin` from the
+[latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest) (private: log in to GitHub with an account that
+has access). Settings and pairing are kept. Then choose one way:
+
+- **By USB:** the browser method above, or `esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch-v3-app.bin`
+- **By Wi-Fi, without a cable:** on the watch swipe left › *Settings › Update › Start*. It makes its own Wi-Fi network and shows
+  the password. Connect the phone or computer that has the file to it, open `http://192.168.4.1`, choose the file and press *Send*.
+  **Versions before v3.7 show an empty page there: update those by USB once.**
 
 ### Or let an AI assistant help
 
@@ -146,6 +165,8 @@ current), fewer notifications that light the screen, lower brightness. The choic
 | No notifications | The app must be allowed in Gadgetbridge. While the phone's screen is on, "…also when screen is on" must be enabled too. |
 | No notifications, and a moon badge on the face | Quiet mode is on: tap the badge. |
 | Battery drops suddenly, or is empty while it showed 50 % | It has not learned the real capacity yet: charge to 100 %, then wear it until it is nearly empty, once. |
+| The screen lights up too easily | Settings › Motion: sensitivity low, or quiet mode at night. |
+| Too bright at night, even at the lowest | Settings › Display: slider fully left, and Auto on: the slider is then the night level. |
 | Music controls do nothing | Turn on "Media notifications ignore app list" in Gadgetbridge. |
 | No song title | It appears at the next track: Gadgetbridge only sends changes. |
 | Steps stay at 0 in Gadgetbridge | Check Settings › Motion › Step counter, then press Synchronise. |

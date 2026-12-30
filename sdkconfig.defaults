@@ -176,3 +176,6 @@ CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
 # Grands tableaux statiques (notifications, journal, tampons de page…) marqués
 # EXT_RAM_BSS_ATTR : en PSRAM, la RAM interne reste à la radio et aux piles.
 CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+
+# smileys in messages (main/emoji_font.c)
+CONFIG_LV_USE_IMGFONT=y
