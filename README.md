@@ -76,8 +76,9 @@ To go back: the same command with `my-watch-backup.bin`.
 
 ### Install from the browser instead
 
-No Python needed. In Chrome or Edge (one user did it in Firefox), open [esptool.spacehuhn.com](https://esptool.spacehuhn.com),
-a site of someone else that writes the file over USB. Connect, choose the file, put the address in the box and press *Program*:
+No Python needed. In Chrome or Edge (one user did it in Firefox), open [ESP Web Tool](https://esptool.spacehuhn.com).
+It is free and [open source](https://github.com/SpacehuhnTech/espwebtool), uses the flashing code of the chip's maker, and writes over USB
+straight from the browser. Connect, choose the file, put the address in the box and press *Program*:
 
 | You want | File | Address (`0x`) |
 |---|---|---|
