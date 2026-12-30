@@ -28,6 +28,7 @@
 #include "ui.h"
 #include "ble.h"
 #include "ota.h"
+#include "remote_test.h"
 #include "crashlog.h"
 #include "sdr_mode.h"
 #include "app.h"
@@ -107,7 +108,7 @@ static void handle_axp(void)
     }
     if (m & (AXP_IRQ_VBUS_CONNECT | AXP_IRQ_VBUS_REMOVED | AXP_IRQ_CHG_START | AXP_IRQ_CHG_DONE)) {
         power_update();
-        ui_on_power();
+        if (ui_on_power()) screen_wake();
         if (m & (AXP_IRQ_VBUS_CONNECT | AXP_IRQ_VBUS_REMOVED)) {
             screen_wake();
             if (settings_get()->vibrate) power_vibrate(VIB_SHORT);
@@ -116,7 +117,7 @@ static void handle_axp(void)
     if (m & (AXP_IRQ_LOWBAT_L1 | AXP_IRQ_LOWBAT_L2)) {
         ESP_LOGW(TAG, "batterie faible (AXP)");
         power_update();
-        ui_on_power();
+        if (ui_on_power()) screen_wake();
     }
 }
 
@@ -167,6 +168,9 @@ static void handle_event(const app_event_t *ev)
         screen_wake();                    /* garder l'écran sur la progression */
         ui_on_ota(ev->a);
         break;
+#if CONFIG_TW_REMOTE_TEST
+    case EV_TEST: remote_test_run(); break;
+#endif
     case EV_TOUCH_INT:
         if (display_tap_begin()) s_tapping = true;
         break;
@@ -268,7 +272,7 @@ static void app_task(void *arg)
             power_update();
             motion_tick();                /* minuit, sauvegarde des pas */
             ble_set_battery((uint8_t)power_percent());
-            ui_on_power();
+            if (ui_on_power()) screen_wake();
         }
     }
 }
@@ -338,6 +342,9 @@ void app_main(void)
 #if !TW_DIAG_BLE_ONLY
     ESP_ERROR_CHECK(display_init());
     ui_init();
+#if CONFIG_TW_REMOTE_TEST
+    remote_test_start();
+#endif
 #else
     ESP_LOGW(TAG, "DIAGNOSTIC : BLE seul, écran non initialisé");
 #endif

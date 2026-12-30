@@ -87,6 +87,7 @@ set_source_files_properties(
     ${CMAKE_CURRENT_SOURCE_DIR}/crashlog.c
     ${CMAKE_CURRENT_SOURCE_DIR}/gauge.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ota.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ota_online.c
     PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wno-unused-parameter;-Wno-missing-field-initializers"
 )
 target_link_libraries(${COMPONENT_LIB} INTERFACE "-u lv_mem_init")

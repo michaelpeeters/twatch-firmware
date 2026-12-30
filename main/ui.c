@@ -10,6 +10,9 @@
 #include "face_earth.h"
 #include "face_words.h"
 #include "face_console.h"
+#include "gh_release.h"
+#include "ota_online.h"
+#include "saver.h"
 #include "face_retro.h"
 #include "board.h"
 #include "power.h"
@@ -87,7 +90,7 @@ static lv_obj_t *m_slider, *m_sw_brauto, *m_sw_vib, *m_sw_bt, *m_bm_tmo, *m_bm_f
 static void menu_lang_cb(lv_event_t *ev);
 static lv_timer_t *w_clock_t;
 static lv_obj_t *m_sum[7], *m_bt_info, *m_confirm;
-static lv_obj_t *o_info, *o_bar, *o_status, *o_btn, *o_pw, *o_prev, *o_prev_modal, *o_title;
+static lv_obj_t *o_info, *o_bar, *o_status, *o_btn, *o_pw, *o_prev, *o_prev_modal, *o_title, *o_gh, *o_qr;
 static int o_app = -1;           /* ≥ 0 : session « réglages » de cette app (WebRX), sinon mise à jour */
 static void ota_ui_idle(void);
 static void build_ota(void);
@@ -103,7 +106,7 @@ static lv_timer_t *p_timer;
 static lv_timer_t *mu_timer;
 static void media_refresh(bool full);
 /* appairage */
-static lv_obj_t *pa_code, *pa_hint;
+static lv_obj_t *pa_code, *pa_hint, *pa_qr;     /* the code of the phone appears in the place of the QR code */
 static lv_timer_t *pa_timer;
 /* à propos */
 static lv_obj_t *a_lbl;
@@ -423,6 +426,8 @@ static void watch_update_time(bool force)
 static void quiet_badge_cb(lv_event_t *ev) { ui_set_quiet(false); }
 static void quiet_badge_update(void)
 {
+    lv_label_set_text(lv_obj_get_child(w_dnd, 0), settings_get()->saver ? with_sym(LV_SYMBOL_BATTERY_1, _("Économie")) :
+                      with_sym(SYM_MOON, _("Calme")));
     if (settings_get()->dnd) lv_obj_remove_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
     else lv_obj_add_flag(w_dnd, LV_OBJ_FLAG_HIDDEN);
 }
@@ -451,7 +456,6 @@ static void apply_face(void)
         lv_obj_set_style_pad_hor(w_dnd, 9, 0);
         lv_obj_set_style_radius(w_dnd, 14, 0);
         lv_obj_set_ext_click_area(w_dnd, 14);
-        lv_label_set_text(lv_obj_get_child(w_dnd, 0), with_sym(SYM_MOON, _("Calme")));
     }
     if (f == FACE_CONSOLE) lv_obj_align(w_dnd, LV_ALIGN_TOP_LEFT, 64, 163);     /* over the year and day number */
     else if (f == FACE_EARTH) lv_obj_align(w_dnd, LV_ALIGN_BOTTOM_RIGHT, -8, -8);
@@ -994,8 +998,8 @@ static void menu_nav_cb(lv_event_t *ev)
     scr_id_t id = (scr_id_t)(uintptr_t)lv_event_get_user_data(ev);
     if (id == SCR_PAIR) {
         if (!ble_running()) { toast(_("Activez d'abord le Bluetooth")); return; }
-        lv_label_set_text(pa_code, "------");
-        lv_obj_set_style_text_color(pa_code, C_DIM, 0);
+        lv_label_set_text(pa_code, "");
+        lv_obj_remove_flag(pa_qr, LV_OBJ_FLAG_HIDDEN);
 #if CONFIG_TW_PHONE_ANDROID
         lv_label_set_text(pa_hint, _("Gadgetbridge : + puis\nBangle.js T-Watch"));
 #else
@@ -1527,8 +1531,56 @@ static void ota_title(void)
                                    ota_get_page() == OTA_PAGE_REMOTE ? _("Télécommandes") : _("Wi-Fi et radios"));
 }
 
+/* Update from GitHub: one button, that looks, installs or cancels */
+enum { GH_CHECK, GH_INSTALL, GH_CANCEL };
+static int o_gh_does;
+
+static void gh_button(int does)
+{
+    char t[48];
+    if (does == GH_INSTALL) snprintf(t, sizeof(t), _("Installer la %s"), gh_short(ota_online_version()));
+    else strlcpy(t, does == GH_CANCEL ? _("Annuler") : _("Chercher sur GitHub"), sizeof(t));
+    lv_label_set_text(lv_obj_get_child(o_gh, 0), does == GH_CANCEL ? t : with_sym(LV_SYMBOL_DOWN, t));
+    lv_obj_set_style_bg_color(o_gh, does == GH_CANCEL ? C_OFF : C_ACC, 0);
+    lv_obj_remove_state(o_gh, LV_STATE_DISABLED);
+    o_gh_does = does;
+}
+
+/* while it runs, the other buttons are away */
+static void gh_running(void)
+{
+    ota_dl_show(false);
+    lv_obj_add_flag(o_btn, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(o_prev, LV_OBJ_FLAG_HIDDEN);
+    gh_button(GH_CANCEL);
+}
+
+static void gh_status(lv_color_t c, const char *t)
+{
+    lv_obj_set_style_text_color(o_status, c, 0);
+    lv_label_set_text(o_status, t);
+}
+
+static void gh_btn_cb(lv_event_t *ev)
+{
+    if (o_gh_does == GH_INSTALL) {
+        gh_running();
+        gh_status(C_FG, _("Téléchargement…"));
+        ota_online_install();
+    } else if (o_gh_does == GH_CANCEL) {
+        lv_obj_add_state(o_gh, LV_STATE_DISABLED);
+        ota_online_cancel();
+    } else {
+        const char *err = ota_online_check();
+        if (err) { gh_status(C_WARN, _(err)); return; }
+        gh_status(C_DIM, _("Recherche du Wi-Fi…"));
+        gh_running();
+    }
+}
+
 static void ota_ui_running(void)
 {
+    lv_obj_add_flag(o_gh, LV_OBJ_FLAG_HIDDEN);
     ota_title();
     ota_dl_show(false);              /* the phone is on the watch's network now: no internet */
     /* identifiants en gros, mot de passe groupé par 4 */
@@ -1541,11 +1593,15 @@ static void ota_ui_running(void)
     }
     g[o] = 0;
     char b[96];
-    snprintf(b, sizeof(b), _("Wi-Fi « %s », mot de passe :"), ota_ssid());
+    snprintf(b, sizeof(b), _("Scanner pour se connecter, ou Wi-Fi « %s », mot de passe :"), ota_ssid());
     lv_label_set_text(o_info, b);
     lv_obj_set_style_text_color(o_info, C_DIM, 0);
     lv_label_set_text(o_pw, g);
     lv_obj_remove_flag(o_pw, LV_OBJ_FLAG_HIDDEN);
+    snprintf(b, sizeof(b), "WIFI:T:WPA;S:%s;P:%s;;", ota_ssid(), pw);
+    lv_qrcode_update(o_qr, b, strlen(b));
+    lv_obj_remove_flag(o_qr, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_scroll_to_y(lv_obj_get_parent(o_qr), 0, LV_ANIM_OFF);
     lv_obj_set_style_text_color(o_status, C_DIM, 0);
     lv_label_set_text(o_status, _("Puis ouvrir\nhttp://192.168.4.1"));
     lv_label_set_text(lv_obj_get_child(o_btn, 0), _("Annuler"));
@@ -1560,17 +1616,26 @@ static void ota_ui_idle(void)
     ota_dl_show(o_app < 0);
     if (o_app >= 0) snprintf(b, sizeof(b), "%s", _("La montre crée un réseau Wi-Fi pour saisir les réglages ; "
                                                  "le Bluetooth est coupé pendant ce temps."));
-    else snprintf(b, sizeof(b), _("Version installée : %s\n\nLa montre crée un réseau Wi-Fi ; le Bluetooth est coupé "
-             "le temps de la mise à jour.%s"), esp_app_get_description()->version,
+    else snprintf(b, sizeof(b), _("Version installée : %s%s"), gh_short(esp_app_get_description()->version),
              ota_rolled_back() ? _("\n\nLa dernière mise à jour avait échoué : ancien firmware restauré.") : "");
     lv_label_set_text(o_info, b);
     lv_obj_set_style_text_color(o_info, C_FG, 0);
     lv_obj_scroll_to_y(lv_obj_get_parent(o_info), 0, LV_ANIM_OFF);
     if (o_pw) lv_obj_add_flag(o_pw, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(o_qr, LV_OBJ_FLAG_HIDDEN);
     lv_label_set_text(o_status, "");
     lv_obj_add_flag(o_bar, LV_OBJ_FLAG_HIDDEN);
-    lv_label_set_text(lv_obj_get_child(o_btn, 0), with_sym(LV_SYMBOL_REFRESH, _("Démarrer")));
-    lv_obj_set_style_bg_color(o_btn, C_ACC, 0);
+    lv_obj_remove_flag(o_btn, LV_OBJ_FLAG_HIDDEN);
+    if (o_app >= 0) {
+        lv_obj_add_flag(o_gh, LV_OBJ_FLAG_HIDDEN);
+        lv_label_set_text(lv_obj_get_child(o_btn, 0), with_sym(LV_SYMBOL_REFRESH, _("Démarrer")));
+        lv_obj_set_style_bg_color(o_btn, C_ACC, 0);
+    } else {
+        lv_obj_remove_flag(o_gh, LV_OBJ_FLAG_HIDDEN);
+        gh_button(GH_CHECK);
+        lv_label_set_text(lv_obj_get_child(o_btn, 0), with_sym(LV_SYMBOL_WIFI, _("Par le téléphone")));
+        lv_obj_set_style_bg_color(o_btn, C_CARD, 0);
+    }
     const char *pv = o_app >= 0 ? NULL : ota_other_version();
     if (o_prev && pv) {
         char t[64];
@@ -1663,6 +1728,34 @@ void ui_on_ota(int code)
     if (s_cur != SCR_OTA) show(SCR_OTA, LV_SCR_LOAD_ANIM_NONE);
     if (!o_status) return;
     char b[96];
+    if (code >= OTA_EV_NET_STEP || code == OTA_EV_NET_FAIL) {
+        if (code == OTA_EV_NET_STEP) {
+            ota_online_text(b, sizeof(b));
+            gh_status(C_DIM, b);
+            return;
+        }
+        if (code == OTA_EV_NET_FOUND) {
+            snprintf(b, sizeof(b), _("Nouvelle version : %s"), gh_short(ota_online_version()));
+            gh_status(C_FG, b);
+            gh_button(GH_INSTALL);
+            return;
+        }
+        /* the rest are last events: the task is gone, Wi-Fi off, Bluetooth back */
+        if (code == OTA_EV_NET_DONE) {
+            lv_obj_add_flag(o_gh, LV_OBJ_FLAG_HIDDEN);
+            lv_bar_set_value(o_bar, 100, LV_ANIM_OFF);
+            snprintf(b, sizeof(b), _("Version %s installée\nRedémarrage…"), gh_short(ota_online_version()));
+            gh_status(C_OK, b);
+            if (!o_reboot_t) o_reboot_t = lv_timer_create(ota_reboot_cb, 2000, NULL);
+            return;
+        }
+        ota_online_text(b, sizeof(b));
+        ota_online_close();
+        ota_ui_idle();
+        if (code == OTA_EV_NET_LATEST) gh_status(C_OK, _("La montre est à jour."));
+        else if (code == OTA_EV_NET_FAIL) gh_status(C_BAD, b);
+        return;
+    }
     if (code >= 0 && code <= OTA_EV_PROGRESS_MAX) {
         lv_obj_remove_flag(o_bar, LV_OBJ_FLAG_HIDDEN);
         lv_bar_set_value(o_bar, code, LV_ANIM_OFF);
@@ -1677,6 +1770,7 @@ void ui_on_ota(int code)
         if (o_app >= 0) sdr_mode_set_boot_app(o_app);
         if (!o_reboot_t) o_reboot_t = lv_timer_create(ota_reboot_cb, 2000, NULL);
     } else if (code == OTA_EV_CLIENT) {
+        lv_obj_add_flag(o_qr, LV_OBJ_FLAG_HIDDEN);              /* it has done its work: room for the address */
         lv_label_set_text(o_status, _("Appareil connecté : ouvrir http://192.168.4.1"));
     } else if (code == OTA_EV_DONE) {
         lv_bar_set_value(o_bar, 100, LV_ANIM_OFF);
@@ -1699,14 +1793,14 @@ void ui_on_ota(int code)
 }
 
 /* Address of the project as a QR code, so nobody has to type it */
-#define PROJECT_URL "https://github.com/michaelpeeters/twatch-firmware"
+#define PROJECT_URL GH_PROJECT
 
 LV_IMAGE_DECLARE(icon_watch);
 
-static lv_obj_t *mk_qr(lv_obj_t *parent, const char *url)
+static lv_obj_t *mk_qr(lv_obj_t *parent, const char *url, int size)
 {
     lv_obj_t *q = lv_qrcode_create(parent);
-    lv_qrcode_set_size(q, 160);
+    lv_qrcode_set_size(q, size);
     lv_qrcode_set_dark_color(q, lv_color_black());
     lv_qrcode_set_light_color(q, lv_color_white());
     lv_qrcode_update(q, url, strlen(url));
@@ -1726,6 +1820,10 @@ static void build_ota(void)
 {
     lv_obj_t *col = mk_page(SCR_OTA, _("Mise à jour"));
     o_title = lv_obj_get_child(lv_obj_get_child(s_scr[SCR_OTA], 0), 1);
+    o_qr = mk_qr(col, "WIFI:", 116);                       /* the watch's network, for the phone's camera */
+    lv_obj_add_flag(lv_obj_get_child(o_qr, 0), LV_OBJ_FLAG_HIDDEN);     /* too small a code for the icon */
+    lv_obj_add_flag(o_qr, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_style_margin_left(o_qr, (BOARD_LCD_W - 24 - 144) / 2, 0);
     o_info = mk_label(col, &font_text_16, C_FG, "");
     o_pw = mk_label(col, &font_num_44, C_FG, "");          /* mot de passe, bien lisible */
     lv_obj_add_flag(o_pw, LV_OBJ_FLAG_HIDDEN);
@@ -1740,6 +1838,8 @@ static void build_ota(void)
     o_status = mk_label(col, &font_text_16, C_DIM, "");
     lv_label_set_long_mode(o_status, LV_LABEL_LONG_WRAP);
     lv_obj_set_width(o_status, lv_pct(100));
+    o_gh = mk_button(col, "", C_ACC, gh_btn_cb, NULL);
+    lv_obj_set_size(o_gh, lv_pct(100), 44);
     o_btn = mk_button(col, "", C_ACC, ota_btn_cb, NULL);
     lv_obj_set_size(o_btn, lv_pct(100), 44);
     /* retour à la version précédente : à part, sous une confirmation */
@@ -1751,7 +1851,7 @@ static void build_ota(void)
     o_dl[0] = mk_label(col, &font_text_16, C_FG, _("Télécharger la dernière version :"));
     lv_label_set_long_mode(o_dl[0], LV_LABEL_LONG_WRAP);
     lv_obj_set_width(o_dl[0], lv_pct(100));
-    o_dl[1] = mk_qr(col, PROJECT_URL "/releases");
+    o_dl[1] = mk_qr(col, PROJECT_URL "/releases", 160);
     o_prev_modal = mk_modal(s_scr[SCR_OTA], _("Revenir à la version précédente ?"),
                             _("La montre redémarre dessus. Réglages et appairage sont conservés."),
                             _("Revenir"), C_WARN, prev_confirm_cb);
@@ -1896,7 +1996,14 @@ static void build_pair(void)
     lv_obj_t *s = s_scr[SCR_PAIR] = mk_screen();
     lv_obj_t *h = mk_label(s, &font_title_20, C_FG, with_sym(LV_SYMBOL_BLUETOOTH, _("Appairage")));
     lv_obj_align(h, LV_ALIGN_TOP_MID, 0, 12);
-    pa_code = mk_label(s, &font_num_44, C_FG, "------");
+    /* how to pair, for whoever holds the phone */
+#if CONFIG_TW_PHONE_ANDROID
+    pa_qr = mk_qr(s, PROJECT_URL "#pair-with-the-phone", 114);
+#else
+    pa_qr = mk_qr(s, PROJECT_URL "/blob/HEAD/docs/iphone.md", 114);
+#endif
+    lv_obj_align(pa_qr, LV_ALIGN_TOP_MID, 0, 42);
+    pa_code = mk_label(s, &font_num_44, C_FG, "");
     lv_obj_align(pa_code, LV_ALIGN_CENTER, 0, -16);
     pa_hint = mk_label(s, &font_text_16, C_DIM, "");
     lv_obj_set_style_text_align(pa_hint, LV_TEXT_ALIGN_CENTER, 0);
@@ -1991,7 +2098,7 @@ static void build_about(void)
     lv_obj_set_pos(a_lbl, 12, 370);
     lv_obj_t *pl = mk_label(s, &font_text_16, C_FG, _("Projet et manuel :"));
     lv_obj_set_pos(pl, 12, 94);
-    lv_obj_align(mk_qr(s, PROJECT_URL), LV_ALIGN_TOP_MID, 0, 120);
+    lv_obj_align(mk_qr(s, PROJECT_URL, 160), LV_ALIGN_TOP_MID, 0, 120);
     lv_obj_t *pu = mk_label(s, &font_small_14, C_DIM, "github.com/michaelpeeters/\ntwatch-firmware");
     lv_obj_set_style_text_align(pu, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_align(pu, LV_ALIGN_TOP_MID, 0, 318);
@@ -2323,7 +2430,9 @@ void ui_set_quiet(bool on)
 {
     settings_t *st = settings_get();
     if (st->dnd == on) return;
+    bool saver = st->saver;
     st->dnd = on;
+    if (!on) st->saver = false;
     settings_save();
     if (on) {
         ble_stop();
@@ -2333,7 +2442,7 @@ void ui_set_quiet(bool on)
         toast(b);
     } else {
         if (st->ble_enabled && ble_start() != ESP_OK) ble_diag("quiet: Bluetooth did not start");
-        toast(_("Mode calme terminé"));
+        toast(saver ? _("Économie terminée") : _("Mode calme terminé"));
     }
     watch_refresh_status();
     if (s_cur == SCR_QUICK) quick_refresh();
@@ -2602,7 +2711,7 @@ static void release_menu(void)
     m_sw_steps = m_sw_wrist = NULL;
     m_bm_wsens = m_sw_glance = m_bm_gdur = NULL;
     m_bt_info = m_confirm = NULL;
-    o_info = o_bar = o_status = o_btn = o_pw = o_prev = o_prev_modal = NULL;
+    o_info = o_bar = o_status = o_btn = o_pw = o_prev = o_prev_modal = o_gh = o_qr = NULL;
     memset(m_sum, 0, sizeof(m_sum));
 }
 
@@ -2797,16 +2906,46 @@ void ui_on_ble_state(int st)
     if (m_sw_bt) lv_obj_set_state(m_sw_bt, LV_STATE_CHECKED, ble_running());
 }
 
-void ui_on_power(void)
+/* Battery low: one question per discharge, never by itself. Saving is quiet
+ * mode that lasts until the charger, also past an alarm. */
+static lv_obj_t *s_saver_modal;
+
+static void saver_answer_cb(lv_event_t *ev)
 {
+    bool ok = (uintptr_t)lv_event_get_user_data(ev) != 0;
+    lv_obj_delete_async(s_saver_modal);
+    s_saver_modal = NULL;
+    if (!ok || settings_get()->dnd) return;
+    settings_get()->saver = true;            /* saved by ui_set_quiet */
+    ui_set_quiet(true);
+}
+
+bool ui_on_power(void)
+{
+    static saver_t saver;
+    bool plugged = power_vbus(), show_it = false;
+    if (plugged && settings_get()->saver) ui_set_quiet(false);
+    if (plugged && s_saver_modal) { lv_obj_delete(s_saver_modal); s_saver_modal = NULL; }
+    bool taken = s_cur == SCR_CALL || alarm_ringing() || ota_active();      /* ask later */
+    if (!taken && !s_saver_modal && saver_ask(&saver, power_percent(), plugged, settings_get()->dnd)) {
+        char q[48];
+        snprintf(q, sizeof q, _("Batterie : %d %%. Économiser ?"), power_percent());
+        s_saver_modal = mk_modal(lv_layer_top(), q, _("Bluetooth et lever du poignet coupés jusqu'à la charge. Heure et alarmes restent."),
+                                 _("Oui"), C_ACC, saver_answer_cb);
+        lv_obj_remove_flag(s_saver_modal, LV_OBJ_FLAG_HIDDEN);
+        if (settings_get()->vibrate) power_vibrate(VIB_SHORT);
+        show_it = true;
+    }
     watch_refresh_status();
     if (s_cur == SCR_QUICK) quick_refresh();
+    return show_it;
 }
 
 void ui_on_time_changed(void) { watch_update_time(true); }
 
 void ui_show_passkey(uint32_t pk)
 {
+    lv_obj_add_flag(pa_qr, LV_OBJ_FLAG_HIDDEN);
     lv_label_set_text_fmt(pa_code, "%06lu", (unsigned long)pk);
     lv_obj_set_style_text_color(pa_code, C_FG, 0);
     lv_label_set_text(pa_hint, _("Saisir ce code sur le téléphone"));
@@ -2818,6 +2957,7 @@ void ui_show_passkey(uint32_t pk)
 void ui_pairing_done(int status)
 {
     if (s_cur != SCR_PAIR) return;
+    lv_obj_add_flag(pa_qr, LV_OBJ_FLAG_HIDDEN);
     if (status == 0) {
         lv_obj_set_style_text_color(pa_code, C_OK, 0);
         lv_label_set_text(pa_hint, with_sym(LV_SYMBOL_OK, _("Appairage réussi")));
@@ -2829,3 +2969,26 @@ void ui_pairing_done(int status)
     lv_timer_reset(pa_timer);
     lv_timer_resume(pa_timer);
 }
+
+#if CONFIG_TW_REMOTE_TEST
+#include "remote_test.h"
+void ui_test_screen(int id)
+{
+    if (id >= 0 && id < SCR_COUNT && id != SCR_APP && id != SCR_CALL && id != SCR_DETAIL) show((scr_id_t)id, LV_SCR_LOAD_ANIM_NONE);
+}
+void ui_test_face(int face)
+{
+    if (face < 0 || face >= FACE_N) return;
+    settings_get()->watchface = (uint8_t)face;       /* not saved */
+    apply_face();
+    show(SCR_WATCH, LV_SCR_LOAD_ANIM_NONE);
+}
+void ui_test_lang(int lang)
+{
+    if (lang < 0 || lang >= LANG_COUNT) return;
+    settings_get()->lang = (uint8_t)lang;
+    show(SCR_WATCH, LV_SCR_LOAD_ANIM_NONE);
+    i18n_set(lang);
+    relang_async(NULL);
+}
+#endif

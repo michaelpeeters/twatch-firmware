@@ -477,8 +477,15 @@ void power_update(void)
     }
 }
 
+#if CONFIG_TW_REMOTE_TEST
+static int s_test_pct = -1;                  /* pretended level, and then also: not plugged in */
+void power_test_percent(int pct) { s_test_pct = pct; }
+int  power_percent(void)  { return s_test_pct >= 0 ? s_test_pct : s_percent < 0 ? 0 : s_percent; }
+bool power_vbus(void)     { return s_test_pct < 0 && s_vbus; }
+#else
 int  power_percent(void)  { return s_percent < 0 ? 0 : s_percent; }
 bool power_vbus(void)     { return s_vbus; }
+#endif
 bool power_charging(void) { return s_charging; }
 
 void power_get_telemetry(power_telemetry_t *t)

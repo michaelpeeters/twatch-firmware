@@ -2,6 +2,19 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.9 — 2026-12-30
+
+- **Update straight from GitHub:** *Settings › Update › Check GitHub*, over your home Wi-Fi. Only when you ask for it.
+- The page on `http://192.168.4.1` can store your home Wi-Fi. It lists the networks the watch can see. The password is
+  kept on the watch without encryption: a guest network is safer.
+- *Settings › Update › Start* is now called *By phone*, and shows a QR code to connect the phone.
+- Android now offers to open the watch's page by itself. Before, the page stayed empty with mobile data or a VPN on.
+- Bluetooth › Pair a phone shows a QR code to the pairing instructions.
+- **Power saving:** at 15 % the watch asks once whether to switch off Bluetooth and raise to wake until you charge it.
+- **iPhone, trial:** `twatch2020v3-3.9-iphone-update.bin`. Not tried with a real iPhone; see [docs/iphone.md](docs/iphone.md).
+- For developers: a test build that is controlled over USB, and a script that tests a real watch: [docs/testing.md](docs/testing.md).
+- Tested on a watch and an Android phone: update from GitHub, update by phone with mobile data and a VPN on, storing the Wi-Fi.
+
 ## 0.33.1-v3.8 — 2026-12-30
 
 - The project is public.

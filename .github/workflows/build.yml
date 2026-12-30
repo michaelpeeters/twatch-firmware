@@ -54,6 +54,11 @@ jobs:
           sudo apt-get install -y -qq ninja-build
           . "$IDF_PATH/export.sh"
           idf.py build
+      - name: Variants (the test build only has to compile)
+        run: |
+          . "$IDF_PATH/export.sh"
+          tools/build-variant.sh iphone
+          tools/build-variant.sh test
       - name: Release files
         run: |
           python3 -m venv /tmp/esptool
@@ -61,6 +66,9 @@ jobs:
           PATH="/tmp/esptool/bin:$PATH" tools/make-share.sh
           mkdir dist
           cp build/share/*.zip build/share/*/*.bin build/share/*/SHA256SUMS dist/
+          short=$(sed -n 's/^set(PROJECT_VER ".*-v\(.*\)")/\1/p' CMakeLists.txt)
+          cp build-iphone/twatch.bin "dist/twatch2020v3-$short-iphone-update.bin"
+          (cd dist && sha256sum "twatch2020v3-$short-iphone-update.bin" >> SHA256SUMS && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@v7
         with:
           name: firmware

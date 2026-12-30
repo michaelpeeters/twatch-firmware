@@ -1,0 +1,3 @@
+# Test build, controlled over USB (tools/watchctl.py). Never for a release. See docs/testing.md
+CONFIG_TW_REMOTE_TEST=y
+CONFIG_LV_USE_SNAPSHOT=y

@@ -23,7 +23,7 @@ bool ui_on_notif(notif_entry_t *e, bool alert); /* alert → affiche le détail 
 bool ui_open_pending(void);                /* écran éteint : prépare la dernière notif non vue ; true si une notif est prête */
 void ui_on_notif_removed(uint32_t uid);
 void ui_on_ble_state(int st);
-void ui_on_power(void);                    /* batterie / charge changés */
+bool ui_on_power(void);                    /* battery or charger changed; true: something to show, light the screen */
 void ui_release_idle(void);                /* écran éteint : libère réglages/lecture */
 void ui_on_ota(int code);                  /* EV_OTA */
 void ui_on_media(void);                    /* EV_MEDIA : lecture en cours modifiée */

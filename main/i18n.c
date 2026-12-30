@@ -88,10 +88,16 @@ static const tr_t EN[] = {
     { "Par Wi-Fi, sans câble", "Over Wi-Fi, no cable" },
 
     /* mise à jour */
-    { "Version installée : %s\n\nLa montre crée un réseau Wi-Fi ; le Bluetooth est coupé "
-      "le temps de la mise à jour.%s",
-      "Installed version: %s\n\nThe watch creates a Wi-Fi network; Bluetooth is off "
-      "during the update.%s" },
+    { "Version installée : %s%s", "Installed version: %s%s" },
+    { "Chercher sur GitHub", "Check GitHub" },
+    { "Installer la %s", "Install %s" },
+    { "Par le téléphone", "By phone" },
+    { "Téléchargement…", "Downloading…" },
+    { "Nouvelle version : %s", "New version: %s" },
+    { "La montre est à jour.", "The watch is up to date." },
+    { "Recherche de la dernière version…", "Looking for the latest version…" },
+    { "GitHub injoignable", "Could not reach GitHub" },
+    { "Wi-Fi inconnu. Toucher « Par le téléphone » et le saisir sur la page.", "No Wi-Fi stored. Tap “By phone” and enter it on the page." },
     { "\n\nLa dernière mise à jour avait échoué : ancien firmware restauré.",
       "\n\nThe last update failed: previous firmware restored." },
     { "Démarrer", "Start" },
@@ -109,7 +115,7 @@ static const tr_t EN[] = {
     { "Erreur Wi-Fi (mémoire ?)", "Wi-Fi error (memory?)" },
     { "Le point d'accès n'a pas démarré", "The access point did not start" },
     { "Le serveur web n'a pas démarré", "The web server did not start" },
-    { "Wi-Fi « %s », mot de passe :", "Wi-Fi \"%s\", password:" },
+    { "Scanner pour se connecter, ou Wi-Fi « %s », mot de passe :", "Scan to connect, or Wi-Fi \"%s\", password:" },
     { "Puis ouvrir\nhttp://192.168.4.1", "Then open\nhttp://192.168.4.1" },
 
     /* énergie */
@@ -166,6 +172,10 @@ static const tr_t EN[] = {
     { "absent", "away" },
     { "Mode calme", "Quiet mode" },
     { "Mode calme terminé", "Quiet mode off" },
+    { "Économie", "Saving" },
+    { "Économie terminée", "Saving power: off" },
+    { "Batterie : %d %%. Économiser ?", "Battery: %d %%. Save power?" },
+    { "Bluetooth et lever du poignet coupés jusqu'à la charge. Heure et alarmes restent.", "Bluetooth and raise to wake off until you charge. Time and alarms stay." },
     { "Calme", "Quiet" },
     { "Alarme", "Alarm" },
     { "Aucune alarme", "No alarm set" },

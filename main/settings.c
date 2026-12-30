@@ -64,6 +64,7 @@ void settings_load(void)
     if (nvs_get_u8(h, "nwake", &u8) == ESP_OK) s_set.notif_wake = u8;
     if (nvs_get_u8(h, "sound", &u8) == ESP_OK) s_set.sound = u8;
     if (nvs_get_u8(h, "dnd", &u8) == ESP_OK) s_set.dnd = u8;
+    if (nvs_get_u8(h, "saver", &u8) == ESP_OK) s_set.saver = u8 && s_set.dnd;
     if (nvs_get_u8(h, "lang", &u8) == ESP_OK && u8 <= 2) s_set.lang = u8;
     if (nvs_get_u8(h, "tap", &u8) == ESP_OK) s_set.tap_wake = u8;
     if (nvs_get_u8(h, "steps", &u8) == ESP_OK) s_set.step_count = u8;
@@ -91,6 +92,7 @@ void settings_save(void)
     nvs_set_u8(h, "nwake", s_set.notif_wake);
     nvs_set_u8(h, "sound", s_set.sound);
     nvs_set_u8(h, "dnd", s_set.dnd);
+    nvs_set_u8(h, "saver", s_set.saver);
     nvs_set_u8(h, "lang", s_set.lang);
     nvs_set_u8(h, "tap", s_set.tap_wake);
     nvs_set_u8(h, "steps", s_set.step_count);

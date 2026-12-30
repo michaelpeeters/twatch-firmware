@@ -22,7 +22,11 @@ iPhone). They still explain the structure well, but where they differ, this vers
   1. Let them confirm it is a **V3** (box, order or label). `esptool` sees the same chip in a V1, so it cannot tell.
   2. Make the backup from the README and check that the file is exactly 16,777,216 bytes.
   3. Tell them a first install erases the watch, and wait for their yes.
-- **Update a watch that already runs this firmware:** write only the app (below). Pairing and settings stay.
+- **Update a watch that already runs this firmware:** three ways, all in *Update later* in `README.md`; pairing and settings stay.
+  No computer at hand: *Check GitHub* (from 3.9, needs the home Wi-Fi on the watch) or *By phone*. With the source: write only the app (below).
+  Ask which version is on the watch first (*Settings › About*).
+- **Put their Wi-Fi on the watch:** let them follow *Store your home Wi-Fi* in `README.md` and type the password themselves on the watch's page.
+  Never ask for the password in the chat, and never put it in a file, a command or a commit. Say that it is stored without encryption.
 - **Ask how the watch works:** answer from *Use*, *Quiet mode*, *Alarm* and *If something is wrong* in `README.md`, and
   `docs/gadgetbridge.md` for the phone. Name the gesture as well as the screen: "swipe down on the watch face, then
   tap the moon", not just "quick settings". Use the words on the screen: Quiet mode, Torch, Now playing, 10 more min, I'm up.
@@ -49,6 +53,8 @@ Run from the repository root, after `. ~/esp/esp-idf/export.sh` (Windows: `expor
 idf.py build                       # first time takes several minutes
 idf.py reconfigure build           # after adding or removing a .c file
 host_tests/run.sh                  # must pass; no watch needed
+tools/build-variant.sh test        # version controlled over USB; then tools/watch_test.py, see docs/testing.md
+tools/build-variant.sh iphone      # trial for the iPhone, see docs/iphone.md
 idf.py -p PORT app-flash           # update: writes the app only, at 0x20000
 idf.py -p PORT flash               # first install without the zip; keeps old data at 0x9000, see below
 idf.py -p PORT monitor             # log; opening it restarts the watch
@@ -78,7 +84,7 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 9. This repository is public: everything pushed is visible to everyone, for good. Do not open issues or pull requests at the original
    project (armSeb) unless the owner asks for that one.
 10. If you are not working for the owner: use your own branch and a pull request, do not push to `v3-gadgetbridge`.
-11. Say plainly what was tested on a watch and what only on a PC. "It builds" is not "it works".
+11. Never put the test build in a release: it can be operated over USB. Say plainly what was tested on a watch and what only on a PC. "It builds" is not "it works".
 
 ## Where things are
 
@@ -95,7 +101,10 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd`. By hand only, never automatic (owner's choice). Quiet always means Bluetooth off: whatever switches Bluetooth on by hand must end it |
 | Raise to wake, steps | `main/wrist_tilt.h` (detection and sensitivity), `motion.c` |
 | Smileys | `main/emoji_text.c` (text to character), `emoji_font.c` (drawing), `emoji_data.c` (made by `tools/gen_emoji.py`) |
-| Update over Wi-Fi | `main/ota.c`; the web page is in the source as strings, so run its script once after a change |
+| Update by phone, and the page to store the Wi-Fi | `main/ota.c`; the web page is in the source as strings, so run its script once after a change. Android opens it as a sign-in page (`probe_android`); that window cannot choose files |
+| Update from GitHub | `main/ota_online.c` (task: network, version, download), `gh_release.h` (names and comparison), `wifi_sta.c` (network), buttons in `ui.c` (`gh_...`). It depends on the tag `t-watch-<version>` and the file name `twatch2020v3-<x.y>-update.bin`: do not change either, or older watches find nothing. The iPhone build looks for `…-iphone-update.bin` |
+| Commands of the test build | `main/remote_test.c`, `tools/watchctl.py`; the suite is `tools/watch_test.py`. Add a check there with a new screen, face or app |
+| Power saving | `main/saver.h` (when to ask), `ui_on_power()` in `ui.c`. It is quiet mode with the setting `saver`: the charger ends it. Always ask, never start it by itself (owner's choice) |
 | Automatic brightness | `main/daylight.h`, `display_level()` in `display.c` |
 | Pins | `main/board.h` |
 | Texts | French is the key: `_("...")`. English in `main/i18n.c`, Dutch in `main/i18n_nl.c`; `host_tests/check_i18n.py` checks both |
@@ -132,4 +141,4 @@ a test of the Bluetooth link on a watch.
 
 To make a release (owner): raise `PROJECT_VER`, add a section to `CHANGELOG.md` and the version in `docs/SPECS.md`, push, wait for the
 build, then push the tag `t-watch-<PROJECT_VER>`. GitHub builds the files and makes a **draft** release with the changelog section as text.
-Install its `-update.bin` on a watch, then publish: `gh release edit t-watch-<version> --draft=false --latest`.
+Run `tools/watch_test.py` with a test build, install the draft's `-update.bin` on a watch, then publish: `gh release edit t-watch-<version> --draft=false --latest`.

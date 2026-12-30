@@ -1,8 +1,10 @@
 #include "i18n.h"
 #include "esp_attr.h"
 #include "ota.h"
+#include "ota_online.h"
 #include "remote_cfg.h"
 #include <string.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include "esp_log.h"
 #include "esp_heap_caps.h"
@@ -32,7 +34,6 @@ static const char *TAG = "ota";
 #define OTA_SSID          "T-Watch-OTA"
 #define VALIDATE_AFTER_US (30LL * 1000000)
 #define IDLE_TIMEOUT_US   (5LL * 60 * 1000000)
-#define MIN_BATT_PCT      30
 
 static bool s_pending_verify;
 static bool s_rolled_back;
@@ -131,15 +132,25 @@ static const char PAGE_HEAD[] =
     "h1{font-size:22px;margin:0 0 4px}p{color:#9aa}input{margin:16px 0;color:#eee}"
     "button{font-size:17px;padding:12px 20px;border:0;border-radius:10px;background:#3b82f6;color:#fff;width:100%}"
     "button:disabled{background:#334}progress{width:100%;height:14px;margin-top:16px}"
-    "#m{margin-top:12px;min-height:1.4em}.ok{color:#4ade80}.ko{color:#f87171}"
+    "#m,#wm{margin-top:12px;min-height:1.4em}.ok{color:#4ade80}.ko{color:#f87171}"
+    "input[type=text],input[type=password]{display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:10px;font-size:16px;"
+    "background:#1c1f24;border:1px solid #445;border-radius:8px}hr{border:0;border-top:1px solid #333;margin:28px 0 20px}h2{font-size:18px;margin:0}"
     "#l{float:right;background:none;border:1px solid #445;color:#9aa;width:auto;padding:4px 10px;font-size:13px}"
+    "#ss button{background:#1f2937;width:auto;margin:0 6px 6px 0;padding:9px 13px;font-size:15px}#ss button.on{background:#3b82f6}"
     "</style></head><body><button id=l onclick=sw()></button><h1 id=t></h1><p><span id=v></span> <b>";
 static const char PAGE_TAIL[] =
     "</b></p><p id=h></p>"
-    "<input type=file id=f accept='.bin,application/octet-stream'>"
+    "<div id=up><input type=file id=f accept='.bin,application/octet-stream'>"
     "<button id=b onclick=go()></button><progress id=p max=100 value=0 hidden></progress>"
-    "<div id=m></div><p><a id=w href=/webrx style='color:#9aa'></a></p><script>"
-    "var T={fr:{w:'Réglages WebRX →',t:'T-Watch 2020 · mise à jour',v:'Version installée :',"
+    "<div id=m></div></div><hr><div id=wi><h2 id=wt></h2><p id=wh></p><form onsubmit='return wf()'>"
+    "<input type=text id=sn maxlength=32 autocapitalize=none autocorrect=off autocomplete=off>"
+    "<input type=password id=pw maxlength=63 autocomplete=off>"
+    "<button id=ws></button></form><div id=wm></div></div><p><a id=w href=/webrx style='color:#9aa'></a></p><script>"
+    "var T={fr:{wt:'Wi-Fi de la maison',wh:'Pour les mises à jour directement depuis GitHub. Enregistré sur la montre, sans chiffrement.',"
+    "sn:'Nom du réseau (2,4 GHz)',pw:'Mot de passe',ws:'Enregistrer',wk:'Enregistré : la montre redémarre.',"
+    "wifi_name:'nom du réseau manquant ou trop long',wifi_pass:'mot de passe : 8 à 63 caractères',nvs:'enregistrement impossible',"
+    "w:'Réglages WebRX →',t:'T-Watch 2020 · mise à jour',v:'Version installée :',"
+    "fh:'Pour envoyer un fichier : menu ⋮ en haut, « Utiliser ce réseau tel quel », puis ouvrir <b>http://192.168.4.1</b> dans le navigateur.',"
     "h:'Choisir le fichier <b>twatch2020v3-…-update.bin</b>. L’ancien firmware reste en place jusqu’à la fin : une coupure ne casse rien.',"
     "b:'Envoyer',nf:'Choisis d’abord le fichier.',s:'Envoi…',ok:'Terminé : la montre redémarre ',"
     "ko:'Échec : ',lost:'Connexion perdue.',"
@@ -148,7 +159,11 @@ static const char PAGE_TAIL[] =
     "not_twatch:'ce n’est pas un firmware T-Watch',flash_prep:'impossible de préparer la flash',"
     "flash_write:'erreur d’écriture flash',corrupt:'image corrompue',rejected:'image refusée',"
     "activate:'impossible d’activer la nouvelle image'},"
-    "en:{w:'WebRX settings →',t:'T-Watch 2020 · update',v:'Installed version:',"
+    "en:{wt:'Home Wi-Fi',wh:'For updates straight from GitHub. Stored on the watch, not encrypted.',"
+    "sn:'Network name (2.4 GHz)',pw:'Password',ws:'Save',wk:'Saved: the watch is restarting.',"
+    "wifi_name:'network name missing or too long',wifi_pass:'password: 8 to 63 characters',nvs:'could not save',"
+    "w:'WebRX settings →',t:'T-Watch 2020 · update',v:'Installed version:',"
+    "fh:'To send a file: menu ⋮ at the top, “Use this network as is”, then open <b>http://192.168.4.1</b> in the browser.',"
     "h:'Choose the <b>twatch2020v3-…-update.bin</b> file. The current firmware stays in place until the end: an interruption breaks nothing.',"
     "b:'Send',nf:'Choose the file first.',s:'Sending…',ok:'Done: the watch is restarting ',"
     "ko:'Failed: ',lost:'Connection lost.',"
@@ -160,8 +175,9 @@ static const char PAGE_TAIL[] =
     "var L=(navigator.language||'en').slice(0,2)=='fr'?'fr':'en';"
     "function $(i){return document.getElementById(i);}"
     "function tr(k){return T[L][k]||k;}"
-    "function draw(){document.documentElement.lang=L;['t','v','b','w'].forEach(function(k){$(k).textContent=tr(k);});"
-    "$('h').innerHTML=tr('h');$('l').textContent=L=='fr'?'English':'Français';}"
+    "function draw(){document.documentElement.lang=L;['t','v','b','w','wt','wh','ws'].forEach(function(k){$(k).textContent=tr(k);});"
+    "['sn','pw'].forEach(function(k){$(k).placeholder=tr(k);});"
+    "$('h').innerHTML=tr(W?'fh':'h');$('l').textContent=L=='fr'?'English':'Français';}"
     "function sw(){L=L=='fr'?'en':'fr';draw();}"
     "function go(){var f=$('f').files[0],m=$('m'),p=$('p'),b=$('b');"
     "if(!f){m.textContent=tr('nf');return;}"
@@ -172,22 +188,67 @@ static const char PAGE_TAIL[] =
     "m.textContent=tr('ok')+'('+x.responseText+').';}"
     "else{m.className='ko';m.textContent=tr('ko')+tr(x.responseText);b.disabled=false;}};"
     "x.onerror=function(){m.className='ko';m.textContent=tr('lost');b.disabled=false;};"
-    "x.send(f);}draw();</script></body></html>";
+    "x.send(f);}"
+    "function wf(){var m=$('wm'),b=$('ws'),x=new XMLHttpRequest();b.disabled=true;m.className='';m.textContent='…';"
+    "x.open('POST','/wifi');"
+    "x.onload=function(){if(x.status==200){m.className='ok';m.textContent=tr('wk');}"
+    "else{m.className='ko';m.textContent=tr('ko')+tr(x.responseText);b.disabled=false;}};"
+    "x.onerror=function(){m.className='ko';m.textContent=tr('lost');b.disabled=false;};"
+    "x.send('s='+encodeURIComponent($('sn').value)+'&p='+encodeURIComponent($('pw').value));return false;}"
+    /* Android's sign-in window cannot choose a file: there the Wi-Fi comes first, then how to get to the browser */
+    "var W=/; wv\\)/.test(navigator.userAgent);"
+    "if(W){$('up').hidden=true;$('wi').after(document.querySelector('hr'),$('h'));}"
+    "function nets(){var s=$('ss');$('wh').after(s);s.onclick=function(e){var v=e.target.value;if(!v)return;$('sn').value=v;"
+    "for(var i=0;i<s.children.length;i++)s.children[i].className=s.children[i]==e.target?'on':'';$('pw').focus();};}"
+    "draw();</script>";
+
+#define SCAN_MAX 16
+static char (*s_scan)[33];                 /* réseaux vus au démarrage du point d'accès (PSRAM) */
+static int s_nscan;
+
+/* copie échappée pour un attribut HTML entre apostrophes */
+static size_t esc(char *o, size_t cap, const char *s)
+{
+    size_t n = 0;
+    for (; *s; s++) {
+        const char *r = NULL;
+        switch (*s) {
+        case '&': r = "&amp;"; break;
+        case '<': r = "&lt;"; break;
+        case '>': r = "&gt;"; break;
+        case '\'': r = "&#39;"; break;
+        case '"': r = "&quot;"; break;
+        }
+        size_t l = r ? strlen(r) : 1;
+        if (n + l + 1 > cap) break;
+        if (r) memcpy(o + n, r, l); else o[n] = *s;
+        n += l;
+    }
+    o[n] = 0;
+    return n;
+}
 
 /* Réponse d'un bloc avec Content-Length et « Connection: close » : Safari iOS
  * garde sinon plusieurs connexions ouvertes et sature le serveur. */
 static esp_err_t page_get(httpd_req_t *r)
 {
-    EXT_RAM_BSS_ATTR static char page[sizeof(PAGE_HEAD) + sizeof(PAGE_TAIL) + 40];
+    enum { CAP = sizeof(PAGE_HEAD) + sizeof(PAGE_TAIL) + 40 + SCAN_MAX * (2 * 6 * 32 + 40) + 80 };
+    EXT_RAM_BSS_ATTR static char page[CAP];
     s_last_activity_us = esp_timer_get_time();
-    int n = snprintf(page, sizeof(page), "%s%s%s", PAGE_HEAD, esp_app_get_description()->version, PAGE_TAIL);
+    size_t n = snprintf(page, CAP, "%s%s%s<div id=ss>", PAGE_HEAD, esp_app_get_description()->version, PAGE_TAIL);
+    for (int i = 0; i < s_nscan; i++) {
+        char e[6 * 32 + 1];
+        esc(e, sizeof e, s_scan[i]);
+        n += snprintf(page + n, CAP - n, "<button type=button value='%s'>%s</button>", e, e);
+    }
+    n += snprintf(page + n, CAP - n, "</div><script>nets()</script></body></html>");
     httpd_resp_set_type(r, "text/html; charset=utf-8");
     httpd_resp_set_hdr(r, "Cache-Control", "no-store");
     httpd_resp_set_hdr(r, "Connection", "close");
     return httpd_resp_send(r, page, n);
 }
 
-/* Sondes « y a-t-il Internet ? » d'iOS / Android : on répond « oui », sinon le
+/* Sonde « y a-t-il Internet ? » d'iOS : on répond « oui », sinon le
  * téléphone traite le réseau comme un portail captif ou le boude. */
 static esp_err_t probe_apple(httpd_req_t *r)
 {
@@ -196,9 +257,14 @@ static esp_err_t probe_apple(httpd_req_t *r)
     return httpd_resp_sendstr(r, "<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>");
 }
 
-static esp_err_t probe_204(httpd_req_t *r)
+/* Android tests with HTTPS as well and is not fooled: it would keep the browser on mobile data and the page
+ * stays empty. Sent to our page instead, it offers "Sign in to network" and opens it over this Wi-Fi. */
+static esp_err_t probe_android(httpd_req_t *r)
 {
-    httpd_resp_set_status(r, "204 No Content");
+    s_last_activity_us = esp_timer_get_time();
+    httpd_resp_set_status(r, "302 Found");
+    httpd_resp_set_hdr(r, "Location", "http://192.168.4.1/");
+    httpd_resp_set_hdr(r, "Cache-Control", "no-store");
     httpd_resp_set_hdr(r, "Connection", "close");
     return httpd_resp_send(r, NULL, 0);
 }
@@ -271,6 +337,18 @@ static esp_err_t fail(httpd_req_t *r, esp_ota_handle_t h, int32_t code, const ch
     return httpd_resp_sendstr(r, msg);
 }
 
+const char *ota_image_head(const char *buf, size_t n, char *ver, size_t cap)
+{
+    const size_t off = sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t);
+    esp_app_desc_t d;
+    if (n < off + sizeof(d) || (uint8_t)buf[0] != ESP_IMAGE_HEADER_MAGIC) return "not_esp32";
+    memcpy(&d, buf + off, sizeof(d));
+    if (d.magic_word != ESP_APP_DESC_MAGIC_WORD ||
+        strncmp(d.project_name, esp_app_get_description()->project_name, sizeof(d.project_name))) return "not_twatch";
+    strlcpy(ver, d.version, cap);
+    return NULL;
+}
+
 /* Réception en flux : 4 Ko à la fois, écrits dans l'emplacement libre */
 static esp_err_t update_post(httpd_req_t *r)
 {
@@ -296,16 +374,8 @@ static esp_err_t update_post(httpd_req_t *r)
         s_last_activity_us = esp_timer_get_time();
         if (!checked) {
             /* en-tête ESP32 + descripteur d'application : bien un firmware T-Watch ? */
-            const size_t off = sizeof(esp_image_header_t) + sizeof(esp_image_segment_header_t);
-            if ((size_t)n < off + sizeof(esp_app_desc_t) || (uint8_t)buf[0] != ESP_IMAGE_HEADER_MAGIC) {
-                return fail(r, 0, OTA_EV_ERR_IMAGE, "not_esp32");
-            }
-            const esp_app_desc_t *d = (const esp_app_desc_t *)(buf + off);
-            if (d->magic_word != ESP_APP_DESC_MAGIC_WORD ||
-                strncmp(d->project_name, esp_app_get_description()->project_name, sizeof(d->project_name))) {
-                return fail(r, 0, OTA_EV_ERR_IMAGE, "not_twatch");
-            }
-            strlcpy(s_new_ver, d->version, sizeof(s_new_ver));
+            const char *bad = ota_image_head(buf, n, s_new_ver, sizeof(s_new_ver));
+            if (bad) return fail(r, 0, OTA_EV_ERR_IMAGE, bad);
             if (esp_ota_begin(dst, OTA_WITH_SEQUENTIAL_WRITES, &h) != ESP_OK) {
                 return fail(r, 0, OTA_EV_ERR_WRITE, "flash_prep");
             }
@@ -339,9 +409,6 @@ static esp_err_t update_post(httpd_req_t *r)
 /* Page « Réglages WebRX » : réseaux Wi-Fi connus et adresse du serveur */
 /* ------------------------------------------------------------------ */
 static int s_page;                         /* OTA_PAGE_* : page servie sur « / » */
-#define SCAN_MAX 16
-static char (*s_scan)[33];                 /* réseaux vus au démarrage du point d'accès (PSRAM) */
-static int s_nscan;
 
 void ota_set_page(int page) { s_page = page; }
 int ota_get_page(void) { return s_page; }
@@ -394,28 +461,6 @@ static const char WRX_TAIL[] =
     "else{m.className='ko';m.textContent=tr('ko')+tr(x.responseText);b.disabled=false;}};"
     "x.onerror=function(){m.className='ko';m.textContent=tr('lost');b.disabled=false;};"
     "x.send(q.join('&'));return false;}draw();</script></body></html>";
-
-/* copie échappée pour un attribut HTML entre apostrophes */
-static size_t esc(char *o, size_t cap, const char *s)
-{
-    size_t n = 0;
-    for (; *s; s++) {
-        const char *r = NULL;
-        switch (*s) {
-        case '&': r = "&amp;"; break;
-        case '<': r = "&lt;"; break;
-        case '>': r = "&gt;"; break;
-        case '\'': r = "&#39;"; break;
-        case '"': r = "&quot;"; break;
-        }
-        size_t l = r ? strlen(r) : 1;
-        if (n + l + 1 > cap) break;
-        if (r) memcpy(o + n, r, l); else o[n] = *s;
-        n += l;
-    }
-    o[n] = 0;
-    return n;
-}
 
 static esp_err_t webrx_get(httpd_req_t *r)
 {
@@ -623,6 +668,49 @@ static esp_err_t webrx_bad(httpd_req_t *r, const char *code)
     return httpd_resp_sendstr(r, code);
 }
 
+/* Home Wi-Fi for updates from GitHub: becomes the first choice, the others move down */
+static esp_err_t wifi_post(httpd_req_t *r)
+{
+    s_last_activity_us = esp_timer_get_time();
+    static char body[400];                 /* every character may arrive as %XX */
+    char ssid[33], pass[65];
+    if (r->content_len <= 0 || r->content_len >= sizeof body) return webrx_bad(r, "wifi_name");
+    int got = 0;
+    while (got < (int)r->content_len) {
+        int n = httpd_req_recv(r, body + got, r->content_len - got);
+        if (n <= 0) return webrx_bad(r, "net");
+        got += n;
+    }
+    body[got] = 0;
+    int a = form_get(body, "s", ssid, sizeof ssid), b = form_get(body, "p", pass, sizeof pass);
+    memset(body, 0, sizeof body);
+    if (a < 0 || !ssid[0]) return webrx_bad(r, "wifi_name");
+    if (b < 0 || (pass[0] && strlen(pass) < 8)) return webrx_bad(r, "wifi_pass");
+    wrx_cfg_t *c = heap_caps_malloc(sizeof *c, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (!c) return webrx_bad(r, "nvs");
+    wrx_cfg_load(c);
+    int k = 0;
+    while (k < WRX_NETS - 1 && c->ssid[k][0] && strcmp(c->ssid[k], ssid)) k++;    /* same name, free or last place */
+    if (!strcmp(c->ssid[k], ssid) && !pass[0]) strlcpy(pass, c->pass[k], sizeof pass);   /* left empty: keep */
+    for (; k > 0; k--) {
+        memcpy(c->ssid[k], c->ssid[k - 1], sizeof c->ssid[k]);
+        memcpy(c->pass[k], c->pass[k - 1], sizeof c->pass[k]);
+    }
+    strlcpy(c->ssid[0], ssid, sizeof c->ssid[0]);
+    strlcpy(c->pass[0], pass, sizeof c->pass[0]);
+    esp_err_t e = wrx_cfg_save(c);
+    memset(c, 0, sizeof *c);
+    memset(pass, 0, sizeof pass);
+    free(c);
+    if (e != ESP_OK) return webrx_bad(r, "nvs");
+    ESP_LOGI(TAG, "home Wi-Fi saved");
+    httpd_resp_set_type(r, "text/plain; charset=utf-8");
+    httpd_resp_set_hdr(r, "Connection", "close");
+    httpd_resp_sendstr(r, "ok");
+    post_ev(OTA_EV_SAVED);
+    return ESP_OK;
+}
+
 static esp_err_t webrx_post(httpd_req_t *r)
 {
     s_last_activity_us = esp_timer_get_time();
@@ -790,7 +878,7 @@ static void idle_cb(void *arg)
 const char *ota_start(void)
 {
     if (s_active) return NULL;
-    if (s_page == OTA_PAGE_UPDATE && !power_vbus() && power_percent() < MIN_BATT_PCT) return N_("Batterie trop faible (30 % mini) : brancher l'USB");
+    if (s_page == OTA_PAGE_UPDATE && !power_vbus() && power_percent() < OTA_MIN_BATT_PCT) return N_("Batterie trop faible (30 % mini) : brancher l'USB");
     if (!esp_ota_get_next_update_partition(NULL)) return N_("Table de partitions sans OTA : un flash USB est nécessaire");
 
     ble_stop();                                  /* libère la radio et la RAM du Bluetooth */
@@ -829,11 +917,11 @@ const char *ota_start(void)
     ap.ap.authmode = WIFI_AUTH_WPA2_PSK;
     ap.ap.channel = 6;
     ap.ap.max_connection = 2;
-    /* réglages WebRX : station en plus, pour proposer les réseaux visibles */
-    esp_wifi_set_mode(s_page == OTA_PAGE_WEBRX ? WIFI_MODE_APSTA : WIFI_MODE_AP);
+    /* réglages Wi-Fi : station en plus, pour proposer les réseaux visibles */
+    esp_wifi_set_mode(s_page != OTA_PAGE_REMOTE ? WIFI_MODE_APSTA : WIFI_MODE_AP);
     esp_wifi_set_config(WIFI_IF_AP, &ap);
     if (esp_wifi_start() != ESP_OK) return N_("Le point d'accès n'a pas démarré");
-    if (s_page == OTA_PAGE_WEBRX) {
+    if (s_page != OTA_PAGE_REMOTE) {
         scan_networks();
         esp_wifi_set_mode(WIFI_MODE_AP);       /* station inutile ensuite : sa RAM est rendue */
     }
@@ -864,6 +952,7 @@ const char *ota_start(void)
     }
     static const httpd_uri_t uris[] = {
         { .uri = "/update", .method = HTTP_POST, .handler = update_post },
+        { .uri = "/wifi", .method = HTTP_POST, .handler = wifi_post },
         { .uri = "/", .method = HTTP_GET, .handler = root_get },
         { .uri = "/index.html", .method = HTTP_GET, .handler = root_get },
         { .uri = "/update.html", .method = HTTP_GET, .handler = page_get },
@@ -873,7 +962,7 @@ const char *ota_start(void)
         { .uri = "/remotes", .method = HTTP_POST, .handler = remotes_post },
         { .uri = "/hotspot-detect.html", .method = HTTP_GET, .handler = probe_apple },
         { .uri = "/library/test/success.html", .method = HTTP_GET, .handler = probe_apple },
-        { .uri = "/generate_204", .method = HTTP_GET, .handler = probe_204 },
+        { .uri = "/gen*", .method = HTTP_GET, .handler = probe_android },
         { .uri = "/*", .method = HTTP_GET, .handler = not_found },
     };
     for (size_t i = 0; i < sizeof(uris) / sizeof(uris[0]); i++) httpd_register_uri_handler(s_httpd, &uris[i]);
@@ -916,7 +1005,7 @@ void ota_cancel(void)
     ota_reboot_now();
 }
 
-bool ota_active(void) { return s_active; }
+bool ota_active(void) { return s_active || ota_online_busy(); }
 const char *ota_ssid(void) { return OTA_SSID; }
 const char *ota_password(void) { return s_pass; }
 const char *ota_new_version(void) { return s_new_ver; }

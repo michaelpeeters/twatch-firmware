@@ -6,6 +6,8 @@ build-*/
 sdkconfig
 sdkconfig.*
 !sdkconfig.defaults
+!sdkconfig.test
+!sdkconfig.iphone
 managed_components/
 dependencies.lock
 # Tests PC / outils
@@ -32,3 +34,6 @@ host_tests/test_words
 host_tests/test_wrist
 host_tests/test_daylight
 host_tests/test_alarm
+host_tests/test_release
+host_tests/test_saver
+__pycache__/

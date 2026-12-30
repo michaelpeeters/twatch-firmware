@@ -26,4 +26,11 @@ config TW_APPS_ESSENTIAL
         Keeps Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi, Remote and TV off. Leaves out
         Puca, Demo, Soar, Mouse, SDR, Radio, WebRX, Tone and Carrier.
 
+config TW_REMOTE_TEST
+    bool "Control over USB, for testing"
+    default n
+    help
+        The watch takes commands over the USB port: press, swipe, read the
+        texts, take a picture. For tools/watch_test.py; not for a release.
+
 endmenu

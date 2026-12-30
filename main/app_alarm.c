@@ -117,7 +117,7 @@ static void snooze_cb(lv_event_t *e)
 static void stop_cb(lv_event_t *e)
 {
     alarm_stop();
-    if (settings_get()->dnd) ui_set_quiet(false);
+    if (settings_get()->dnd && !settings_get()->saver) ui_set_quiet(false);
     app_close();
 }
 

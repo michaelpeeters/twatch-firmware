@@ -27,3 +27,5 @@ gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_w
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_wrist test_wrist.c -lm && ./test_wrist
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_daylight test_daylight.c -lm && ./test_daylight
 gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_alarm test_alarm.c && ./test_alarm
+gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_release test_release.c && ./test_release
+gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -I../main -o test_saver test_saver.c && ./test_saver

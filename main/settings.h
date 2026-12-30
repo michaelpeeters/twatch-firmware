@@ -17,6 +17,7 @@ typedef struct {
     uint8_t lang;             /* 0 = français, 1 = anglais, 2 = néerlandais (i18n.h) */
     bool    sound;            /* false = the speaker is never powered */
     bool    dnd;              /* ne pas déranger : ni vibration ni allumage (sauf appels) */
+    bool    saver;            /* quiet mode started to save power: the charger ends it */
     bool    step_count;       /* compteur de pas (BMA423) */
     bool    wrist_wake;       /* lever le poignet = allumer l'écran (BMA423) */
     uint8_t wrist_sens;       /* 0 basse, 1 moyenne, 2 haute (geste Bosch seul) */

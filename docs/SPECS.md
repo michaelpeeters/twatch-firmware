@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.8`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.9`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -71,6 +71,21 @@ Good to know:
 - After a broken link Gadgetbridge waits 64 s or more; tapping the card reconnects at once.
 - Link when idle: about 225 ms interval, latency 4 (one contact per 1.1 s), requested 15 s after connecting.
 
+## Updates
+
+| Way | Connection | How |
+|---|---|---|
+| GitHub | the watch joins a stored 2.4 GHz WPA2 network | The address `/releases/latest` sends it on to the tag `t-watch-<version>`. Newer than its own: after a yes it downloads `twatch2020v3-<x.y>-update.bin`. TLS, checked with ESP-IDF's root certificates. No account, no key, nothing sent but the request |
+| Phone | the watch is an access point, `T-Watch-OTA`, WPA2, own 8-digit password, `http://192.168.4.1` | Bluetooth off. Ends by itself after 5 minutes without use. Android's internet test is sent to the page, so it opens as a sign-in page, over this Wi-Fi even with mobile data and a VPN on. Lists the networks the watch sees |
+| USB | esptool | writes 0x20000 |
+
+Measured on a watch: 2.6 MB from GitHub in about 75 s, by phone in 52 s; lowest free internal memory 30 KB.
+
+Each file must be an ESP32 image of the project `twatch`, complete (SHA-256), and for GitHub in the version that was asked for. It goes to the app slot
+that is not in use. The new version must run for 30 s, otherwise the boot loader returns to the old one. The images are not signed.
+
+Wi-Fi names and passwords are in NVS (namespace `webrx`, `s0`-`s2` and `p0`-`p2`), not encrypted, like the Bluetooth keys.
+
 ## Power
 
 Measured 2026-12-29, screen off, phone connected. The USB figures are the current taken from USB
@@ -114,5 +129,5 @@ Set 0x33 bit 7 back to 1 afterwards.
 
 ## Not verified yet
 
-Raise to wake and step accuracy over a longer time on a wrist, the stricter raise to wake during sleep, a complete update over Wi-Fi, a whole night with quiet mode and an alarm, alarms set in
+Raise to wake and step accuracy over a longer time on a wrist, the stricter raise to wake during sleep, the iPhone build, a whole night with quiet mode and an alarm, alarms set in
 Gadgetbridge, switching Bluetooth on to end quiet mode, TV remote range (TV off worked on one TV), next/previous and volume, real incoming calls (simulated ones work).

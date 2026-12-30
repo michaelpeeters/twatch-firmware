@@ -2,7 +2,7 @@
  * ota.h — mise à jour du firmware par Wi-Fi, sans câble.
  *
  * La montre coupe le Bluetooth, ouvre son propre point d'accès WPA2
- * (« T-Watch-MAJ », mot de passe fixe affiché à l'écran) et sert une page web
+ * (« T-Watch-OTA », mot de passe fixe affiché à l'écran) et sert une page web
  * sur http://192.168.4.1 pour envoyer le fichier twatch2020v3-<version>-update.bin.
  *
  * Sécurité :
@@ -16,6 +16,7 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 /* codes EV_OTA (champ a) */
 #define OTA_EV_PROGRESS_MAX 100   /* 0..100 : pourcentage reçu */
@@ -27,6 +28,15 @@
 #define OTA_EV_ERR_SIZE     (-3)  /* trop gros pour l'emplacement */
 #define OTA_EV_ERR_NET      (-4)  /* transfert interrompu */
 #define OTA_EV_TIMEOUT      (-5)  /* 5 min sans envoi : abandon */
+/* update from GitHub (ota_online.h) */
+#define OTA_EV_NET_STEP     500   /* new text in ota_online_text() */
+#define OTA_EV_NET_FOUND    501   /* newer version: waits for ota_online_install() */
+#define OTA_EV_NET_LATEST   502   /* last event: already the latest */
+#define OTA_EV_NET_END      503   /* last event: cancelled, or no answer */
+#define OTA_EV_NET_DONE     504   /* last event: installed, restart */
+#define OTA_EV_NET_FAIL     (-6)  /* last event: reason in ota_online_text() */
+
+#define OTA_MIN_BATT_PCT    30
 
 void        ota_boot_check(void);          /* au démarrage : état de l'image courante */
 void        ota_tick(void);                /* tâche app, périodique : validation après 30 s */
@@ -45,5 +55,7 @@ const char *ota_ssid(void);
 const char *ota_password(void);
 const char *ota_new_version(void);         /* version de l'image reçue (après OTA_EV_DONE) */
 void        ota_reboot_now(void);
+/* first bytes of a file: NULL if it is this firmware (version in ver), otherwise an error code of the page */
+const char *ota_image_head(const char *buf, size_t n, char *ver, size_t cap);
 const char *ota_other_version(void);       /* version de l'autre emplacement, NULL si inutilisable */
 const char *ota_boot_other(void);          /* y revenir (redémarre) ; sinon raison de l'échec */

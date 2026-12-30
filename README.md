@@ -29,6 +29,8 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Steps** | Counted by the motion sensor, sent to Gadgetbridge every 10 minutes. |
 | **Alarm** | Wakes you by vibration, also in quiet mode. See [Alarm](#alarm). |
 | **Quiet mode** | For the night or a meeting: no alerts, and it saves battery. Only by hand, never by itself. See [Quiet mode](#quiet-mode). |
+| **Power saving** | Asks at 15 % whether to save power. See [Power saving](#power-saving). |
+| **Updates** | Straight from GitHub over your Wi-Fi, by phone, or by USB. See [Update later](#update-later). |
 | **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. After about ten minutes of hardly moving (asleep) only a clear raise counts. Off in quiet mode. |
 | **Faces** | Console, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
 | **Languages** | English, French, Dutch. |
@@ -100,13 +102,51 @@ the watch's log, for finding faults; you do not need it.
 
 ### Update later
 
-The watch does not look for updates itself: download `twatch2020v3-<version>-update.bin` from the
-[latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest). Settings and pairing are kept. Then choose one way:
+Settings and pairing are kept. The watch never looks for updates by itself, because that would cost battery. Choose one way:
 
-- **By USB:** the browser method above, or `esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch2020v3-<version>-update.bin`
-- **By Wi-Fi, without a cable:** on the watch swipe left › *Settings › Update › Start*. It makes its own Wi-Fi network and shows
-  the password. Connect the phone or computer that has the file to it, open `http://192.168.4.1`, choose the file and press *Send*.
-  **Versions before v3.7 show an empty page there: update those by USB once.**
+| Way | You need | From version |
+|---|---|---|
+| **1. Straight from GitHub** | your home Wi-Fi stored on the watch, once | 3.9 |
+| **2. By phone, over Wi-Fi** | the file, on a phone or computer | 3.7 |
+| **3. By USB** | the file, the cable and a computer | any |
+
+The file is `twatch2020v3-<version>-update.bin` from the
+[latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest). The watch shows a QR code to it under *Settings › Update*.
+
+**1. Straight from GitHub.** On the watch: swipe left › *Settings › Update › Check GitHub*. If there is a newer version, tap
+*Install*. It downloads, checks the file and restarts, in a few minutes.
+
+**2. By phone.**
+
+1. Download the file on the phone.
+2. On the watch: *Settings › Update › By phone*. The watch makes its own Wi-Fi network, `T-Watch-OTA`. Scan the QR code on the
+   watch with the phone's camera to connect, or scroll down for the password.
+3. Android shows *Sign in to a Wi-Fi network*: open it. That window cannot choose files, so tap **⋮** at the top and
+   *Use this network as is*. On a computer or iPhone, skip this step.
+4. Open `http://192.168.4.1` in the browser, choose the file and press *Send*. It takes about a minute.
+
+Page stays empty? The phone is using mobile data or a VPN: do step 3, or switch those off for a moment (always needed while the watch
+still has 3.8 or older).
+
+**3. By USB.** The browser method above, or
+`esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch2020v3-<version>-update.bin`
+
+The new version goes next to the old one. If it does not start properly, the watch returns to the old one by itself; you can also
+go back by hand with the button at the bottom of *Settings › Update*. Below 30 % battery the watch asks for the charger first.
+
+### Store your home Wi-Fi (for way 1)
+
+1. On the watch: *Settings › Update › By phone*. Scan the QR code with your phone's camera and connect.
+2. Android shows *Sign in to a Wi-Fi network*: open it. Otherwise open `http://192.168.4.1` in the browser.
+3. Tap your network in the list the watch has found, type its password and press *Save*. The watch restarts.
+
+The phone cannot pass its own Wi-Fi password on: Android does not give it to apps, and Gadgetbridge has no function for it.
+
+- The watch only knows 2.4 GHz networks, with WPA2 (not WPA3 only).
+- It remembers three networks; the last one saved is tried first. Save the same name again to change its password.
+- **The password is stored on the watch without encryption.** Someone with your watch and a USB cable can read it. Use a guest
+  network if you have one, or use way 2 or 3, which store nothing.
+- Wi-Fi is only on while you check or update.
 
 ### Or let an AI assistant help
 
@@ -120,10 +160,12 @@ Any assistant works; the instructions for it are in [AGENTS.md](AGENTS.md).
 ## Pair with the phone
 
 1. Install Gadgetbridge (from F-Droid) and allow what it asks for.
-2. Watch: swipe left › **Settings › Bluetooth › Pair a phone**.
+2. Watch: swipe left › **Settings › Bluetooth › Pair a phone**. The QR code there opens this page on your phone.
 3. Gadgetbridge: **+**, choose **Bangle.js T-Watch**, type the 6-digit code shown on the watch.
 4. Follow the short [phone checklist](docs/gadgetbridge.md): which apps may send notifications, and
    which Gadgetbridge items to hide because the watch has no such sensor (heart rate, sleep).
+
+**iPhone:** there is a [trial version](docs/iphone.md), not tried with a real iPhone.
 
 The watch calls itself "Bangle.js" because that is a watch Gadgetbridge knows how to talk to.
 
@@ -146,6 +188,15 @@ The watch calls itself "Bangle.js" because that is a watch Gadgetbridge knows ho
   still lights the screen, and alarms still ring. The face shows a badge with a moon and *Quiet*.
 - **Off:** tap that badge. Pressing *I'm up* on an alarm, or switching Bluetooth on, ends it too. The phone
   reconnects by itself; tap the watch's card in Gadgetbridge if you do not want to wait.
+
+### Power saving
+
+At 15 % the watch vibrates and asks once: *Save power?* It never starts by itself.
+
+- **Yes:** Bluetooth and raise to wake go off. Time, steps, the button and alarms keep working. The face shows *Saving*. The last 15 % then lasts
+  about four times as long: on the measured worn battery roughly 9 hours instead of 2 (calculated).
+- **It ends** when you put the watch on the charger, or when you tap *Saving*. Stopping an alarm does not end it.
+- **Cancel:** nothing changes, and it asks again after the next charge. In quiet mode it does not ask: that saves the same.
 
 ### Alarm
 
@@ -187,6 +238,11 @@ current), fewer notifications that light the screen, lower brightness. The choic
 | Battery drops suddenly, or is empty while it showed 50 % | It has not learned the real capacity yet: charge to 100 %, then wear it until it is nearly empty, once. |
 | The screen lights up too easily | Settings › Motion: sensitivity low, or quiet mode at night. |
 | Too bright at night, even at the lowest | Settings › Display: slider fully left, and Auto on: the slider is then the night level. |
+| *No Wi-Fi stored* at Check GitHub | [Store your home Wi-Fi](#store-your-home-wi-fi-for-way-1) first. |
+| *No known network in range*, or the password is rejected | The network must have 2.4 GHz and WPA2. Save name and password again; capitals count. |
+| *Could not reach GitHub* | Is there internet on that network? Networks with a login page do not work. Otherwise update by phone or USB. |
+| The page on `http://192.168.4.1` stays empty | The phone uses mobile data or a VPN: open *Sign in to a Wi-Fi network*, or see [By phone](#update-later). |
+| `T-Watch-OTA` is not in the phone's list | It only exists while the watch shows the password. |
 | Music controls do nothing | Turn on "Media notifications ignore app list" in Gadgetbridge. |
 | No song title | It appears at the next track: Gadgetbridge only sends changes. |
 | Steps stay at 0 in Gadgetbridge | Check Settings › Motion › Step counter, then press Synchronise. |
@@ -195,6 +251,8 @@ current), fewer notifications that light the screen, lower brightness. The choic
 
 - [docs/SPECS.md](docs/SPECS.md): hardware, settings, phone protocol, measured power use
 - [docs/gadgetbridge.md](docs/gadgetbridge.md): phone settings checklist
+- [docs/testing.md](docs/testing.md): testing on a real watch, with a script
+- [docs/iphone.md](docs/iphone.md): the iPhone trial
 - [CONTRIBUTING.md](CONTRIBUTING.md): reporting a problem, sending a change
 - [AGENTS.md](AGENTS.md): guide for any AI assistant, and for people who want to change things
 - [docs/en/](docs/en/): the original project's building and architecture guides
