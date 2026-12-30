@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.7`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.8`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -48,7 +48,7 @@ Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_A
 | Double tap to wake | off | lets the touch chip hibernate |
 | Screen timeout | 8 s | |
 | Automatic brightness | off | not in the profile; slider = night level, day = 35 % closer to the maximum, by the position of the sun in Brussels |
-| Face | Trek | |
+| Face | Console | |
 
 Applied once per `PROFILE_REV`; changes made on the watch are kept until that number goes up.
 Language, brightness and time zone are not part of it.

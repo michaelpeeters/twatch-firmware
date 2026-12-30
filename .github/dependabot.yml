@@ -1,0 +1,10 @@
+# ESP-IDF and LVGL are fixed on purpose (see AGENTS.md); Dependabot does not follow them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ["*"] } }
+  - package-ecosystem: pip
+    directory: /tools
+    schedule: { interval: monthly }

@@ -2,6 +2,13 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.8 — 2026-12-30
+
+- The project is public.
+- The face with the coloured side panel is now called Console. It looks the same, and your choice of face is kept.
+- Files are named after the watch and the version: `twatch2020v3-3.8-first-install.bin` and `twatch2020v3-3.8-update.bin`.
+- Tests, build and release files are now made by GitHub Actions.
+
 ## 0.33.1-v3.7 — 2026-12-30
 
 - Smileys in notifications, calls and music are shown as small colour pictures (1602 of them). Gadgetbridge sends them as
@@ -53,7 +60,7 @@ All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 ## 0.33.1-v3.1 — 2026-12-29 (this fork)
 
 - T-Watch 2020 V3 support, Android through Gadgetbridge instead of the iPhone.
-- Faces Trek, Earth and Words; Dutch; larger apps list and small text; steps to Gadgetbridge.
+- Faces Console, Earth and Words; Dutch; larger apps list and small text; steps to Gadgetbridge.
 - `main/profile.h`: one place for the fixed settings, applied once per revision.
 - Standby: the touch chip hibernates when double tap is off, and the backlight supply (LDO2)
   is cut with the screen: 9.1 to 7.4 mA on USB, phone connected.

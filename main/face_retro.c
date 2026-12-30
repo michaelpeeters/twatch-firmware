@@ -6,7 +6,7 @@
 #include "fonts/fonts.h"
 #include "i18n.h"
 
-#define F24 (&font_lcars_24)           /* condensed capitals, digits and icons */
+#define F24 (&font_cond_24)           /* condensed capitals, digits and icons */
 #define WALK "\xEF\x95\x94"
 
 enum { T_TIME, T_TIME2, T_DAY, T_DATE, T_STEPS, T_BATT, T_NOTIF, T_LINK, T_ALARM, T_N };

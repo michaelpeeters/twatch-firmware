@@ -14,7 +14,7 @@
 
 #define PROFILE_REV            2
 
-#define PROFILE_FACE           5       /* 0 Retro, 1 Digital, 2 Pub, 3 Earth, 4 Words, 5 Trek */
+#define PROFILE_FACE           5       /* 0 Retro, 1 Digital, 2 Pub, 3 Earth, 4 Words, 5 Console */
 #define PROFILE_SOUND          false   /* the speaker is never powered */
 #define PROFILE_VIBRATE        true
 #define PROFILE_NOTIF_WAKE     true    /* a notification lights the screen */

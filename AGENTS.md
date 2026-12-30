@@ -75,7 +75,8 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 7. Every text on screen in three languages (see the table). Every pure calculation gets a host test.
 8. No secrets or personal data in the repository: no flash dumps, device addresses, names or phone data.
    A dump of a used watch contains its Bluetooth keys.
-9. Private repository. Do not publish it or its pictures, and do not open issues or pull requests at the original project.
+9. This repository is public: everything pushed is visible to everyone, for good. Do not open issues or pull requests at the original
+   project (armSeb) unless the owner asks for that one.
 10. If you are not working for the owner: use your own branch and a pull request, do not push to `v3-gadgetbridge`.
 11. Say plainly what was tested on a watch and what only on a PC. "It builds" is not "it works".
 
@@ -86,7 +87,7 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Fixed settings (the owner's taste; change them for yourself) | `main/profile.h`, then raise `PROFILE_REV` |
 | Location for sunrise and the dot on the Earth face | `main/daylight.h`, `main/face_earth.c` (`HOME_LAT`, `HOME_LON`) |
 | Phone messages | `main/gadgetbridge.c`; parsing in `gb_parse.c`, `gb_notif.c`; steps in `gb_steps.h` |
-| A watch face | `main/face_*.c`; copy `face_lcars.c` and follow *Add a face* |
+| A watch face | `main/face_*.c`; copy `face_console.c` and follow *Add a face* |
 | Apps | `main/app_*.c`, `main/apps.c`; see `docs/en/apps-and-i18n.md` |
 | Menus and screens | `main/ui.c`; building blocks in `ui_kit.h` |
 | Power rails, sleep, backlight | `main/axp202.c`, `power.c`, `display.c` |
@@ -123,8 +124,12 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 
 Comments: older ones are French, new ones English. If there is a git remote `upstream` (armSeb), it is for reading only.
 
-## Make a release (owner)
+## Checks and releases
 
-Raise `PROJECT_VER`, add to `CHANGELOG.md`, build, test, commit, push, run `tools/make-share.sh`, then
-`gh release create t-watch-<version>` with the zip, both `.bin` files and `SHA256SUMS`. Do not start the tag with `v`:
-that would start the original project's V1 release job.
+GitHub runs the host tests and a full build on every push and pull request (`.github/workflows/build.yml`).
+Dependabot proposes new versions of the build tools once a month. ESP-IDF and LVGL are fixed on purpose: do not raise them without
+a test of the Bluetooth link on a watch.
+
+To make a release (owner): raise `PROJECT_VER`, add a section to `CHANGELOG.md` and the version in `docs/SPECS.md`, push, wait for the
+build, then push the tag `t-watch-<PROJECT_VER>`. GitHub builds the files and makes a **draft** release with the changelog section as text.
+Install its `-update.bin` on a watch, then publish: `gh release edit t-watch-<version> --draft=false --latest`.

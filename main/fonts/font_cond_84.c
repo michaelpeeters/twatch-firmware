@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 84 px
  * Bpp: 4
- * Opts: --no-compress --no-prefilter --bpp 4 --format lvgl --lv-include lvgl.h --size 84 --font /tmp/claude-1000/-home-michael/86d102cf-937a-49af-ad79-213d41afe33e/scratchpad/antonio/Antonio-600.ttf -r 0x30-0x3A --lv-font-name font_lcars_84 -o font_lcars_84.c
+ * Opts: --no-compress --no-prefilter --bpp 4 --format lvgl --lv-include lvgl.h --size 84 --font Antonio-600.ttf -r 0x30-0x3A --lv-font-name font_cond_84 -o font_cond_84.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
@@ -10,11 +10,11 @@
 #include "lvgl.h"
 #endif
 
-#ifndef FONT_LCARS_84
-#define FONT_LCARS_84 1
+#ifndef FONT_COND_84
+#define FONT_COND_84 1
 #endif
 
-#if FONT_LCARS_84
+#if FONT_COND_84
 
 /*-----------------
  *    BITMAPS
@@ -1504,9 +1504,9 @@ static lv_font_fmt_txt_dsc_t font_dsc = {
 
 /*Initialize a public general font descriptor*/
 #if LVGL_VERSION_MAJOR >= 8
-const lv_font_t font_lcars_84 = {
+const lv_font_t font_cond_84 = {
 #else
-lv_font_t font_lcars_84 = {
+lv_font_t font_cond_84 = {
 #endif
     .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,    /*Function pointer to get glyph's data*/
     .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,    /*Function pointer to get glyph's bitmap*/
@@ -1528,5 +1528,5 @@ lv_font_t font_lcars_84 = {
 
 
 
-#endif /*#if FONT_LCARS_84*/
+#endif /*#if FONT_COND_84*/
 

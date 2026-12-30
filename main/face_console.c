@@ -1,5 +1,5 @@
-/* face_lcars.c — see face_lcars.h. The panel is one draw callback, the texts are labels. */
-#include "face_lcars.h"
+/* face_console.c — see face_console.h. The panel is one draw callback, the texts are labels. */
+#include "face_console.h"
 #include <string.h>
 #include "fonts/fonts.h"
 #include "i18n.h"
@@ -21,7 +21,7 @@
 enum { B_BATT, B_NOTIF, B_LINK, B_N };
 static const int16_t BLOCK_Y[B_N + 1] = { 62, 102, 142, 182 };
 
-static lv_obj_t *s_root, *s_panel, *s_time, *s_date, *s_star, *s_steps, *s_side[B_N];
+static lv_obj_t *s_root, *s_panel, *s_time, *s_date, *s_yday, *s_steps, *s_side[B_N];
 static int s_last_min = -1, s_last_day = -1, s_pct = -1, s_notifs = -1;
 static bool s_chg, s_link;
 
@@ -104,7 +104,7 @@ static void caps(char *d, size_t n, const char *s)
     d[k] = 0;
 }
 
-lv_obj_t *face_lcars_create(lv_obj_t *parent)
+lv_obj_t *face_console_create(lv_obj_t *parent)
 {
     s_last_min = s_last_day = s_pct = s_notifs = -1;
     s_root = lv_obj_create(parent);
@@ -119,17 +119,17 @@ lv_obj_t *face_lcars_create(lv_obj_t *parent)
     lv_obj_add_event_cb(s_panel, draw_cb, LV_EVENT_DRAW_MAIN, NULL);
     bubble(s_panel);
 
-    s_date  = text(&font_lcars_24, AMBER, LV_ALIGN_TOP_RIGHT, -6, 23);
-    s_time  = text(&font_lcars_84, PALE, LV_ALIGN_TOP_RIGHT, -6, 63);
-    s_star  = text(&font_lcars_24, STEEL, LV_ALIGN_TOP_LEFT, TX + 4, 160);
-    s_steps = text(&font_lcars_24, PALE, LV_ALIGN_TOP_RIGHT, -6, 160);
+    s_date  = text(&font_cond_24, AMBER, LV_ALIGN_TOP_RIGHT, -6, 23);
+    s_time  = text(&font_cond_84, PALE, LV_ALIGN_TOP_RIGHT, -6, 63);
+    s_yday  = text(&font_cond_24, STEEL, LV_ALIGN_TOP_LEFT, TX + 4, 160);
+    s_steps = text(&font_cond_24, PALE, LV_ALIGN_TOP_RIGHT, -6, 160);
     for (int i = 0; i < B_N; i++)
-        s_side[i] = text(&font_lcars_24, 0x000000, LV_ALIGN_TOP_RIGHT, -(240 - SIDE) - 5, BLOCK_Y[i] + 2);
+        s_side[i] = text(&font_cond_24, 0x000000, LV_ALIGN_TOP_RIGHT, -(240 - SIDE) - 5, BLOCK_Y[i] + 2);
     lv_label_set_text(s_side[B_LINK], LV_SYMBOL_BLUETOOTH);
     return s_root;
 }
 
-void face_lcars_set_time(const struct tm *tm, bool force)
+void face_console_set_time(const struct tm *tm, bool force)
 {
     static const char *const JOURS[] = { N_("dim."), N_("lun."), N_("mar."), N_("mer."), N_("jeu."), N_("ven."), N_("sam.") };
     static const char *const MOIS[] = { N_("janv."), N_("févr."), N_("mars"), N_("avr."), N_("mai"), N_("juin"),
@@ -143,12 +143,12 @@ void face_lcars_set_time(const struct tm *tm, bool force)
         caps(j, sizeof(j), _(JOURS[tm->tm_wday % 7]));
         caps(m, sizeof(m), _(MOIS[tm->tm_mon % 12]));
         lv_label_set_text_fmt(s_date, "%s %d %s", j, tm->tm_mday, m);
-        lv_label_set_text_fmt(s_star, "%d.%03d", tm->tm_year + 1900, tm->tm_yday + 1);
+        lv_label_set_text_fmt(s_yday, "%d.%03d", tm->tm_year + 1900, tm->tm_yday + 1);
         s_last_day = tm->tm_yday;
     }
 }
 
-void face_lcars_set_status(int pct, bool charging, bool linked, int notifs)
+void face_console_set_status(int pct, bool charging, bool linked, int notifs)
 {
     if (pct == s_pct && charging == s_chg && linked == s_link && notifs == s_notifs) return;
     s_pct = pct; s_chg = charging; s_link = linked; s_notifs = notifs;
@@ -160,7 +160,7 @@ void face_lcars_set_status(int pct, bool charging, bool linked, int notifs)
     lv_obj_invalidate(s_panel);
 }
 
-void face_lcars_set_steps(long steps)
+void face_console_set_steps(long steps)
 {
     if (steps < 0) lv_label_set_text(s_steps, "");
     else lv_label_set_text_fmt(s_steps, "\xEF\x95\x94 %ld", steps);

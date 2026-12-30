@@ -12,10 +12,10 @@ lv_font_conv --no-compress --no-prefilter --bpp 4 --size 20 --font "$LVGL_DIR"/s
 lv_font_conv --no-compress --no-prefilter --bpp 4 --size 14 --font "$LVGL_DIR"/scripts/built_in_font/Montserrat-Medium.ttf -r 0x20-0x7E,0xA0-0xFF,0x152-0x153,0x2019,0x201C-0x201E,0x2026 --format lvgl --lv-include lvgl.h --lv-font-name font_small_14 -o font_small_14.c
 # smileys: font_emoji (emoji_font.c) draws what these fonts do not have
 sed -i 's/\.fallback = NULL,/.fallback = \&font_emoji,/; s/^#ifndef FONT_T.*\|^#ifndef FONT_SMALL.*/LV_FONT_DECLARE(font_emoji)\n\n&/' font_text_16.c font_title_20.c font_small_14.c
-# LCARS face. ANTONIO = Antonio[wght].ttf (Google Fonts) cut at 600: fonttools varLib.instancer Antonio.ttf wght=600
+# Console face, condensed capitals. ANTONIO = Antonio[wght].ttf (Google Fonts) cut at 600: fonttools varLib.instancer Antonio.ttf wght=600
 ANTONIO=${ANTONIO:?path to Antonio SemiBold ttf}
-lv_font_conv --no-compress --no-prefilter --bpp 4 --size 84 --font "$ANTONIO" -r 0x30-0x3A --format lvgl --lv-include lvgl.h --lv-font-name font_lcars_84 -o font_lcars_84.c
-lv_font_conv --no-compress --no-prefilter --bpp 4 --size 24 --font "$ANTONIO" -r 0x20-0x7E,0xC0-0xDE --font "$LVGL_DIR"/scripts/built_in_font/FontAwesome5-Solid+Brands+Regular.woff -r 0xF0E7,0xF0F3,0xF293,0xF554 --format lvgl --lv-include lvgl.h --lv-font-name font_lcars_24 -o font_lcars_24.c
+lv_font_conv --no-compress --no-prefilter --bpp 4 --size 84 --font "$ANTONIO" -r 0x30-0x3A --format lvgl --lv-include lvgl.h --lv-font-name font_cond_84 -o font_cond_84.c
+lv_font_conv --no-compress --no-prefilter --bpp 4 --size 24 --font "$ANTONIO" -r 0x20-0x7E,0xC0-0xDE --font "$LVGL_DIR"/scripts/built_in_font/FontAwesome5-Solid+Brands+Regular.woff -r 0xF0E7,0xF0F3,0xF293,0xF554 --format lvgl --lv-include lvgl.h --lv-font-name font_cond_24 -o font_cond_24.c
 # Retro faces: RETRO = folder with DSEG7Classic-Bold.ttf, DSEG14Classic-Bold.ttf (github.com/keshikan/DSEG),
 # PressStart2P-Regular.ttf, VT323-Regular.ttf and BebasNeue-Regular.ttf (Google Fonts)
 if [ -n "${RETRO:-}" ]; then

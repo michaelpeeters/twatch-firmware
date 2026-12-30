@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Makes a zip for someone without access to this repository: firmware, docs and
-# the source of the last commit (no git history). Run after `idf.py build`.
+# Makes the release files: firmware, and a zip with firmware, docs and the source
+# of the last commit. Run after `idf.py build`; GitHub Actions does it for a tag.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ -z "$(git status --porcelain)" ] || { echo "Commit first: the zip holds the last commit." >&2; exit 1; }

@@ -1,0 +1,17 @@
+name: Problem
+description: Something does not work on a T-Watch 2020 V3
+body:
+  - type: markdown
+    attributes:
+      value: Please do not attach a dump of your watch (it contains its Bluetooth keys) or private messages.
+  - type: input
+    id: version
+    attributes: { label: Firmware version, description: "On the watch: Settings › About", placeholder: 0.33.1-v3.8 }
+    validations: { required: true }
+  - type: input
+    id: phone
+    attributes: { label: Phone and Gadgetbridge version, placeholder: "Pixel 8, Android 16, Gadgetbridge 0.90" }
+  - type: textarea
+    id: what
+    attributes: { label: "What happens, and what did you expect?" }
+    validations: { required: true }

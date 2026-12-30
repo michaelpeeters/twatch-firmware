@@ -1,0 +1,2 @@
+# For tools/make-share.sh
+esptool==5.7.0

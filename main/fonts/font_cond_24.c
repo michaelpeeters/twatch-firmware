@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 24 px
  * Bpp: 4
- * Opts: --no-compress --no-prefilter --bpp 4 --format lvgl --lv-include lvgl.h --size 24 --font /tmp/claude-1000/-home-michael/86d102cf-937a-49af-ad79-213d41afe33e/scratchpad/antonio/Antonio-600.ttf -r 0x20-0x7E,0xC0-0xDE --font /home/michael/Programs/oss/twatch-idf/managed_components/lvgl__lvgl/scripts/built_in_font/FontAwesome5-Solid+Brands+Regular.woff -r 0xF0E7,0xF0F3,0xF293,0xF554 --lv-font-name font_lcars_24 -o font_lcars_24.c
+ * Opts: --no-compress --no-prefilter --bpp 4 --format lvgl --lv-include lvgl.h --size 24 --font Antonio-600.ttf -r 0x20-0x7E,0xC0-0xDE --font managed_components/lvgl__lvgl/scripts/built_in_font/FontAwesome5-Solid+Brands+Regular.woff -r 0xF0E7,0xF0F3,0xF293,0xF554 --lv-font-name font_cond_24 -o font_cond_24.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
@@ -10,11 +10,11 @@
 #include "lvgl.h"
 #endif
 
-#ifndef FONT_LCARS_24
-#define FONT_LCARS_24 1
+#ifndef FONT_COND_24
+#define FONT_COND_24 1
 #endif
 
-#if FONT_LCARS_24
+#if FONT_COND_24
 
 /*-----------------
  *    BITMAPS
@@ -2243,9 +2243,9 @@ static lv_font_fmt_txt_dsc_t font_dsc = {
 
 /*Initialize a public general font descriptor*/
 #if LVGL_VERSION_MAJOR >= 8
-const lv_font_t font_lcars_24 = {
+const lv_font_t font_cond_24 = {
 #else
-lv_font_t font_lcars_24 = {
+lv_font_t font_cond_24 = {
 #endif
     .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,    /*Function pointer to get glyph's data*/
     .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,    /*Function pointer to get glyph's bitmap*/
@@ -2267,5 +2267,5 @@ lv_font_t font_lcars_24 = {
 
 
 
-#endif /*#if FONT_LCARS_24*/
+#endif /*#if FONT_COND_24*/
 

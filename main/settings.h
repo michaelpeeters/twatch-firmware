@@ -11,7 +11,7 @@ typedef struct {
     bool    vibrate;
     bool    ble_enabled;      /* false = mode avion (light sleep réel) */
     int16_t tz_offset_min;    /* fuseau + DST */
-    uint8_t watchface;        /* 0 Retro, 1 Digital, 2 Pub, 3 Earth, 4 Words, 5 Trek */
+    uint8_t watchface;        /* 0 Retro, 1 Digital, 2 Pub, 3 Earth, 4 Words, 5 Console */
     bool    tap_wake;         /* double tap sur l'écran éteint = réveil */
     bool    notif_wake;       /* false = notif : vibre seulement, bouton pour voir */
     uint8_t lang;             /* 0 = français, 1 = anglais, 2 = néerlandais (i18n.h) */

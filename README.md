@@ -1,5 +1,9 @@
 # T-Watch 2020 V3 firmware for Android
 
+[![build](https://github.com/michaelpeeters/twatch-firmware/actions/workflows/build.yml/badge.svg)](https://github.com/michaelpeeters/twatch-firmware/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/michaelpeeters/twatch-firmware)](https://github.com/michaelpeeters/twatch-firmware/releases/latest)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 A calm, everyday firmware for the **LilyGo T-Watch 2020 V3**. It works with
 **[Gadgetbridge](https://gadgetbridge.org)** on Android: notifications, calls, music and podcast
 control, correct time, steps. No cloud, no account, no sound: it only vibrates.
@@ -8,9 +12,9 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 
 *Pictures are drawn on a PC by the watch's own code, with sample data.*
 
-> Private project for personal use. Based on [armSeb/twatch-idf](https://github.com/armSeb/twatch-idf)
-> (MIT), which is made for the V1 and the iPhone; its own README is in
-> [docs/upstream](docs/upstream/README.md).
+> A hobby project, shared as it is. Based on [armSeb/twatch-idf](https://github.com/armSeb/twatch-idf)
+> (MIT), which is made for the V1 and the iPhone and did most of the hard work; its own README is in
+> [docs/upstream](docs/upstream/README.md). Please report problems with this version here, not there.
 
 ## What it does
 
@@ -24,7 +28,7 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Alarm** | Wakes you by vibration, also in quiet mode. See [Alarm](#alarm). |
 | **Quiet mode** | For the night or a meeting: no alerts, and it saves battery. Only by hand, never by itself. See [Quiet mode](#quiet-mode). |
 | **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. After about ten minutes of hardly moving (asleep) only a clear raise counts. Off in quiet mode. |
-| **Faces** | Trek, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
+| **Faces** | Console, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
 | **Languages** | English, French, Dutch. |
 | **Apps** | Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
 
@@ -67,7 +71,7 @@ esptool --chip esp32 --baud 921600 read-flash 0x0 0x1000000 my-watch-backup.bin
 esptool --chip esp32 --baud 921600 write-flash 0x0 twatch2020v3-<version>-first-install.bin
 ```
 
-The watch restarts by itself and shows the Trek face. Next: [pair it with the phone](#pair-with-the-phone).
+The watch restarts by itself and shows the Console face. Next: [pair it with the phone](#pair-with-the-phone).
 
 To go back: the same command with `my-watch-backup.bin`.
 
@@ -95,8 +99,7 @@ the watch's log, for finding faults; you do not need it.
 ### Update later
 
 The watch does not look for updates itself: download `twatch2020v3-<version>-update.bin` from the
-[latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest) (private: log in to GitHub with an account that
-has access). Settings and pairing are kept. Then choose one way:
+[latest release](https://github.com/michaelpeeters/twatch-firmware/releases/latest). Settings and pairing are kept. Then choose one way:
 
 - **By USB:** the browser method above, or `esptool --chip esp32 --baud 921600 write-flash 0x20000 twatch2020v3-<version>-update.bin`
 - **By Wi-Fi, without a cable:** on the watch swipe left › *Settings › Update › Start*. It makes its own Wi-Fi network and shows
@@ -179,7 +182,7 @@ current), fewer notifications that light the screen, lower brightness. The choic
 
 - [docs/SPECS.md](docs/SPECS.md): hardware, settings, phone protocol, measured power use
 - [docs/gadgetbridge.md](docs/gadgetbridge.md): phone settings checklist
-- [docs/sharing.md](docs/sharing.md): give a copy to a friend without making it public
+- [CONTRIBUTING.md](CONTRIBUTING.md): reporting a problem, sending a change
 - [AGENTS.md](AGENTS.md): guide for any AI assistant, and for people who want to change things
 - [docs/en/](docs/en/): the original project's building and architecture guides
 
@@ -187,5 +190,4 @@ current), fewer notifications that light the screen, lower brightness. The choic
 
 MIT, see [LICENSE](LICENSE); fonts, pictures and drivers of others are listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Pass both files along with any copy.
-The Trek face is fan work for private use, not connected to the owners of Star Trek.
 No warranty: flashing is at your own risk.
