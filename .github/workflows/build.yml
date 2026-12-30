@@ -27,19 +27,31 @@ jobs:
   firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # exactly 5.5.6: older versions lose the Bluetooth link
-    container: espressif/idf:v5.5.6
-    defaults:
-      run:
-        shell: bash
+    env:
+      # exactly this version: older ones lose the Bluetooth link
+      IDF_VERSION: v5.5.6
+      IDF_PATH: /home/runner/esp-idf
     steps:
       - uses: actions/checkout@v7
       - name: The tag matches the version
         if: github.ref_type == 'tag'
         run: grep -qxF "set(PROJECT_VER \"${GITHUB_REF_NAME#t-watch-}\")" CMakeLists.txt
+      - uses: actions/cache@v6
+        id: idf
+        with:
+          path: |
+            ~/esp-idf
+            ~/.espressif
+          key: idf-${{ env.IDF_VERSION }}-esp32-${{ runner.os }}-1
+      - name: Install ESP-IDF, for the ESP32 only
+        if: steps.idf.outputs.cache-hit != 'true'
+        run: |
+          git clone -q -b "$IDF_VERSION" --depth 1 --recursive --shallow-submodules -j8 https://github.com/espressif/esp-idf.git "$IDF_PATH"
+          "$IDF_PATH/install.sh" esp32
+          rm -rf ~/.espressif/dist
       - name: Build
         run: |
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sudo apt-get install -y -qq ninja-build
           . "$IDF_PATH/export.sh"
           idf.py build
       - name: Release files
