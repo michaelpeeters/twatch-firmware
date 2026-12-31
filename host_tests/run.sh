@@ -13,7 +13,7 @@ gcc -std=gnu17 -Wall -Wextra -fsanitize=address,undefined -g -DGAUGE_HOST_TEST \
 python3 check_i18n.py
 # compteur de pas : deux « démarrages » (le 2e relit le NVS écrit par le 1er)
 (cd motion && gcc -std=gnu17 -Wall -Wno-unused-function -Wno-unused-label -fsanitize=address,undefined -g \
-    -Istubs -I../../main -I../../components/bma423/include -o test_motion test_motion.c ../../main/motion.c && \
+    -Istubs -I../../main -I../../components/bma423/include -o test_motion test_motion.c ../../main/motion.c -lm && \
     rm -f nvs.bin && ./test_motion > out1.txt 2>&1 && ./test_motion b > out2.txt 2>&1; rc=$?; \
     grep -hv "^I motion" out1.txt out2.txt; rm -f nvs.bin out1.txt out2.txt; exit $rc)
 # Púca : vie de l'animal (évolution, sommeil, négligence, pas → trèfles)

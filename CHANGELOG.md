@@ -2,6 +2,15 @@
 
 All notable changes. Versions follow `PROJECT_VER` in `CMakeLists.txt`.
 
+## 0.33.1-v3.11 — 2026-12-31
+
+- **Raise to wake, rebuilt** from movements recorded on a wrist. It now looks for the reading position, so a look from a desk works (a small turn),
+  also after sitting still for a while. That was the main reason to need two or three tries.
+- A second look right after the first is no longer missed, and looking again keeps the screen on for another 4 seconds.
+- **At night** (23:00 to 7:00, not walking) small movements no longer light the screen, only a clear raise. Not yet tried for a whole night.
+- The watch counts per hour how often a raise and the button lit the screen, to check this (kept on the watch).
+- Battery of v3.10 measured over 14 hours: 9.4 mA on average instead of 10.5, 8.0 instead of 9.5 with the screen off.
+
 ## 0.33.1-v3.10 — 2026-12-30
 
 - **Power saving starts by itself** at 15 %, not on the charger, and says so. *Cancel*, or a tap on *Saving*, keeps it off until the next charge.

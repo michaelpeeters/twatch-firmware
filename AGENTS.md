@@ -101,7 +101,7 @@ The board, phone type and app set are chosen there (`CONFIG_TW_...`).
 | Power rails, sleep, backlight | `main/axp202.c`, `power.c`, `display.c` |
 | Alarms, summer time | `main/alarm_calc.h` (arithmetic), `alarm.c` (ringing), `app_alarm.c` (screens) |
 | Quiet mode | `ui_set_quiet()` in `main/ui.c`; the setting is still called `dnd`. By hand only (owner's choice); only power saving at a low battery starts it by itself. Quiet always means Bluetooth off: whatever switches Bluetooth on by hand must end it |
-| Raise to wake, steps | `main/wrist_tilt.h` (detection and sensitivity), `motion.c` |
+| Raise to wake, steps | `main/wrist_tilt.h` (detection and sensitivity, from recorded movements: see SPECS "Raise to wake, recorded" before changing a number), `motion.c` (asleep or not, count per hour) |
 | Smileys | `main/emoji_text.c` (text to character), `emoji_font.c` (drawing), `emoji_data.c` (made by `tools/gen_emoji.py`) |
 | Update by phone, and the page to store the Wi-Fi | `main/ota.c`; the web page is in the source as strings, so run its script once after a change. Android opens it as a sign-in page (`probe_android`); that window cannot choose files |
 | Update from GitHub | `main/ota_online.c` (task: network, version, download), `gh_release.h` (names and comparison), `wifi_sta.c` (network), buttons in `ui.c` (`gh_...`). It depends on the tag `t-watch-<version>` and the file name `twatch2020v3-<x.y>-update.bin`: do not change either, or older watches find nothing. The iPhone build looks for `…-iphone-update.bin` |

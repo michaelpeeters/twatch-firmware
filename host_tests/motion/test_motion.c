@@ -23,8 +23,8 @@ static uint32_t N_day, N_today, N_hist[7]; static bool N_has; static int N_write
 esp_err_t nvs_open(const char *n, int m, nvs_handle_t *h) { *h = 1; return (m == NVS_READONLY && !N_has) ? 0x1102 : 0; }
 esp_err_t nvs_get_u32(nvs_handle_t h, const char *k, uint32_t *v) { *v = !strcmp(k, "day") ? N_day : N_today; return 0; }
 esp_err_t nvs_set_u32(nvs_handle_t h, const char *k, uint32_t v) { if (!strcmp(k, "day")) N_day = v; else N_today = v; return 0; }
-esp_err_t nvs_get_blob(nvs_handle_t h, const char *k, void *b, size_t *n) { memcpy(b, N_hist, *n); return 0; }
-esp_err_t nvs_set_blob(nvs_handle_t h, const char *k, const void *b, size_t n) { memcpy(N_hist, b, n); return 0; }
+esp_err_t nvs_get_blob(nvs_handle_t h, const char *k, void *b, size_t *n) { if (strcmp(k, "hist")) return 0x1102; memcpy(b, N_hist, *n); return 0; }
+esp_err_t nvs_set_blob(nvs_handle_t h, const char *k, const void *b, size_t n) { if (!strcmp(k, "hist")) memcpy(N_hist, b, n); return 0; }
 esp_err_t nvs_commit(nvs_handle_t h)
 {
     N_has = true; N_writes++;
@@ -108,7 +108,7 @@ phase2:
     /* tout coupé */
     S.step_count = S.wrist_wake = false; motion_apply(); assert(!ACC && !motion_steps_on() && motion_wrist_period_ms() == 0);
     S.wrist_wake = true; motion_apply();
-    assert(motion_wrist_period_ms() > 0 && !motion_wrist_poll(1));
+    assert(motion_wrist_period_ms() > 0 && !motion_wrist_poll(1, false));
     S.wrist_wake = false; motion_apply();
     printf("OK (%d écritures NVS)\n", N_writes);
     return 0;

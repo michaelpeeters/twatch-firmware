@@ -92,6 +92,7 @@ static void handle_axp(void)
         if (display_is_glance()) {
             display_glance_end();            /* comme un toucher : réveil complet */
         } else if (!display_is_on()) {
+            motion_button_wake();
             wake_to_pending_or_home();
         } else if (!ui_is_home() && !ui_button_sleeps()) {
             ui_go_home();
@@ -235,6 +236,7 @@ static void app_task(void *arg)
                 continue;
             }
             wait_ms = (next == LV_NO_TIMER_READY || next > MAX_WAIT_ON_MS) ? MAX_WAIT_ON_MS : next;
+            if (wait_ms > 100 && motion_wrist_period_ms()) wait_ms = 100;
             if (wait_ms == 0) wait_ms = 1;
         } else {
             uint32_t wrist_ms = motion_wrist_period_ms();
@@ -254,9 +256,19 @@ static void app_task(void *arg)
             if (display_is_on()) crashlog_heap_check('e');
         }
 
-        if (!display_is_on() && !s_tapping && motion_wrist_poll(settings_get()->wrist_sens)) {
-            crashlog_mark('W', 0, 0);
-            wrist_wake();
+        static int64_t s_last_wrist;
+        bool lit = display_is_on();
+        int64_t tw = esp_timer_get_time();
+        if (!s_tapping && (!lit || tw - s_last_wrist >= 95000)) {
+            s_last_wrist = tw;
+            if (motion_wrist_poll(settings_get()->wrist_sens, lit)) {
+                if (!lit) {
+                    crashlog_mark('W', 0, 0);
+                    wrist_wake();
+                } else if (display_is_glance()) {
+                    lv_display_trigger_activity(NULL);            /* looking again: another 4 s */
+                }
+            }
         }
         ota_tick();                       /* validation du firmware après 30 s */
         if (s_tapping) {

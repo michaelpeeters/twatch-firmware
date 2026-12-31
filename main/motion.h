@@ -24,11 +24,14 @@
 
 esp_err_t motion_init(void);          /* power_init : suspend ou fonctions selon les réglages */
 void      motion_apply(void);         /* après un changement des réglages */
-/* Raise to wake (wrist_tilt.h), called with the screen off every
- * motion_wrist_period_ms() (0 = switched off). True = wake the screen.
+/* Raise to wake (wrist_tilt.h), called every
+ * motion_wrist_period_ms() (0 = switched off). True = the watch was raised.
+ * Also with the screen on (lit): otherwise a second look right after the first is missed,
+ * because the arm was lowered unseen.
  * sens: 0 low, 1 medium, 2 high. */
 uint32_t  motion_wrist_period_ms(void);
-bool      motion_wrist_poll(int sens);
+bool      motion_wrist_poll(int sens, bool lit);
+void      motion_button_wake(void);   /* the button lit the screen: counted per hour, perhaps a missed raise */
 uint32_t  motion_wrist_count(void);   /* since boot, for the About screen */
 void      motion_tick(void);          /* périodique : minuit, sauvegarde */
 

@@ -1,6 +1,6 @@
 # Specifications
 
-State: version `0.33.1-v3.10`, 2026-12-30. "Measured" means on one real V3; "estimated" is marked.
+State: version `0.33.1-v3.11`, 2026-12-31. "Measured" means on one real V3; "estimated" is marked.
 
 ## Hardware (T-Watch 2020 V3)
 
@@ -43,7 +43,7 @@ Build switches in `sdkconfig.defaults`: `CONFIG_TW_BOARD_V3`, `CONFIG_TW_PHONE_A
 | Vibration | on | |
 | Notification lights the screen | on | |
 | Step counter | on | |
-| Raise to wake | on, medium sensitivity | change of position of 28 degrees or more, then still with the screen facing up (within 53 degrees). After about ten minutes with under 4 % movement: 50 degrees or more and within 44. Checked 10 times a second, 5 at rest, not in quiet mode; no measurable power cost |
+| Raise to wake | on, medium sensitivity | the watch is still, within 40 degrees of the reading position, and was at least 28 degrees further from it a moment ago; within 20 degrees, 17 is enough (from a desk). Asleep: 45 degrees or more, ending within 25. Asleep = 23:00 to 7:00, under 20 steps in 20 minutes, arm moving less than 15 % of the time. Checked 10 times a second, 5 at rest, also with the screen on; not in quiet mode |
 | Glance | 4 s | raise to wake; same brightness as the normal screen |
 | Double tap to wake | off | lets the touch chip hibernate |
 | Screen timeout | 8 s | |
@@ -120,7 +120,11 @@ because this test read the sensor bus more often.)
 
 **Lower supply voltage, v3.10 (current firmware).** The processor and flash run at 3.0 V (DCDC3) while the screen is off, 3.3 V while it is on or during an
 update. On USB, screen off, connected, taking turns: 6.4 mA at 3.3 V and 5.7 mA at 3.0 V, 29 readings in two rounds (6.41 to 6.00 and 6.50 to 5.30), so about
-10 %. Not measured on battery yet. The idea comes from [My-TTGO-Watch](https://github.com/sharandac/My-TTGO-Watch), which does the same in standby.
+10 %. On battery: see below. The idea comes from [My-TTGO-Watch](https://github.com/sharandac/My-TTGO-Watch), which does the same in standby.
+
+**v3.10, night of 2026-12-30 to 31:** 14 h 8 min connected, quiet mode off, 100 to 15 % (3.71 V): 132.9 mAh, 9.4 mA average,
+8.0 mA with the screen off (v3.5: 9.5), so the 3.0 V helps on battery too. The screen was on for 84 min, 22 mA, partly lit by
+small movements in bed: v3.11 is stricter at night. With 45 min of screen the same battery would last about an hour longer (calculated).
 
 What others report: Espressif measures 14.1 mA for the ESP32 with Bluetooth in modem sleep and 1.9 mA in light sleep, the latter only with a 32 kHz crystal
 ([example](https://github.com/espressif/esp-idf/tree/v5.5.6/examples/bluetooth/nimble/power_save)). So this board is already near the best it can do
@@ -134,6 +138,15 @@ Quiet mode (Bluetooth and raise to wake off): 2.5 mA in the same kind of test, a
 To repeat the measurement: AXP202 register 0x33 bit 7 = 0 (charger off), 0x82 = 0xCC (USB current ADC on),
 read 0x5C/0x5D at 0.375 mA per step. Use the median or a trimmed mean, since radio peaks hide small changes.
 Set 0x33 bit 7 back to 1 afterwards.
+
+## Raise to wake, recorded
+
+Axes of the sensor on a V3, raw values, 1024 = 1 g: screen up z = -1000; arm hanging, left wrist x = +950, y = +300 to 400. Reading the time, five
+raises: x = -200 to -530, y = +230 to +350, z = -870 to -970, so 5 to 15 degrees from the reading position in `wrist_tilt.h`. A new recording: test build,
+`tools/watchctl.py "move 60" log=60`, lines `@M ms x y z screen`.
+
+What lit the screen is counted per hour of the day for the last 24 h: NVS namespace `motion`, key `wakes`, 24 bytes raise to wake and then 24 bytes button
+(the button may mean a missed raise). Reading a copy of 0x9000 is harmless, but it contains the Bluetooth keys: delete it afterwards.
 
 ## Not verified yet
 

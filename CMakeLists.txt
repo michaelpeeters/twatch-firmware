@@ -17,7 +17,7 @@ if(DEFINED ENV{TW_DIAG_BARE})
 endif()
 
 # Version affichée (À propos, page de mise à jour) et comparée lors d'une OTA
-set(PROJECT_VER "0.33.1-v3.10")
+set(PROJECT_VER "0.33.1-v3.11")
 if(DEFINED ENV{TW_TEST_VERSION})             # pretend to be older, to test updating
     set(PROJECT_VER $ENV{TW_TEST_VERSION})
 endif()

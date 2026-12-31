@@ -24,6 +24,7 @@
 #include "axp202.h"
 #include "ble.h"
 #include "display.h"
+#include "motion.h"
 #include "ota.h"
 #include "power.h"
 #include "settings.h"
@@ -159,6 +160,20 @@ static void amps_task(void *arg)
     vTaskDelete(NULL);
 }
 
+/* prints the acceleration sensor 10 times a second: "@M ms x y z screen" */
+static int s_move_s;
+static void move_task(void *arg)
+{
+    int16_t x, y, z;
+    for (int i = 0; i < s_move_s * 10; i++) {
+        if (motion_accel_read(&x, &y, &z))
+            printf("@M %lu %d %d %d %d\n", (unsigned long)(esp_timer_get_time() / 1000), x, y, z, display_is_on());
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    printf("@M end\n");
+    vTaskDelete(NULL);
+}
+
 static void wake(void)
 {
     display_glance_end();
@@ -173,7 +188,7 @@ void remote_test_run(void)
     const char *c = s_cmd;
     int v[4] = { 0 }, n = sscanf(a, "%d %d %d %d", &v[0], &v[1], &v[2], &v[3]);
     bool ok = true;
-    if (strcmp(c, "state") && strcmp(c, "sleep") && strcmp(c, "battery") && strcmp(c, "vdd") && strncmp(c, "amps", 4) &&
+    if (strcmp(c, "state") && strcmp(c, "sleep") && strcmp(c, "battery") && strcmp(c, "vdd") && strcmp(c, "move") && strncmp(c, "amps", 4) &&
         !(display_is_on() && (!strcmp(c, "tap") || !strcmp(c, "hold") || !strcmp(c, "swipe")))) wake();
     if (!strcmp(c, "state")) {
         ble_info_t bi;
@@ -206,6 +221,10 @@ void remote_test_run(void)
         ok = xTaskCreate(amps_task, "amps", 3072, NULL, 3, NULL) == pdPASS;
     }
     else if (!strcmp(c, "amps?")) printf("@N %d\n", s_amps_ua);
+    else if (!strcmp(c, "move") && n == 1) {                     /* records movements for that many seconds */
+        s_move_s = v[0];
+        ok = xTaskCreate(move_task, "move", 3072, NULL, 3, NULL) == pdPASS;
+    }
     else if (!strcmp(c, "swipe") && n == 4) { s_f.x1 = v[0]; s_f.y1 = v[1]; s_f.x2 = v[2]; s_f.y2 = v[3]; s_f.i = 0; s_f.n = 8; }
     else if (!strcmp(c, "press")) {
         lv_obj_t *o = NULL;

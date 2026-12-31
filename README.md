@@ -31,7 +31,7 @@ control, correct time, steps. No cloud, no account, no sound: it only vibrates.
 | **Quiet mode** | For the night or a meeting: no alerts, and it saves battery. Only by hand, never by itself. See [Quiet mode](#quiet-mode). |
 | **Power saving** | Starts by itself at 15 %, not on the charger. See [Power saving](#power-saving). |
 | **Updates** | Straight from GitHub over your Wi-Fi, by phone, or by USB. See [Update later](#update-later). |
-| **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. After about ten minutes of hardly moving (asleep) only a clear raise counts. Off in quiet mode. |
+| **Raise to wake** | Lift your wrist: the screen lights for 4 seconds. Touch it to keep it on. Looking again restarts the 4 seconds. Between 23:00 and 7:00, while you are not walking about, only a clear raise counts, such as from an arm lying beside you. Lying on your back with the watch above your face does not light it: use the button. Works on both wrists. Off in quiet mode. |
 | **Faces** | Console, Earth (live day and night), Words, Digital, Retro, Pub, and six from around 1980: LCD, Teletext, Radio, Arcade, Flip, Basic. Hold a finger on the face to choose. And three to look at: Sky (sun and moon where they are now), Planets (the solar system today, see [below](#the-planets-face)) and Nixie (number tubes). On Arcade one invader lights up per message and the four shields are the battery; on Radio the needle shows your steps, up to 10,000. |
 | **Languages** | English, French, Dutch. |
 | **Apps** | Stopwatch, Timer, Alarm, Steps, Torch, Wi-Fi analyzer, TV remote (infrared; Samsung, Sony and Philips ready to use, others under ≡), TV off (tries the power code of most brands). Infrared goes out just below the screen: keep your hand clear of it. |
@@ -226,15 +226,16 @@ At 15 % the watch switches to power saving by itself, vibrates and says so. Neve
 
 It depends mostly on the battery's age. Measured on one watch, connected to the phone:
 
-| Power use (v3.5) | |
+| Power use (v3.10) | |
 |---|---|
-| Average in normal wear (14 hours, screen on for 45 minutes) | **10.5 mA** |
-| Screen off, phone connected | 9.5 mA |
+| Average in normal wear (14 hours, screen on for 84 minutes) | **9.4 mA** |
+| Screen off, phone connected | 8.0 mA |
+| Screen on (average) | 22 mA |
 | Quiet mode (Bluetooth off; measured on USB) | 2.5 mA |
 
 | How long it lasts | |
 |---|---|
-| The measured watch: a worn battery, about 155 of 380 mAh left | nearly empty after **14 hours** |
+| The measured watch: a worn battery, about 155 of 380 mAh left | about **16 hours**: 100 to 15 % took 14 hours |
 | A battery that still holds its 380 mAh | about a **day and a half** (calculated) |
 
 The watch learns the real capacity the first time it runs from 100 % to nearly empty;

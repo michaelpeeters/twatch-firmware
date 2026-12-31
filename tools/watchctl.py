@@ -7,7 +7,7 @@
   tools/watchctl.py log=30                    the watch's log for 30 seconds
   tools/watchctl.py wifi                      asks for name and password, sends them to the watch
 
-Commands: state, wake, sleep, screen N, face N, lang N (0 French, 1 English, 2 Dutch), app N, apps, tap X Y,
+Commands: state, wake, sleep, move SECONDS (records the motion sensor), screen N, face N, lang N (0 French, 1 English, 2 Dutch), app N, apps, tap X Y,
 swipe X1 Y1 X2 Y2, press TEXT, texts, battery N (pretend; -1 = real), time UNIX, ap, save, restart.
 face and lang are not saved until you say so (save), but some actions on the watch save too.
 Port: --port or $WATCH_PORT, otherwise /dev/ttyACM0. Needs pyserial; pictures need Pillow.

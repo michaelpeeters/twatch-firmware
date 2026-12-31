@@ -36,6 +36,12 @@ static int64_t  s_save_us;
 static uint32_t s_cache; static int64_t s_cache_us = -1;
 static uint32_t s_last;               /* dernière lecture réussie du compteur */
 
+/* what lit the screen, per hour of the day, last 24 h: [0] raise to wake, [1] button.
+ * Read from a copy of the settings (docs/SPECS.md), to judge a night. */
+static uint8_t s_wakes[2][24];
+static int     s_hour = -1;
+static bool    s_wakes_new;
+
 /* ------------------------------------------------------------------ */
 /* bus pour le pilote Bosch                                            */
 /* ------------------------------------------------------------------ */
@@ -78,6 +84,8 @@ static void load(void)
     nvs_get_u32(h, "today", &s_base);
     size_t n = sizeof s_hist;
     nvs_get_blob(h, "hist", s_hist, &n);
+    n = sizeof s_wakes;
+    nvs_get_blob(h, "wakes", s_wakes, &n);
     nvs_close(h);
     s_saved = s_base;
 }
@@ -99,6 +107,7 @@ static void save(void)
     nvs_set_u32(h, "day", s_day);
     nvs_set_u32(h, "today", total);
     nvs_set_blob(h, "hist", s_hist, sizeof s_hist);
+    if (s_wakes_new) { nvs_set_blob(h, "wakes", s_wakes, sizeof s_wakes); s_wakes_new = false; }
     nvs_commit(h);
     nvs_close(h);
     s_saved = total;
@@ -107,7 +116,7 @@ static void save(void)
 
 static void shutdown_save(void)
 {
-    if (s_steps && s_base + sensor_steps() != s_saved) save();
+    if (s_steps && (s_base + sensor_steps() != s_saved || s_wakes_new)) save();
 }
 
 /* jour écoulé : on pousse le total dans l'historique (autant de jours que
@@ -256,6 +265,40 @@ esp_err_t motion_init(void)
 static wtilt_t s_tilt;
 static uint32_t s_raised;
 
+/* Asleep or not: between 23:00 and 07:00, unless there were 20 steps in the last 20 minutes */
+#define NIGHT_FROM     23
+#define NIGHT_TO       7
+#define AWAKE_STEPS    20
+#define AWAKE_US       (20LL * 60 * 1000000)
+static bool     s_night;
+static uint32_t s_mark;
+static int64_t  s_mark_us, s_awake_us;
+
+static void night_tick(void)
+{
+    if (!wclock_time_valid()) { s_night = false; return; }
+    struct tm t;
+    wclock_local_tm(&t);
+    if (t.tm_hour != s_hour) {
+        if (s_hour >= 0) { s_wakes[0][t.tm_hour] = s_wakes[1][t.tm_hour] = 0; s_wakes_new = true; }
+        s_hour = t.tm_hour;
+    }
+    int64_t now = esp_timer_get_time();
+    if (s_steps) {
+        uint32_t n = s_base + sensor_steps();
+        if (n >= s_mark + AWAKE_STEPS) { s_awake_us = now; s_mark = n; s_mark_us = now; }
+        else if (n < s_mark || now - s_mark_us > AWAKE_US) { s_mark = n; s_mark_us = now; }
+    }
+    s_night = (t.tm_hour >= NIGHT_FROM || t.tm_hour < NIGHT_TO) && !(s_steps && now - s_awake_us < AWAKE_US);
+}
+
+static void count_wake(int k)
+{
+    if (s_hour >= 0 && s_wakes[k][s_hour] < 255) { s_wakes[k][s_hour]++; s_wakes_new = true; }
+}
+
+void motion_button_wake(void) { count_wake(1); }
+
 uint32_t motion_wrist_count(void) { return s_raised; }
 
 uint32_t motion_wrist_period_ms(void)
@@ -263,12 +306,15 @@ uint32_t motion_wrist_period_ms(void)
     return s_wrist && !settings_get()->dnd ? wtilt_period_ms(&s_tilt, (uint32_t)(esp_timer_get_time() / 1000)) : 0;
 }
 
-bool motion_wrist_poll(int sens)
+bool motion_wrist_poll(int sens, bool lit)
 {
     int16_t x, y, z;
     if (!s_wrist || settings_get()->dnd || !motion_accel_read(&x, &y, &z)) return false;
-    bool up = wtilt_step(&s_tilt, sens, x, y, z, (uint32_t)(esp_timer_get_time() / 1000));
-    if (up) { s_raised++; ESP_LOGI(TAG, "wrist raised (x %d y %d z %d)", x, y, z); }
+    bool up = wtilt_step(&s_tilt, sens, s_night, x, y, z, (uint32_t)(esp_timer_get_time() / 1000));
+    if (up) {
+        if (!lit) { s_raised++; count_wake(0); }
+        ESP_LOGI(TAG, "wrist raised (x %d y %d z %d%s%s)", x, y, z, s_night ? ", night" : "", lit ? ", already lit" : "");
+    }
     return up;
 }
 
@@ -277,8 +323,9 @@ void motion_tick(void)
     if (!s_i2c) return;
     uint32_t today = today_key();
     if (s_steps && today) rollover(today);
+    night_tick();
     if (s_steps && esp_timer_get_time() - s_save_us >= SAVE_PERIOD_US) {
-        if (s_base + sensor_steps() != s_saved) save();
+        if (s_base + sensor_steps() != s_saved || s_wakes_new) save();
         else s_save_us = esp_timer_get_time();
     }
 }
